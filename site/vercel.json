@@ -46,7 +46,7 @@
       ]
     },
     {
-      "source": "/(styles.css|app.js|theme.js|favicon.svg|og.png)",
+      "source": "/(styles.css|app.js|ink.js|favicon.svg|og.png)",
       "headers": [
         {
           "key": "Cache-Control",

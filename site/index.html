@@ -3,248 +3,245 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exam Study-Guide Pipeline: gated multi-agent LLM system</title>
-<meta name="description" content="A multi-agent pipeline (Claude Code, Python, LaTeX) that turns course notes and past exam papers into verified study guides. 12 courses, 3,045 pages, 2,310 past-paper questions gated against their source.">
-<meta name="theme-color" content="#fbfaf6">
+<title>Exam Study-Guide Pipeline by Naman Singh</title>
+<meta name="description" content="The first version invented a whole exam paper, so Naman Singh rebuilt it: a pipeline of language-model agents where no past-paper question gets in without matching its scan. 12 courses, 2,310 questions checked.">
+<meta name="theme-color" content="#f8dcdd">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Exam Study-Guide Pipeline">
-<meta property="og:description" content="Study guides that are not allowed to make things up: a gated multi-agent LLM pipeline. 12 courses, 3,045 pages, 2,310 verified past-paper questions.">
+<meta property="og:title" content="The first version invented an entire exam paper">
+<meta property="og:description" content="So Naman Singh rebuilt it: a study-guide pipeline where no past-paper question gets in without matching its scan. 12 courses, 2,310 questions checked.">
 <meta property="og:url" content="https://study-guide-pipeline.vercel.app/">
 <meta property="og:image" content="https://study-guide-pipeline.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An exam paper whose questions are losing their ink under a scanner light">
 <link rel="canonical" href="https://study-guide-pipeline.vercel.app/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/lmr10.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="fonts/lmr17.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20261121b">
-<script src="theme.js?v=20261121b"></script>
+<link rel="stylesheet" href="styles.css?v=20261222a">
+<script src="ink.js?v=20261222a" defer blocking="render"></script>
+<script src="app.js?v=20261222a" defer></script>
 </head>
 <body>
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><pattern id="ring" width="10" height="10" patternUnits="userSpaceOnUse"><circle class="ring" cx="5" cy="5" r="3.7"/></pattern><pattern id="pen" width="100" height="50" patternUnits="userSpaceOnUse"><path class="pen-b" d="M7.98 4.76L7.21 6.66L5.37 7.74L3.47 7.35L2.22 5.72L2.06 3.67L3.45 2.25L5.41 1.56L7.23 2.84ZM18.29 4.78L17.5 6.74L15.71 7.55L13.78 7.48L12.41 5.78L12.34 3.75L13.75 2.03L15.76 1.91L17.57 2.82ZM27.57 4.99L27.17 6.96L25.31 7.89L23.19 7.66L21.87 6.02L21.76 3.88L23.25 2.3L25.25 1.91L27.13 2.89ZM37.89 4.69L36.96 6.61L35.29 7.48L33.23 7.34L31.71 5.78L31.72 3.69L33.24 2.13L35.29 1.49L36.92 2.84ZM48.16 5.05L47.24 7.03L45.45 7.82L43.3 7.79L41.89 6.13L42.11 4.03L43.49 2.37L45.4 2.27L47.12 3.2ZM58.12 5.08L57.53 6.99L55.76 8.23L53.63 7.69L52.42 6.05L52.59 4.07L53.8 2.32L55.76 2.32L57.75 3.12ZM67.7 4.91L67.17 6.94L65.34 7.76L63.24 7.73L61.83 5.99L61.84 3.83L63.38 2.28L65.35 2.15L66.98 3.03ZM77.8 4.8L77.12 6.79L75.46 7.95L73.4 7.49L71.92 5.77L71.99 3.7L73.32 2.08L75.43 1.97L77.33 2.91ZM87.96 4.76L86.93 6.8L85.31 7.81L83.26 7.4L82.06 5.71L81.68 3.69L83.22 1.95L85.26 1.6L87.18 2.9ZM98.3 4.9L97.76 6.82L95.85 7.88L93.76 7.53L92.66 5.92L92.58 3.94L93.7 2.41L95.81 1.81L97.63 3ZM8.25 15.01L7.66 16.94L5.73 17.99L3.67 17.71L2.36 16.05L2.35 13.9L3.63 12.22L5.75 12.14L7.53 12.92ZM18.34 15.2L17.52 17.2L15.62 18.36L13.49 17.71L12.07 16.22L12.28 14.08L13.52 12.72L15.64 12.21L17.38 13.34ZM27.91 15.01L27.51 17.1L25.58 17.88L23.68 17.75L22.34 15.98L22.27 13.9L23.5 12.48L25.58 11.83L27.43 13ZM38.41 14.71L37.67 16.64L35.72 17.72L33.59 17.24L32.53 15.75L32.48 13.74L33.78 12.27L35.71 11.81L37.46 12.68ZM48.04 15.04L47.64 16.86L45.72 17.99L43.65 17.8L42.36 16.07L42.23 13.92L43.69 12.27L45.71 11.99L47.45 13.14ZM58.35 15.26L57.47 17.14L55.76 18.08L53.74 17.79L52.18 16.37L52.37 14.27L53.61 12.71L55.75 12.51L57.52 13.32ZM67.62 14.67L67.03 16.62L65.23 17.72L63.11 17.45L61.88 15.67L61.61 13.69L63.11 11.98L65.17 11.52L67.14 12.68ZM78.45 15.06L77.62 16.92L75.72 17.87L73.75 17.52L72.23 16.1L72.32 14L73.67 12.44L75.71 11.93L77.64 13.11ZM88.31 14.79L87.48 16.71L85.68 17.86L83.58 17.47L82.25 15.76L82.47 13.8L83.59 12.25L85.69 12.04L87.32 12.92ZM97.62 15.28L97.21 17.07L95.26 18.41L93.11 17.88L91.99 16.26L91.68 14.29L93.2 12.8L95.26 12.08L96.92 13.23ZM7.66 24.99L6.84 26.89L5.16 28.14L3.26 27.72L1.65 25.97L1.61 23.92L3.04 22.46L5.17 22.06L7.16 23.02ZM18.22 24.82L17.51 26.73L15.87 27.99L13.72 27.5L12.27 25.93L12.44 23.75L13.9 22.1L15.83 21.72L17.68 22.94ZM28.44 24.83L27.68 26.75L25.83 27.66L23.89 27.62L22.49 25.82L22.3 23.71L23.83 22.36L25.83 22.04L27.6 23.01ZM37.97 24.91L37.26 27.01L35.51 27.9L33.47 27.69L32.3 25.91L32.28 23.89L33.51 22.1L35.57 21.75L37.16 23.11ZM48.48 25.25L47.41 27.09L45.76 28.32L43.61 27.97L42.31 26.33L42.4 24.2L43.82 22.51L45.73 22.07L47.6 23.36ZM57.96 24.92L57.2 26.81L55.58 28.12L53.51 27.71L52.22 25.91L52.32 23.81L53.49 22.38L55.54 21.94L57.44 23ZM68.3 24.79L67.45 26.65L65.69 27.68L63.54 27.3L62.41 25.87L62.37 23.68L63.61 22.29L65.63 21.84L67.51 22.7ZM78.14 25.28L77.43 27.36L75.44 28.11L73.31 28.01L72.29 26.34L72.13 24.26L73.45 22.79L75.41 22.4L77.19 23.19ZM87.65 24.98L86.89 26.89L85.24 27.74L83.19 27.74L81.72 25.94L82.05 24.02L83.07 22.46L85.23 21.81L86.95 23.1ZM98.27 25.29L97.33 27.16L95.7 28.49L93.56 27.87L92.44 26.32L92.33 24.18L93.74 22.54L95.72 22.15L97.6 23.31ZM7.63 34.7L7.08 36.79L5.38 37.91L3.36 37.15L2.16 35.73L1.88 33.67L3.37 32.11L5.36 31.63L7.24 32.64ZM17.7 34.82L17.25 36.79L15.3 37.76L13.16 37.45L12.06 35.91L11.87 33.71L13.37 32.21L15.34 31.68L17.26 33.02ZM28.17 34.96L27.74 36.79L25.79 38.01L23.81 37.53L22.57 35.95L22.52 33.91L23.7 32.46L25.74 32.06L27.64 33.11ZM37.87 35.1L37.43 37.02L35.54 37.99L33.41 37.64L32.16 36.11L32.23 34L33.4 32.53L35.54 32.01L37.25 33.3ZM47.76 35.04L46.83 37.02L45.18 38.02L43.23 37.57L41.8 36.14L41.99 34L43.07 32.22L45.16 32.23L47.14 32.94ZM57.66 35.2L57.21 37.25L55.26 38.05L53.27 37.83L51.97 36.17L52.03 34.13L53.15 32.77L55.29 32.09L56.91 33.15ZM67.95 35.11L67.09 37.1L65.47 37.97L63.37 37.85L62.12 36.09L62.11 34.14L63.52 32.52L65.44 32.15L67.27 33.31ZM77.77 35.32L77.42 37.33L75.47 38.15L73.28 37.94L71.86 36.42L72.22 34.23L73.3 32.87L75.43 32.21L77.11 33.25ZM87.81 34.87L87.2 36.96L85.55 38.04L83.57 37.62L82.33 35.91L82.1 33.86L83.4 32.23L85.54 31.71L87.18 32.77ZM98.06 34.96L97.34 37.01L95.69 38.01L93.55 37.62L92.26 35.97L92.56 34L93.75 32.29L95.71 31.97L97.65 33.13ZM7.88 45.06L7.17 47L5.3 48.25L3.35 47.54L2.14 46.12L1.79 43.98L3.32 42.53L5.29 42.01L7.15 43.16ZM17.93 44.93L17.45 46.73L15.55 48.13L13.59 47.43L12.13 45.97L12.11 43.85L13.59 42.39L15.53 42.16L17.49 42.9ZM27.71 44.72L27.07 46.75L25.35 47.87L23.24 47.25L21.94 45.75L21.83 43.68L23.35 42.04L25.37 41.87L27.27 42.93ZM38.11 44.82L37.27 46.82L35.45 47.79L33.28 47.52L31.87 45.84L31.93 43.77L33.41 42.31L35.42 42.03L37.35 42.98ZM48.26 45.09L47.3 47.07L45.65 48.23L43.54 47.88L42.48 46.19L42.1 43.98L43.71 42.59L45.63 42.33L47.58 43.05ZM57.79 44.87L57.03 46.75L55.34 47.79L53.32 47.69L51.94 45.97L51.89 43.91L53.3 42.28L55.34 41.96L57.19 42.91ZM67.98 45.33L67.5 47.37L65.68 48.32L63.71 48.1L62.44 46.44L62.43 44.35L63.62 42.71L65.68 42.29L67.35 43.3ZM77.51 45.27L76.94 47.34L75.24 48.2L73.1 47.79L71.88 46.31L71.75 44.19L73.16 42.71L75.22 42.45L77.16 43.27ZM88.15 44.82L87.67 46.87L85.77 47.64L83.82 47.37L82.41 45.8L82.5 43.83L83.64 42.1L85.76 41.61L87.44 42.9ZM97.6 44.92L97.22 46.93L95.32 47.97L93.29 47.4L91.9 45.94L91.84 43.82L93.3 42.27L95.34 41.98L97.02 42.91Z"/><path class="pen-s" d="M2.98 2.35L7.54 2.84L1.88 4.6L7.8 4.92L2.58 6.63L6.85 7.16M12.89 2.62L17.4 2.66L11.85 5.01L18.13 4.65L12.98 6.91L17.57 6.93M22.44 2.92L26.87 2.75L21.56 5.36L27.6 4.73L22.61 7.24L27.03 7.07M31.67 4.25L35.27 1.62L32.31 6.74L37.03 2.79L34.35 7.58L37.83 5.09M41.95 4.23L45.6 2.21L42.46 6.65L47.34 3.46L44.08 8L47.86 5.86M52.12 4.98L55.41 2.16L53.04 7.3L57.63 2.66L54.88 8.34L58.44 5.14M61.69 4.49L65.61 1.68L62.41 6.83L67.44 2.78L64.05 8.15L68.03 5.27M72.34 2.85L76.97 2.52L71.86 5.19L78.24 4.33L72.68 7.14L77.23 6.84M81.67 4.26L85.26 1.78L82.28 6.75L87.08 2.9L84.16 7.79L87.77 5.29M92.39 3.66L96.79 2.02L92.61 6.03L98.17 3.63L94 7.63L98.11 6.18M2.96 12.88L7.22 12.84L2.12 15.28L8.07 14.78L3.11 17.19L7.4 17.13M12 14.6L15.76 12.34L12.54 17.01L17.65 13.43L14.48 18.05L18.15 15.89M22.02 14.96L25.24 11.81L23.03 17.3L27.04 12.89L24.87 18.32L28.25 14.91M32.12 14.15L35.82 11.78L32.77 16.51L37.53 13.04L34.57 17.66L38.2 15.38M42.09 15.11L45.05 12.09L43.1 17.55L47.09 12.76L45.25 18.02L48.23 14.97M52.41 14.01L56.59 12.44L52.63 16.4L57.97 14.04L54.06 17.97L58.11 16.48M62.04 12.87L66.47 12.29L61.61 15.28L67.74 14.05L62.57 17.16L67.32 16.47M72.33 13.79L76.49 12.4L72.24 16.33L77.99 13.93L73.97 17.72L78.03 16.39M82.45 13.15L87.04 12.2L82.25 15.54L88.18 13.99L83.37 17.34L87.81 16.47M91.74 14.12L96.18 12.41L92.01 16.47L97.76 13.87L93.37 18.08L97.5 16.58M1.63 24.2L5.51 22.09L2.21 26.51L7.11 23.46L3.6 28.09L7.65 25.82M12.1 25.13L15.19 21.86L13.33 27.22L17.24 22.49L15.38 27.86L18.48 24.57M22.27 24.37L25.92 21.73L22.79 26.99L27.83 22.74L24.8 27.87L28.43 25.26M32.31 23.19L36.9 22.43L31.93 25.62L37.8 24.34L33.17 27.38L37.73 26.63M42.13 25.13L45.49 22.07L43 27.58L47.27 23.18L45.13 28.19L48.37 25.3M51.92 24.5L55.82 21.7L52.72 26.75L57.32 23.17L54.49 27.93L58.15 25.4M62.01 24.65L65.32 21.79L62.77 27.21L67.22 22.75L64.98 27.72L68.19 25.01M71.7 25.36L75.05 22.28L72.81 27.47L77.18 22.88L74.63 28.53L78.05 25.34M82.57 22.63L87.02 23.06L81.45 24.92L87.7 25.08L82.34 26.91L86.61 27.36M92.15 24.57L95.97 22.33L92.5 27.17L97.58 23.69L94.45 28.2L98.3 25.91M2.26 32.99L6.76 32.06L1.92 35.47L7.87 33.86L3.1 37.24L7.56 36.32M11.78 34.16L15.42 31.89L12.1 36.87L17.33 32.93L13.91 38.02L17.85 35.42M22.25 34.27L26.15 31.84L22.7 36.79L27.63 33.33L24.61 37.85L28.31 35.62M32.85 32.86L37.53 32.99L31.97 35.18L38.36 34.96L32.72 37.17L37.14 37.35M41.85 33.81L46.12 32.07L41.9 36.35L47.66 33.55L43.32 37.92L47.67 36.12M51.6 35.2L54.97 32.06L52.58 37.53L56.85 33.02L54.59 38.29L57.92 35.2M62.35 33.48L66.76 32.44L61.82 36.09L67.94 34.2L63.43 37.63L67.66 36.69M71.75 34.87L75.47 32.39L72.44 37.22L77.55 33.24L74.34 38.26L77.96 35.89M82.31 33.3L86.83 32.18L82.14 35.74L88.23 33.82L83.28 37.52L87.69 36.45M92.04 34.63L95.56 32.06L92.99 36.76L97.51 33L94.78 37.89L98.28 35.36M2.12 43.45L6.74 42.36L1.7 45.99L7.67 44.24L2.89 47.75L7.38 46.72M12.58 43.09L17.09 42.4L11.85 45.65L18.05 44.27L13 47.45L17.59 46.73M21.76 44.19L25.52 41.57L22.2 46.85L27.34 42.68L24.23 47.72L27.99 45.1M31.81 44.97L34.89 41.51L32.99 47.19L36.71 42.54L35.09 47.74L37.94 44.68M42.32 43.57L46.9 42.44L42.26 45.95L47.92 44.28L43.61 47.63L47.93 46.63M51.6 44.63L55.16 41.94L52.32 47.06L57.03 42.97L54.45 47.77L57.86 45.28M62.49 43.63L67.11 42.8L62.22 46.03L68.17 44.63L63.36 47.82L67.91 47.03M72.27 43.38L76.66 42.86L71.5 45.91L77.82 44.67L72.9 47.63L77.23 47.13M83.16 42.42L87.88 42.93L82.19 44.65L88.22 45L82.7 46.7L87.16 47.24M92.46 42.75L97.18 42.77L91.49 45.12L98.01 44.74L92.43 47.06L97.04 47.11"/></pattern><pattern id="lead" width="100" height="50" patternUnits="userSpaceOnUse"><path class="lead-b" d="M7.71 5.09L7.29 7.1L5.41 7.96L3.37 7.7L1.97 6.11L1.94 3.98L3.43 2.4L5.42 2.16L7.19 3ZM18.19 5.03L17.42 7.08L15.58 7.97L13.43 7.53L12.12 6.05L12.09 4.05L13.42 2.46L15.54 2.15L17.34 3.23ZM28.2 5.02L27.59 6.88L25.8 8.13L23.72 7.7L22.47 6.07L22.58 3.91L23.83 2.34L25.86 1.89L27.62 3.13ZM37.71 4.95L37.23 6.83L35.33 7.84L33.32 7.54L31.92 6.01L32.04 3.84L33.23 2.51L35.38 1.77L37.25 3.11ZM47.62 4.75L46.99 6.59L45.28 7.87L43.29 7.54L41.82 5.83L41.8 3.65L43.14 1.99L45.22 1.67L47.05 2.73ZM57.55 4.98L57.01 6.94L55.25 7.73L53.09 7.59L51.82 6.04L51.69 3.96L53.2 2.16L55.18 1.93L57.06 3.17ZM68.41 4.67L67.54 6.73L65.79 7.65L63.76 7.41L62.56 5.7L62.47 3.63L63.68 2.14L65.83 1.74L67.6 2.8ZM78.23 5.09L77.46 7.16L75.59 7.87L73.59 7.51L72.35 6.2L72.16 4.03L73.48 2.3L75.6 2.06L77.43 3.09ZM87.94 4.68L87.16 6.58L85.33 7.8L83.25 7.2L82.02 5.7L82.01 3.65L83.23 1.87L85.27 1.66L86.93 2.85ZM98.32 5.34L97.48 7.33L95.81 8.16L93.91 7.75L92.38 6.31L92.25 4.37L93.7 2.87L95.79 2.25L97.53 3.32ZM8.1 15.15L7.32 17.24L5.63 17.9L3.69 17.83L2.1 16.11L2.33 14.07L3.66 12.37L5.62 12.37L7.36 13.18ZM18.11 14.92L17.37 16.89L15.45 17.7L13.31 17.63L11.95 15.93L12.05 13.81L13.35 12.25L15.45 11.97L17.41 13.01ZM28.13 15.06L27.1 17.11L25.5 18.22L23.41 17.59L21.94 16.15L22.02 13.96L23.47 12.61L25.48 11.94L27.16 13.04ZM38.19 15.2L37.61 17.24L35.68 18.23L33.57 17.99L32.32 16.24L32.29 14.22L33.73 12.71L35.72 12.29L37.52 13.29ZM48.28 14.76L47.53 16.56L45.69 17.98L43.6 17.38L42.32 15.76L42.23 13.74L43.58 12.02L45.75 11.56L47.43 12.95ZM58.13 15.29L57.6 17.12L55.88 18.16L53.78 17.97L52.26 16.35L52.51 14.26L53.88 12.47L55.88 12.43L57.46 13.41ZM67.92 15.34L67.52 17.42L65.64 18.23L63.57 18.07L62.43 16.35L62.37 14.37L63.59 12.85L65.61 12.52L67.49 13.54ZM78.28 14.75L77.75 16.8L75.81 17.71L73.8 17.51L72.43 15.81L72.59 13.76L73.86 12.03L75.8 11.93L77.73 12.87ZM87.72 15.28L87.03 17.35L85.41 18.13L83.36 17.82L82.13 16.27L82.09 14.17L83.24 12.48L85.37 12.4L87.34 13.47ZM97.69 15.23L96.95 17.31L95.15 18.25L93.22 17.72L91.68 16.3L91.94 14.27L93.24 12.56L95.18 12.36L96.86 13.25ZM8.33 24.69L7.6 26.75L5.68 27.44L3.54 27.3L2.14 25.69L2.45 23.6L3.67 22.2L5.67 21.66L7.29 22.73ZM18.3 24.92L17.61 27L15.67 27.91L13.63 27.56L12.52 26.03L12.43 23.93L13.73 22.4L15.7 22.16L17.32 22.91ZM28.07 25.15L27.58 27.1L25.77 27.96L23.77 27.63L22.37 26.25L22.57 24.1L23.68 22.67L25.81 21.96L27.54 23.23ZM38.15 24.95L37.36 27L35.44 27.73L33.37 27.77L31.84 25.95L32.07 23.9L33.4 22.32L35.37 22L37.21 23.16ZM48.37 24.67L47.66 26.55L45.8 27.86L43.73 27.19L42.41 25.7L42.22 23.67L43.8 21.99L45.76 21.65L47.76 22.72ZM57.84 24.85L57.27 26.9L55.47 27.87L53.38 27.35L51.99 25.88L52.07 23.8L53.43 22.31L55.44 22L57.26 22.94ZM67.78 25.34L67.04 27.16L65.41 28.3L63.44 27.92L62.03 26.42L62.18 24.35L63.22 22.62L65.35 22.43L67.12 23.34ZM78.11 25.2L77.17 27.26L75.47 28.31L73.45 27.82L71.93 26.25L72.17 24.12L73.38 22.53L75.5 22.24L77.29 23.18ZM87.88 24.96L87.19 26.93L85.53 27.75L83.38 27.51L82 26.05L81.95 23.97L83.5 22.17L85.49 22.19L87.34 23.01ZM98 24.9L97.41 26.9L95.45 27.69L93.44 27.48L92.05 25.95L91.9 23.79L93.41 22.3L95.46 21.68L97.19 22.94ZM8.46 35.13L7.74 37.06L5.77 38.02L3.76 37.76L2.57 36.12L2.37 34.08L3.8 32.3L5.81 32.37L7.56 33.1ZM17.84 35L17.16 36.96L15.36 38.02L13.29 37.47L12.1 36.08L12.12 34.03L13.35 32.37L15.34 31.96L17.22 33.19ZM27.79 35.28L27.02 37.2L25.21 38.45L23.18 38.1L21.9 36.34L21.99 34.32L23.1 32.51L25.23 32.11L27.16 33.4ZM38.02 34.87L37.23 36.73L35.3 37.78L33.37 37.69L32.05 35.91L32.13 33.82L33.32 32.28L35.29 32.06L37.25 32.96ZM47.59 35.14L47.2 36.98L45.28 38.29L43.17 37.63L41.98 36.22L41.97 34.03L43.31 32.33L45.29 32.29L47.06 33.31ZM57.65 35.26L57.14 37.14L55.35 38.19L53.25 37.91L52.04 36.28L52.14 34.28L53.2 32.71L55.34 32.46L57.14 33.36ZM68.07 34.93L67.31 36.99L65.34 37.81L63.45 37.63L61.93 35.94L62.04 33.87L63.28 32.41L65.4 32.02L67.22 33.08ZM77.76 34.86L77.04 36.85L75.29 38.01L73.26 37.58L72.05 35.89L71.86 33.85L73.39 32.1L75.34 31.98L76.94 32.81ZM88.3 34.71L87.59 36.76L85.68 37.5L83.55 37.3L82.13 35.78L82.22 33.62L83.63 32.11L85.66 31.63L87.47 32.76ZM98.13 35.33L97.26 37.14L95.55 38.27L93.59 37.87L92.35 36.4L92.11 34.34L93.58 32.7L95.55 32.14L97.3 33.44ZM7.85 45.12L7.19 47.17L5.26 48L3.29 47.62L2.12 46.12L2.06 44.05L3.27 42.65L5.28 42.15L7.04 43.27ZM18.07 44.73L17.25 46.69L15.53 47.91L13.49 47.4L12 45.79L12.31 43.73L13.62 42.3L15.59 41.58L17.29 42.88ZM28.06 44.78L27.15 46.74L25.39 47.92L23.43 47.21L22 45.84L21.89 43.71L23.27 41.97L25.4 41.8L27.07 42.89ZM37.56 44.96L36.82 47.01L35.23 48.08L33.18 47.49L31.76 46L31.87 43.95L33.18 42.26L35.23 41.78L36.88 43.07ZM48.54 45.29L47.82 47.27L45.88 48.06L43.77 47.96L42.57 46.33L42.28 44.25L43.78 42.75L45.84 42.12L47.48 43.43ZM58 45.05L57.22 47.11L55.55 47.85L53.42 47.57L52.36 46.09L52.29 44.01L53.49 42.53L55.55 42.24L57.35 43.07ZM68.45 44.73L67.35 46.78L65.7 47.56L63.55 47.38L62.21 45.71L62.21 43.77L63.73 42.16L65.67 41.7L67.4 42.84ZM78.41 44.77L77.68 46.77L75.81 47.57L73.78 47.49L72.21 45.84L72.62 43.71L73.84 42.12L75.81 41.97L77.74 42.77ZM87.61 45.21L86.97 47.22L85.24 48.03L83.12 47.85L81.79 46.3L81.68 44.25L83.25 42.73L85.25 42.05L87.16 43.41ZM98.01 45.26L97.18 47.12L95.48 48.29L93.52 47.75L92.14 46.29L92.04 44.24L93.45 42.84L95.46 42.36L97.07 43.33Z"/><path class="lead-s" d="M1.73 5.33L4.73 2.11L2.84 7.66L6.95 2.45L4.92 8.22L7.94 4.97M12.08 4.06L16.23 2.04L12.4 6.51L17.67 3.58L14.05 7.87L18.1 5.93M22.56 3.63L26.92 2.18L22.48 6.14L28.37 3.75L23.93 7.72L28.12 6.37M32.43 2.89L36.78 2.78L31.99 5.19L38.17 4.57L32.57 7.2L37.11 7.04M41.65 3.81L45.91 1.83L42.08 6.14L47.35 3.37L43.7 7.54L47.69 5.76M51.88 3.5L56.52 2.22L51.81 5.92L57.89 3.87L53.05 7.64L57.44 6.48M62.26 3.55L66.7 1.82L62.3 6.05L68.04 3.44L63.99 7.44L68.12 5.92M72.23 3.65L76.54 2.48L72.03 6.16L77.99 4.08L73.34 7.84L77.73 6.62M82.35 2.66L87.11 2.34L81.71 5.04L87.61 4.38L82.69 6.94L87.21 6.69M92.26 4.98L95.79 2.13L92.94 7.54L97.72 3.07L94.83 8.53L98.36 5.68M2.07 14.17L6.12 12.35L2.21 16.72L7.78 13.72L3.87 18.09L8.09 16.13M12.28 13.23L16.96 12.31L11.76 15.75L17.86 14.21L13.33 17.35L17.51 16.66M22.89 12.75L27.4 13.05L21.73 15.07L28.05 15.07L22.69 17.04L27.01 17.37M32.38 13.9L36.38 12.53L32.09 16.61L37.97 13.99L33.95 17.9L38.09 16.42M42.14 14.4L45.52 11.83L43.03 16.64L47.55 12.65L44.64 18L48.32 15.05M52.17 14.62L56.37 12.16L52.56 17.12L57.74 13.75L54.3 18.37L58.41 15.99M62.61 13.51L66.81 12.96L61.83 16.09L68.01 14.74L62.99 17.89L67.79 17.09M72.36 13.75L76.27 11.89L72.42 16.42L77.91 13.26L74.31 17.58L78.27 15.68M82.37 13.44L87.03 12.74L82.07 15.82L88.09 14.59L83.01 17.71L87.33 17.14M91.96 13.5L96.58 12.73L91.76 15.86L97.47 14.64L92.65 17.76L97.22 17.01M2.19 23.66L6.19 21.91L2.3 26.22L8.06 23.13L3.83 27.69L8.08 25.76M12.11 24.53L15.61 21.78L12.81 27.04L17.47 22.81L14.66 28.09L18.2 25.28M22.91 23.06L27.41 22.95L21.91 25.5L28.51 24.83L23.13 27.35L27.52 27.27M31.66 24.98L35.22 21.73L32.55 27.37L37.12 22.67L34.54 28.2L38.09 24.95M42.18 24.17L45.94 21.6L42.94 26.45L47.59 22.91L44.74 27.6L48.33 25.22M52.28 23.34L56.45 22.19L51.82 26.01L57.74 23.87L53.33 27.57L57.72 26.29M62.01 23.87L66.65 22.62L61.87 26.31L67.93 24.31L63.09 28.05L67.67 26.83M71.92 24.6L75.73 22.14L72.52 27.01L77.42 23.41L74.15 28.34L78.15 25.69M82.75 22.7L87.39 22.93L81.61 25.04L88.13 24.93L82.62 26.99L87.22 27.23M92.63 22.83L96.99 22.66L91.57 25.33L98.2 24.49L92.77 27.17L97.2 26.97M2.15 34.56L5.88 32.28L2.82 36.88L7.94 33.17L4.47 38.19L8.39 35.71M11.62 35.38L14.61 31.95L12.84 37.58L16.64 32.59L15 37.98L17.88 34.76M21.83 33.87L26.34 32.61L21.55 36.41L27.55 34.35L23.15 37.93L27.55 36.73M31.76 34.37L35.32 31.88L32.49 36.73L37.05 33.09L34.17 38L37.88 35.33M42.23 33.35L46.83 32.58L41.67 35.86L47.73 34.48L42.98 37.59L47.39 36.89M51.95 34.03L55.96 32.56L52.05 36.5L57.51 34.05L53.61 37.98L57.76 36.42M61.64 35.02L65.09 31.72L62.64 37.3L66.84 32.87L64.79 37.87L67.93 35.04M72.15 33.3L76.31 32.26L72.02 35.75L77.89 33.79L73.28 37.46L77.66 36.3M83.14 32.4L87.69 32.67L82.31 34.68L88.41 34.68L82.64 36.75L87.25 37.01M92.9 33.11L97.36 33.21L92.01 35.45L98.32 35.15L92.71 37.45L97.36 37.51M1.71 45.11L4.94 41.78L2.66 47.6L6.69 42.95L4.67 48.33L7.98 44.87M12.23 43.19L16.95 42.02L12.22 45.54L18.17 43.75L13.18 47.41L17.83 46.27M22.19 43.29L26.52 42.03L22.11 45.75L27.78 43.73L23.11 47.6L27.57 46.27M31.69 43.94L35.8 42.11L32.06 46.32L37.25 43.64L33.57 47.8L37.64 45.99M42.7 43.59L46.96 42.83L42.23 46.1L48.29 44.54L43.47 47.84L47.95 46.99M51.9 45.12L54.98 42.1L52.98 47.36L57.18 42.53L54.94 48.19L58.2 44.89M62.6 42.96L67.25 42.17L62.08 45.45L68.41 43.96L63.26 47.23L67.9 46.45M72.22 44.24L75.86 41.72L72.7 46.86L77.72 42.78L74.77 47.69L78.27 45.33M81.53 45.06L85.17 42.04L82.48 47.29L87 43.1L84.44 48.18L87.93 45.35M93.06 42.83L97.26 43.41L91.72 45.1L97.91 45.45L92.53 47.12L96.94 47.67"/></pattern><pattern id="cross" width="10" height="10" patternUnits="userSpaceOnUse"><path class="cross" d="M1.9 2.3L8.2 7.9M7.9 1.8L2.2 8.3"/></pattern></defs></svg>
 <a class="skip" href="#main">Skip to content</a>
+<span class="readhead" id="readhead" aria-hidden="true"></span>
 
-<header class="runhead" id="top">
-  <a class="rh-title" href="#top">Singh <span aria-hidden="true">·</span> Study-Guide Pipeline</a>
+<header class="top" id="top">
+  <p class="who"><a href="https://naman-singh-ai.vercel.app/">Naman Singh</a> <span>Exam Study-Guide Pipeline</span></p>
   <nav aria-label="Sections">
-    <a href="#problem"><i>1</i> Problem</a>
-    <a href="#method"><i>2</i> Method</a>
-    <a href="#gate"><i>3</i> Gate</a>
-    <a href="#planner"><i>4</i> Planner</a>
-    <a href="#output"><i>5</i> Output</a>
-    <a href="#evidence"><i>6</i> Evidence</a>
-    <a href="#practice"><i>7</i> Practice</a>
-    <a href="#future"><i>8</i> Future</a>
+    <a href="#gate">Gate</a>
+    <a href="#bank">Questions</a>
+    <a href="#stages">Stages</a>
+    <a href="#planner">Planner</a>
+    <a href="#guide">Guide</a>
+    <a href="#limits">Limits</a>
   </nav>
-  <div class="rh-end">
-    <button id="themeToggle" type="button" aria-label="Switch between light and dark"><span class="t-dark">Dark</span><span class="t-light">Light</span></button>
-    <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline" target="_blank" rel="noopener">Source <span aria-hidden="true">→</span></a>
-  </div>
+  <a class="src" href="https://github.com/NamanSingh69/exam-study-guide-pipeline" target="_blank" rel="noopener">Source</a>
 </header>
 
 <main id="main">
 
-<section class="title-block">
-  <div class="tb-copy">
-    <p class="kicker">Case study <span aria-hidden="true">·</span> November 2026</p>
-    <h1>Study guides that are <em>not allowed</em> to make things up.</h1>
-    <p class="byline">Naman Singh <span aria-hidden="true">·</span> an unofficial student project</p>
-    <p class="abstract"><b>Abstract.</b> A pipeline of language-model agents, Python tools and one LaTeX style turns a course's lecture notes and past exam papers into a print-ready study guide. The model is treated as untrusted: every stage has to pass a check that the writer cannot influence before the next one runs. It has produced guides for 12 courses.</p>
-    <p class="actions">
-      <a class="btn" href="#gate">Try the gate</a>
-      <a class="link" href="https://github.com/NamanSingh69/exam-study-guide-pipeline" target="_blank" rel="noopener">Read the source <span aria-hidden="true">→</span></a>
-    </p>
+<section class="hero" id="paper">
+  <div class="say">
+    <h1>The first version invented an entire exam paper.</h1>
+    <p class="lede">I&rsquo;m Naman Singh. I build a tool that turns lecture notes and past papers into study guides. Its first version wrote a convincing 2024 paper, and none of the 13 questions was real.</p>
+    <p class="lede">So I rebuilt it as a pipeline of AI agents with one rule: no past-paper question gets in unless it matches the scan. It has checked 2,310 questions so far.</p>
+    <p class="acts"><a class="btn" href="#gate">Try to fool the check</a></p>
   </div>
-  <div class="desk" aria-hidden="true">
-    <img class="sheet s1" src="img/thumb-radar.webp" alt="" width="496" height="702">
-    <img class="sheet s2" src="img/thumb-tcp-congestion.webp" alt="" width="496" height="702">
-    <img class="sheet s3" src="img/thumb-gbn-storyboard.webp" alt="" width="496" height="702">
-    <span class="stamp pass">Result pass</span>
-  </div>
-</section>
-
-<section class="cover" aria-label="The project in numbers">
-  <table>
-    <caption><b>Table 1.</b> The project in numbers, end-semester scope.</caption>
-    <thead><tr><th scope="col">Courses</th><th scope="col">Guide pages</th><th scope="col">Past papers transcribed</th><th scope="col">Questions gated against their paper</th><th scope="col">Answer checks per build</th><th scope="col">Journaled changes, test first</th></tr></thead>
-    <tbody><tr><td data-count="12">12</td><td data-count="3045">3,045</td><td data-count="132">132</td><td data-count="2310">2,310</td><td data-count="2039">2,039</td><td data-count="34">34</td></tr></tbody>
-  </table>
-</section>
-
-<section class="sec" id="problem">
-  <h2><span class="num">1</span>Version 1 wrote a convincing 2024 paper. None of it was real.</h2>
-  <div class="cols">
-    <div class="prose">
-      <p class="lead-fig"><span class="zero">0<small>/13</small></span><span>questions in the first version's &ldquo;2024 past paper&rdquo; that appear in the real exam.</span></p>
-      <p>The first version was one long prompt. Its guides looked finished, and that chapter read like the real thing until it was checked against the scanned paper.</p>
-      <p>A student who trusts an invented paper studies the wrong things. So the second version was rebuilt around one rule: a stage counts as done only when a check that the writer cannot influence says so.</p>
-      <ol class="rules">
-        <li>Past-paper questions come only from a bank transcribed from page images.</li>
-        <li>Each printed question carries a cropped image of the original, its <em>receipt</em>.</li>
-        <li>Every numerical answer has a Python check that runs on each build.</li>
-      </ol>
-    </div>
-    <figure class="fig">
-      <div class="fig-body">
-        <div class="totals"><span><b>16</b><small>/35</small><i>single prompt</i></span><span class="to" aria-hidden="true">→</span><span class="new"><b>30</b><small>/35</small><i>gated pipeline</i></span></div>
-        <div id="rubric" class="rubric" role="img" aria-label="Scores per dimension. Fidelity 0 to 5, correctness 3 to 4, coverage 1 to 5, usefulness 1 to 4, visuals 3 to 4, layout 4 to 4, concision 4 to 4."></div>
-      </div>
-      <figcaption><b>Figure 1.</b> Scores from fresh reviewer agents that wrote neither version, on the same Computer Networks mid-semester test bed. Seven dimensions, 0 to 5 each; scores vary by about 2 points between reviewers. Grey: single prompt. Ink: this pipeline.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="sec" id="method">
-  <h2><span class="num">2</span>Nine stages, and a gate between them.</h2>
-  <p class="intro">Select a stage. Those marked <span class="gate-mark">gate</span> stop the run on failure, and nothing downstream is written.</p>
-  <figure class="fig fig-wide">
-    <div class="flow">
-      <div class="flow-steps" id="flowSteps" role="tablist" aria-label="Pipeline stages" aria-orientation="vertical"></div>
-      <div class="flow-panel" id="flowPanel" role="tabpanel" tabindex="0"></div>
-    </div>
-    <figcaption><b>Figure 2.</b> The pipeline. Each stage reads and writes plain files, so a run that stops can resume, and any coding agent can run it.</figcaption>
-  </figure>
-</section>
-
-<section class="sec" id="gate">
-  <h2><span class="num">3</span>The verbatim gate, running in your browser.</h2>
-  <p class="intro">On the left, what the scanned paper says. On the right, what an agent transcribed. Edit the transcription, or tamper with it, and see whether it would be allowed into a guide.</p>
-  <figure class="fig fig-wide">
-    <div class="gate">
-      <div class="receipt">
-        <h3>The paper <span>OCR of the page image</span></h3>
-        <p id="gateSource"></p>
-      </div>
-      <div class="transcript">
-        <h3><label for="gateInput">The transcription</label> <span>editable</span></h3>
-        <textarea id="gateInput" rows="6" maxlength="2000" spellcheck="false"></textarea>
-        <p class="tamper">Tamper:
-          <button type="button" data-tamper="number">change a number</button>
-          <button type="button" data-tamper="paraphrase">paraphrase it</button>
-          <button type="button" data-tamper="invent">invent a sub-part</button>
-          <button type="button" data-tamper="ocr">OCR look-alike</button>
-          <button type="button" data-tamper="reset" class="reset">reset</button>
-        </p>
-      </div>
-      <div class="ruling" aria-live="polite">
-        <div class="stamp-wrap"><span class="stamp" id="gateVerdict"></span></div>
-        <div>
-          <p class="diff" id="gateDiff"></p>
-          <ul class="reasons" id="gateReasons"></ul>
+  <figure class="exam" id="exam">
+    <div class="sheet" id="sheet">
+      <p class="col13" aria-hidden="true">In the real exam?</p>
+      <div class="print" id="print">
+        <div class="phead">
+          <p class="p1"><span class="q">Mid-Semester Examination, 2024</span></p>
+          <p class="p2"><span class="q">Computer Networks</span></p>
+          <p class="p3"><span class="q">Time: 1 hour 30 minutes</span><span class="q">Full marks: 40</span></p>
+          <hr class="rule">
+          <p class="p4"><span class="q">Answer all questions. Marks are in brackets.</span></p>
         </div>
+        <ol><li><span class="q"><span class="n">1.</span><span class="t">Define the terms protocol and interface.</span> <span class="m">[2]</span></span><svg class="chk" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><circle class="o" cx="15" cy="15" r="10.5"/><path class="x" pathLength="1" d="M5.39 6.77Q14.94 14.42 25.77 26.35"/><path class="x y" pathLength="1" d="M23.49 4.89Q17.42 15.48 6.28 23.76"/></svg></li><li><span class="q"><span class="n">2.</span><span class="t">Why does a host need both a MAC address and an IP address?</span> <span class="m">[2]</span></span><svg class="chk" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><circle class="o" cx="15" cy="15" r="10.5"/><path class="x" pathLength="1" d="M4.45 7.55Q15.47 14.34 25.93 26.2"/><path class="x y" pathLength="1" d="M23.4 5.41Q15.19 15.74 4.78 25.19"/></svg></li><li><span class="q"><span class="n">3.</span><span class="t">Find the 8-bit checksum of 1001 1100 and 0110 1010.</span> <span class="m">[3]</span></span><svg class="chk" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><circle class="o" cx="15" cy="15" r="10.5"/><path class="x" pathLength="1" d="M3.64 6.85Q15.51 12.73 26.42 24.77"/><path class="x y" pathLength="1" d="M25.39 6.34Q15.05 13.53 3.97 23.51"/></svg></li><li><span class="q"><span class="n">4.</span><span class="t">Compare pure and slotted ALOHA. What is the peak throughput of each?</span> <span class="m">[3]</span></span><svg class="chk" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><circle class="o" cx="15" cy="15" r="10.5"/><path class="x" pathLength="1" d="M4.54 7.06Q13.53 11.59 24.91 25.73"/><path class="x y" pathLength="1" d="M25.57 3.61Q15.99 14.03 3.51 26.53"/></svg></li><li><span class="q"><span class="n">5.</span><span class="t">Split 203.0.113.0/24 into four equal subnets and list the range of each.</span> <span class="m">[4]</span></span><svg class="chk" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><circle class="o" cx="15" cy="15" r="10.5"/><path class="x" pathLength="1" d="M5.28 6.9Q13.27 14.23 26.24 26.46"/><path class="x y" pathLength="1" d="M25.42 4.45Q17.02 13.76 5.16 23.84"/></svg></li><li><span class="q"><span class="n">6.</span><span class="t">Explain the count-to-infinity problem with a three-router example.</span> <span class="m">[4]</span></span><svg class="chk" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><circle class="o" cx="15" cy="15" r="10.5"/><path class="x" pathLength="1" d="M3.79 5.5Q12.96 13.28 25.68 25.07"/><path class="x y" pathLength="1" d="M25.12 6.02Q16.77 14.9 4.3 23.78"/></svg></li><li><span class="q"><span class="n">7.</span><span class="t">With 3-bit sequence numbers, what limits the Selective Repeat window?</span> <span class="m">[3]</span></span><svg class="chk" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><circle class="o" cx="15" cy="15" r="10.5"/><path class="x" pathLength="1" d="M5.83 6.92Q15.19 13.04 23.86 24.69"/><path class="x y" pathLength="1" d="M25.45 4.93Q16.37 16.28 4.7 24.57"/></svg></li><li><span class="q"><span class="n">8.</span><span class="t">Draw the TCP three-way handshake and label every sequence number.</span> <span class="m">[3]</span></span><svg class="chk" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><circle class="o" cx="15" cy="15" r="10.5"/><path class="x" pathLength="1" d="M5.89 5.15Q13.38 11.49 24.11 25.77"/><path class="x y" pathLength="1" d="M24.81 3.64Q14.45 16.4 3.63 24.97"/></svg></li><li><span class="q"><span class="n">9.</span><span class="t">When does TCP leave slow start? Sketch the window against time.</span> <span class="m">[3]</span></span><svg class="chk" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><circle class="o" cx="15" cy="15" r="10.5"/><path class="x" pathLength="1" d="M5.12 5.62Q15.17 13.49 26.54 24.13"/><path class="x y" pathLength="1" d="M26.17 3.6Q15.3 14.44 5.15 23.46"/></svg></li><li><span class="q"><span class="n">10.</span><span class="t">Fragment a 4000-byte datagram for a link with an MTU of 1500 bytes.</span> <span class="m">[4]</span></span><svg class="chk" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><circle class="o" cx="15" cy="15" r="10.5"/><path class="x" pathLength="1" d="M3.51 5.29Q12.73 12.86 26.06 26.06"/><path class="x y" pathLength="1" d="M24.91 3.96Q15.45 16.02 3.59 25.39"/></svg></li><li><span class="q"><span class="n">11.</span><span class="t">Why does DNS use UDP for most queries?</span> <span class="m">[2]</span></span><svg class="chk" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><circle class="o" cx="15" cy="15" r="10.5"/><path class="x" pathLength="1" d="M4.71 5.72Q12.45 13.27 23.56 23.9"/><path class="x y" pathLength="1" d="M24.2 5.56Q14.7 13.48 3.68 24.03"/></svg></li><li><span class="q"><span class="n">12.</span><span class="t">Distinguish persistent and non-persistent HTTP.</span> <span class="m">[2]</span></span><svg class="chk" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><circle class="o" cx="15" cy="15" r="10.5"/><path class="x" pathLength="1" d="M5.19 6.35Q15.41 11.77 26.03 25.1"/><path class="x y" pathLength="1" d="M26.44 4.84Q14.89 13.74 6.41 24.76"/></svg></li><li><span class="q"><span class="n">13.</span><span class="t">Design a network for a campus of four buildings. Defend your choice of devices.</span> <span class="m">[5]</span></span><svg class="chk" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><circle class="o" cx="15" cy="15" r="10.5"/><path class="x" pathLength="1" d="M4.17 4.7Q15.49 11.66 26.07 25.81"/><path class="x y" pathLength="1" d="M24.93 4.49Q17.09 13.96 5.12 23.52"/></svg></li></ol>
       </div>
+      <canvas id="ink" aria-hidden="true"></canvas>
+      <p class="verdict" id="verdict"><b>0 of 13</b> were in the real exam.</p>
+      <div class="bar" id="bar" hidden><span class="lamp"></span><span class="grip" id="grip" role="slider" tabindex="0" aria-label="Scanner position on the exam paper" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="13" aria-valuenow="0" aria-valuetext="Nothing checked yet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.5L12 4.5l5 5M7 14.5l5 5 5-5"/></svg></span></div>
     </div>
-    <figcaption><b>Figure 3.</b> A simplified port of <code>tools/verify_pyqs.py</code>, with a made-up question. The real gate also handles either-or pairs, internal choice, marks totals and nested sub-parts. Its attack suite blocks 77 of 77 tampered banks; the gate it replaced failed 39 of the first 43 attack tests.</figcaption>
+    <figcaption>
+      <p>These 13 questions are stand-ins written for this page. Neither the invented paper nor the real one is shown.</p>
+      <p class="ctl" id="ctl" hidden><button type="button" id="play">Pause</button></p>
+    </figcaption>
   </figure>
 </section>
 
-<section class="sec" id="planner">
-  <h2><span class="num">4</span>What to study when only a few hours are left.</h2>
-  <div class="cols">
-    <div class="prose">
-      <p>The planner turns the verified bank into a marks model per topic, simulates papers under the exam's choice rules, and picks the question ideas that cover the most expected marks for a 3, 6 or 12-hour budget. Those plans set the study order of the whole guide.</p>
-      <p>The plans are nested: a longer plan only adds to a shorter one, so the guide can print one list with cut-off lines. Move the line.</p>
+<section class="gate" id="gate">
+  <div class="head">
+    <h2>Nothing gets in unless it matches the scan.</h2>
+    <p>An agent types out each past paper. This check then compares its text with the page image. Edit the transcription, or tamper with it, and try to get a wrong question through.</p>
+  </div>
+  <div class="strip" id="strip">
+    <p class="key js"><span>Upper line: the paper</span><span>Lower line: the transcription</span></p>
+    <p class="source" id="gateSource">Q3 (a) A Go-Back-N sender uses 3-bit sequence numbers and a send window of 7 frames. The RTT is 40 ms. Frames 0 to 6 are sent and the ACK for frame 2 is lost. Which frames does the sender retransmit after the timeout, and why? [5 marks]</p>
+    <div class="pairs js" id="pairs" aria-hidden="true"></div>
+  </div>
+  <div class="bench js">
+    <div class="hand">
+      <div class="tamper" role="group" aria-label="Tamper with the transcription">
+        <button type="button" data-tamper="number">Change a number</button>
+        <button type="button" data-tamper="paraphrase">Paraphrase it</button>
+        <button type="button" data-tamper="invent">Invent a sub-part</button>
+        <button type="button" data-tamper="ocr">OCR look-alike</button>
+        <button type="button" data-tamper="reset">Reset</button>
+      </div>
+      <label for="gateInput">The transcription, yours to edit</label>
+      <textarea id="gateInput" rows="6" maxlength="2000" spellcheck="false" autocomplete="off"></textarea>
     </div>
-    <figure class="fig">
-      <div class="fig-body planner">
-        <label for="hours">Study budget <output id="hoursOut">6</output> hours</label>
-        <input type="range" id="hours" min="1" max="12" step="1" value="6">
-        <div class="ticks" aria-hidden="true"><span class="t3">3 h</span><span class="t6">6 h</span><span class="t12">12 h</span></div>
-        <ol class="toc" id="planTopics"></ol>
-      </div>
-      <figcaption><b>Figure 4.</b> Illustrative topics and numbers. The real planner is <code>tools/score.py</code>, backtested on held-out papers by <code>tools/backtest.py</code>.</figcaption>
-    </figure>
+    <div class="ruling" aria-live="polite">
+      <p class="call" id="gateVerdict"></p>
+      <ul class="reasons" id="gateReasons"></ul>
+    </div>
+  </div>
+  <p class="note">A simplified port of <code>tools/verify_pyqs.py</code>, with a made-up question. The real gate also handles either-or pairs, internal choice, marks totals and nested sub-parts.<span class="nojs"> The demo needs JavaScript; the rule does not: numbers and acronyms must match exactly, no word may be missing or added, and marks must agree.</span></p>
+</section>
+
+<section class="bank" id="bank">
+  <div class="head">
+    <h2>2,310 questions, each matched against its own paper.</h2>
+    <p>One filled bubble is one question that passed, from 132 past papers. The empty column is a course with no past papers at all. Its guide runs in a labelled weak-input mode.</p>
+  </div>
+  <ol class="courses" id="courses"><li><span class="cn">Machine Learning</span> <b>380</b><span class="vh"> questions from 24 papers</span><span class="colm"><svg class="bub " viewBox="0 0 100 380" data-n="380" data-cols="10" aria-hidden="true" focusable="false"><rect width="100" height="380" fill="url(#ring)"/><rect class="f1" width="100" height="380" fill="url(#pen)"/><rect class="f2" y="380" width="0" height="0" fill="url(#pen)"/></svg></span></li><li><span class="cn">Computational Intelligence</span> <b>346</b><span class="vh"> questions from 19 papers</span><span class="colm"><svg class="bub " viewBox="0 0 100 380" data-n="346" data-cols="10" aria-hidden="true" focusable="false"><rect width="100" height="380" fill="url(#ring)"/><rect class="f1" width="100" height="340" fill="url(#pen)"/><rect class="f2" y="340" width="60" height="10" fill="url(#pen)"/></svg></span></li><li><span class="cn">Design and Analysis of Algorithms</span> <b>305</b><span class="vh"> questions from 18 papers</span><span class="colm"><svg class="bub " viewBox="0 0 100 380" data-n="305" data-cols="10" aria-hidden="true" focusable="false"><rect width="100" height="380" fill="url(#ring)"/><rect class="f1" width="100" height="300" fill="url(#pen)"/><rect class="f2" y="300" width="50" height="10" fill="url(#pen)"/></svg></span></li><li><span class="cn">Artificial Intelligence</span> <b>284</b><span class="vh"> questions from 17 papers</span><span class="colm"><svg class="bub " viewBox="0 0 100 380" data-n="284" data-cols="10" aria-hidden="true" focusable="false"><rect width="100" height="380" fill="url(#ring)"/><rect class="f1" width="100" height="280" fill="url(#pen)"/><rect class="f2" y="280" width="40" height="10" fill="url(#pen)"/></svg></span></li><li><span class="cn">Data Mining and Data Warehousing</span> <b>263</b><span class="vh"> questions from 16 papers</span><span class="colm"><svg class="bub " viewBox="0 0 100 380" data-n="263" data-cols="10" aria-hidden="true" focusable="false"><rect width="100" height="380" fill="url(#ring)"/><rect class="f1" width="100" height="260" fill="url(#pen)"/><rect class="f2" y="260" width="30" height="10" fill="url(#pen)"/></svg></span></li><li><span class="cn">Computer Networks</span> <b>251</b><span class="vh"> questions from 14 papers</span><span class="colm"><svg class="bub " viewBox="0 0 100 380" data-n="251" data-cols="10" aria-hidden="true" focusable="false"><rect width="100" height="380" fill="url(#ring)"/><rect class="f1" width="100" height="250" fill="url(#pen)"/><rect class="f2" y="250" width="10" height="10" fill="url(#pen)"/></svg></span></li><li><span class="cn">Engineering Economics</span> <b>106</b><span class="vh"> questions from 5 papers</span><span class="colm"><svg class="bub " viewBox="0 0 100 380" data-n="106" data-cols="10" aria-hidden="true" focusable="false"><rect width="100" height="380" fill="url(#ring)"/><rect class="f1" width="100" height="100" fill="url(#pen)"/><rect class="f2" y="100" width="60" height="10" fill="url(#pen)"/></svg></span></li><li><span class="cn">High Performance Computing</span> <b>103</b><span class="vh"> questions from 5 papers</span><span class="colm"><svg class="bub " viewBox="0 0 100 380" data-n="103" data-cols="10" aria-hidden="true" focusable="false"><rect width="100" height="380" fill="url(#ring)"/><rect class="f1" width="100" height="100" fill="url(#pen)"/><rect class="f2" y="100" width="30" height="10" fill="url(#pen)"/></svg></span></li><li><span class="cn">Distributed Operating Systems</span> <b>98</b><span class="vh"> questions from 6 papers</span><span class="colm"><svg class="bub " viewBox="0 0 100 380" data-n="98" data-cols="10" aria-hidden="true" focusable="false"><rect width="100" height="380" fill="url(#ring)"/><rect class="f1" width="100" height="90" fill="url(#pen)"/><rect class="f2" y="90" width="80" height="10" fill="url(#pen)"/></svg></span></li><li><span class="cn">Software Engineering</span> <b>89</b><span class="vh"> questions from 4 papers</span><span class="colm"><svg class="bub " viewBox="0 0 100 380" data-n="89" data-cols="10" aria-hidden="true" focusable="false"><rect width="100" height="380" fill="url(#ring)"/><rect class="f1" width="100" height="80" fill="url(#pen)"/><rect class="f2" y="80" width="90" height="10" fill="url(#pen)"/></svg></span></li><li><span class="cn">Image Processing and Applications</span> <b>85</b><span class="vh"> questions from 4 papers</span><span class="colm"><svg class="bub " viewBox="0 0 100 380" data-n="85" data-cols="10" aria-hidden="true" focusable="false"><rect width="100" height="380" fill="url(#ring)"/><rect class="f1" width="100" height="80" fill="url(#pen)"/><rect class="f2" y="80" width="50" height="10" fill="url(#pen)"/></svg></span></li><li><span class="cn">Speech and Video Processing</span> <b>0</b><span class="vh"> questions from 0 papers</span><span class="colm"><svg class="bub " viewBox="0 0 100 380" data-n="0" data-cols="10" aria-hidden="true" focusable="false"><rect width="100" height="380" fill="url(#ring)"/><rect class="f1" width="100" height="0" fill="url(#pen)"/><rect class="f2" y="0" width="0" height="0" fill="url(#pen)"/></svg></span></li></ol>
+  <div class="attack">
+    <svg class="bub " viewBox="0 0 110 70" data-n="77" data-cols="11" aria-hidden="true" focusable="false"><rect width="110" height="70" fill="url(#ring)"/><rect class="f1" width="110" height="70" fill="url(#cross)"/><rect class="f2" y="70" width="0" height="0" fill="url(#cross)"/></svg>
+    <div>
+      <h3>77 of 77 tampered banks blocked</h3>
+      <p>An attack suite feeds the gate question banks with planted errors. The gate it replaced failed 39 of the first 43 attack tests.</p>
+    </div>
   </div>
 </section>
 
-<section class="sec" id="output">
-  <h2><span class="num">5</span>Inside a guide.</h2>
-  <p class="intro">Pages from the Computer Networks guide, 281 pages. Select one to read it. These are notes and planner pages; no exam paper is reproduced here, though Plate 6 works an example on a past question's numbers.</p>
-  <div class="plates" id="gallery">
-    <button type="button" data-page="radar" data-w="993" data-h="1404"><img src="img/thumb-radar.webp" alt="Exam radar page: a heat table of topics against past papers with expected marks" width="496" height="702" loading="lazy"><span><b>Plate 1.</b> Exam radar: marks per topic across the papers in the window.</span></button>
-    <button type="button" data-page="plans" data-w="993" data-h="1404"><img src="img/thumb-plans.webp" alt="Study plans page listing topics for 3, 6 and 12 hours" width="496" height="702" loading="lazy"><span><b>Plate 2.</b> Nested 3, 6 and 12-hour plans in syllabus order.</span></button>
-    <button type="button" data-page="gbn-notes" data-w="993" data-h="1404"><img src="img/thumb-gbn-notes.webp" alt="Notes page on the Go-Back-N protocol with intuition, definition and window diagrams" width="496" height="702" loading="lazy"><span><b>Plate 3.</b> Topic notes: intuition, definition, how it works, figures.</span></button>
-    <button type="button" data-page="gbn-storyboard" data-w="993" data-h="1404"><img src="img/thumb-gbn-storyboard.webp" alt="Storyboard figure showing Go-Back-N frame by frame with a timeline" width="496" height="702" loading="lazy"><span><b>Plate 4.</b> A storyboard. One TikZ source: frames in print, an animation on screen.</span></button>
-    <button type="button" data-page="tcp-congestion" data-w="993" data-h="1404"><img src="img/thumb-tcp-congestion.webp" alt="Notes page on TCP congestion control with past-paper badges and a window plot" width="496" height="702" loading="lazy"><span><b>Plate 5.</b> &ldquo;Asked in&rdquo; badges, generated from the bank and never typed by hand.</span></button>
-    <button type="button" data-page="cidr-worked" data-w="993" data-h="1404"><img src="img/thumb-cidr-worked.webp" alt="Worked subnetting examples with boxed answers" width="496" height="702" loading="lazy"><span><b>Plate 6.</b> Worked examples. Each boxed answer is backed by a check script.</span></button>
-    <button type="button" data-page="night-before" data-w="1404" data-h="993" class="wide"><img src="img/thumb-night-before.webp" alt="Landscape night-before sheet of short questions by unit" width="702" height="496" loading="lazy"><span><b>Plate 7.</b> The night-before sheet: short recall questions by unit.</span></button>
+<section class="stages" id="stages">
+  <div class="head">
+    <h2>Nine stages. Five of them can stop the run.</h2>
+    <p>The agents are treated as untrusted. When a gate fails, nothing below it is written. Start a run with two planted faults: a transcription error, and lost slide decks, which really happened on one course.</p>
   </div>
-  <dialog id="lightbox" aria-label="Guide page">
-    <button type="button" class="lb-close" aria-label="Close">Close</button>
-    <img id="lbImg" src="img/thumb-radar.webp" alt="" width="993" height="1404">
-  </dialog>
-  <p class="holds"><b>Every guide holds</b> unit notes with step-by-step storyboards; every past paper in the window, solved, with each idea solved once and cross-linked; important questions in study order; a short-answer drill and a mock paper; a cheatsheet and a night-before sheet; Anki flashcards and a static web edition with a self-test mode.</p>
+  <p class="runctl js"><button type="button" class="btn" id="run">Start a run</button><span id="runSay" role="status"></span></p>
+  <div class="line" id="line">
+    <span class="page" id="page" aria-hidden="true"><i></i><i></i><i></i></span>
+    <ol><li class="st gated"><h3>Ingest</h3><p class="what">Slides, documents and scans become a page-tagged text corpus with page images.</p><p class="chkd"><b>Gate.</b> Stops if any file was dropped or unreadable. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/ingest.py" target="_blank" rel="noopener">ingest.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st"><h3>Transcribe the papers</h3><p class="what">One agent per course copies every question word for word from the page images.</p><p class="chkd">Not trusted until the next stage passes. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/agents/pyq-transcriber.md" target="_blank" rel="noopener">pyq-transcriber.md</a></p><span class="arm" aria-hidden="true"></span></li><li class="st gated"><h3>Receipts and the verbatim gate</h3><p class="what">Each question is aligned with its own paper, and a cropped image of the original is printed under it as a receipt.</p><p class="chkd"><b>Gate.</b> Numbers and acronyms must match exactly, and marks must add up. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/verify_pyqs.py" target="_blank" rel="noopener">verify_pyqs.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st"><h3>Plan by expected marks</h3><p class="what">A marks model per topic and simulated papers give nested 3, 6 and 12-hour plans.</p><p class="chkd">Backtested on held-out papers. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/score.py" target="_blank" rel="noopener">score.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st"><h3>Write, in parallel</h3><p class="what">Writer agents produce small LaTeX pieces. Each question idea is solved once and linked everywhere else.</p><p class="chkd">Every numerical answer gets a Python check, about 2,000 across the 12 guides. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/pack.py" target="_blank" rel="noopener">pack.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st"><h3>Recall material</h3><p class="what">A short-answer drill, about 2,300 flashcards, a cheatsheet and a night-before sheet.</p><p class="chkd">Sizes come from per-course targets. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/prompts/05_cheatsheet.md" target="_blank" rel="noopener">05_cheatsheet.md</a></p><span class="arm" aria-hidden="true"></span></li><li class="st gated"><h3>Build</h3><p class="what">Lint, then LaTeX. One figure source gives frames in print and an animation on screen.</p><p class="chkd"><b>Gate.</b> Overfull boxes are errors. A layout check flags the 9% of pages worth a look. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/build.py" target="_blank" rel="noopener">build.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st gated"><h3>Metrics</h3><p class="what">Counts what can be counted in the finished guide.</p><p class="chkd"><b>Gate.</b> Ten hard gates must all be zero before a PDF is copied out. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/metrics.py" target="_blank" rel="noopener">metrics.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st gated"><h3>Independent review</h3><p class="what">Two fresh agents re-solve the numericals. A third answers a held-out paper from the guide alone.</p><p class="chkd"><b>Gate.</b> Reviewers are tested with five planted defects each. At most two fix rounds. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/plant_defects.py" target="_blank" rel="noopener">plant_defects.py</a></p><span class="arm" aria-hidden="true"></span></li></ol>
+  </div>
+  <p class="note">Every stage reads and writes plain files, so a run that stops can resume where it left off.</p>
 </section>
 
-<section class="sec" id="evidence">
-  <h2><span class="num">6</span>Measured, including the parts that did not work.</h2>
-  <div class="keyfigs">
-    <p><b>77<small>/77</small></b>tampered banks blocked by the verbatim gate</p>
-    <p><b>94.5<small>%</small></b>of a held-out paper answerable from the guide alone (trial run)</p>
-    <p><b>0</b>hard-gate defects across the 12 released guides</p>
-    <p><b>3&ndash;5<small>/5</small></b>planted defects caught by each reviewer (trial runs)</p>
+<section class="planner" id="planner">
+  <div class="head">
+    <h2>A few hours left. What is worth marking?</h2>
+    <p>The planner estimates the marks each topic is likely to carry and fills your time in that order. A longer plan only adds to a shorter one.</p>
+    <div class="dial js">
+      <label for="hours"><output id="hoursOut" for="hours">6</output> hours to study</label>
+      <div class="slide"><span class="pips" id="pips" aria-hidden="true"></span><input type="range" id="hours" min="1" max="12" step="1" value="6"></div>
+    </div>
+    <p class="note">Illustrative topics and numbers. The real planner is <code>tools/score.py</code>. How well it works is <a href="#limits">further down</a>, and it is not settled.</p>
   </div>
-  <div class="cols cols-top">
-    <figure class="fig">
-      <table class="book">
-        <caption><b>Table 2.</b> Results and where each number comes from.</caption>
-        <thead><tr><th scope="col">Measure</th><th scope="col">Result</th><th scope="col">Source</th></tr></thead>
-        <tbody>
-          <tr><td>Reviewer rubric, same test bed</td><td>16 → 30 of 35</td><td><code>AUTORESEARCH_<wbr>LOG.md</code></td></tr>
-          <tr><td>Old gate against the attack suite</td><td>failed 39 of 43</td><td><code>AUTORESEARCH_<wbr>LOG.md</code>, round 4</td></tr>
-          <tr><td>Held-out paper, parts answered in full (trial)</td><td>13 of 14</td><td><code>AUTORESEARCH_<wbr>LOG.md</code>, round 4</td></tr>
-          <tr><td>Slide decks recovered by the ingest gate</td><td>8 → 16 of 16</td><td><code>AUTORESEARCH_<wbr>LOG.md</code>, round 4</td></tr>
-          <tr><td>Pages the layout check flags for a look</td><td>430 of 4,766 (9%)</td><td><code>docs/<wbr>COST.md</code></td></tr>
-          <tr><td>Cheaper writer model in a blind A/B</td><td>4 wins, 1 loss, 1 tie</td><td><code>docs/<wbr>COST.md</code></td></tr>
-        </tbody>
-      </table>
-    </figure>
-    <figure class="fig">
-      <div class="fig-body">
-        <div id="costChart" class="bars" role="img" aria-label="Baseline 250 to 350 million tokens per course. After the refactor: image processing 91, distributed operating systems 171, artificial intelligence 178, data mining 221 million."></div>
-      </div>
-      <figcaption><b>Figure 5.</b> Input-side tokens per course, in millions, measured from the course agents' transcripts (the orchestrating session, shared across courses, is not included). Hatched: the range before the cost refactor. An automatic layout check replaced about 2,000 page-image reads, and each writer got one capped context pack.</figcaption>
-    </figure>
-  </div>
-  <aside class="remark">
-    <p><b>Remark</b> <i>(what the numbers do not show yet).</i> The planner's 6-hour plan covered 0.41 of the marks on held-out papers, against 0.36 for picking ideas at random. With four folds that gap is not conclusive, and per-idea probabilities are no better than a flat base rate. So the study plans rank ideas by the marks they cover, the guides show likelihood only as a band when a course has fewer than four papers, and the percentages they print otherwise should be read as rough. One course had no past papers at all; the pipeline runs it in a labelled weak-input mode instead of pretending.</p>
-  </aside>
-</section>
-
-<section class="sec" id="practice">
-  <h2><span class="num">7</span>Built like software, not like a prompt.</h2>
-  <dl class="paras">
-    <div><dt>Test first, journaled.</dt><dd>Each of the 34 changes started from a failing test or check and is recorded with its scores in an append-only journal; a revert would be recorded the same way, and none has been needed yet.</dd></div>
-    <div><dt>A regression suite on synthetic fixtures.</dt><dd>28 test files, about 5,700 lines, alongside 11,600 lines of tools. Every bug found on real material became a test.</dd></div>
-    <div><dt>Resumable by design.</dt><dd>A ledger records each finished step, so a run that stops at a usage limit continues where it left off.</dd></div>
-    <div><dt>Parallel agents that cannot collide.</dt><dd>Writers own named files and compile only their own pieces against one shared LaTeX style.</dd></div>
-    <div><dt>Model tiers chosen by evidence.</dt><dd>Cheap models run checks, mid-tier models write under gates, and the top model keeps the judgment calls.</dd></div>
-    <div><dt>Local CI.</dt><dd>The whole gate runs on a laptop with one command. Hosted CI is manual and only smoke-tests a fresh clone.</dd></div>
-  </dl>
-  <p class="built"><b>Built with</b> Claude Code agents, Python 3.12, LaTeX and TikZ, PyMuPDF, Tesseract OCR, a Monte-Carlo coverage planner and a static web export.</p>
-</section>
-
-<section class="sec" id="future">
-  <h2><span class="num">8</span>Future work.</h2>
-  <ol class="refs">
-    <li class="next"><b>Score the planner after each real exam.</b> Bank the new paper, run the post-exam scorer, and publish predicted against actual coverage per course. This is the data the planner needs to be calibrated.</li>
-    <li class="next"><b>A convention-consistency checker.</b> Most real review findings were one fact stated two ways. Decide conventions before writing and check every boxed answer against them.</li>
-    <li class="next"><b>A fully public sample guide.</b> Run the pipeline on openly licensed course material, so a complete guide and its web edition can be published without anyone's exam papers.</li>
-    <li><b>A planner that beats the base rate.</b> Pool evidence across courses with a hierarchical model, and report calibration as well as coverage.</li>
-    <li><b>Cheaper orchestration.</b> The orchestrating session is now the largest cost line. Batch its turns and move whole phases into single commands.</li>
-    <li><b>Other universities, other agent runners.</b> The pipeline is plain files. Package the subject template and run it under a second coding agent.</li>
-    <li><b>Close the loop with readers.</b> An error-report form whose confirmed reports become regression tests, and spaced repetition in the web edition.</li>
+  <ol class="topics" id="planTopics">
+    <li class="nojs">Fragmentation, subnetting, congestion control and sliding windows come first; line coding comes last. Moving the time budget needs JavaScript.</li>
   </ol>
-  <p class="refs-key"><span class="next-mark" aria-hidden="true"></span> marks what is next. The full list, with how each item will be judged done, is in <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/docs/ROADMAP.md" target="_blank" rel="noopener">docs/ROADMAP.md</a>.</p>
+</section>
+
+<section class="guide" id="guide">
+  <div class="head">
+    <h2>Inside one guide.</h2>
+    <p>Seven pages from the Computer Networks guide, 281 pages long. No exam paper is reproduced; the worked example uses a past question&rsquo;s numbers.</p>
+  </div>
+  <div class="book" id="book">
+    <div class="spread" id="spread">
+      <a class="half l" href="img/page-radar.webp"><img src="img/page-radar.webp" alt="Exam radar page: a heat table of topics against past papers with expected marks" width="993" height="1404" loading="lazy"></a>
+      <a class="half r" href="img/page-plans.webp"><img src="img/page-plans.webp" alt="Study plans page listing topics for 3, 6 and 12 hours" width="993" height="1404" loading="lazy"></a>
+    </div>
+    <div class="turn js">
+      <button type="button" id="prev" aria-label="Previous pages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.5L4.5 12l6.5 6.5"/></svg></button>
+      <p id="cap" aria-live="polite">Left: the exam radar, marks per topic across past papers. Right: nested 3, 6 and 12-hour plans.</p>
+      <button type="button" id="next" aria-label="Next pages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5L19.5 12 13 18.5"/></svg></button>
+    </div>
+    <ul class="nojs plates">
+      <li><a href="img/page-gbn-notes.webp">Topic notes on Go-Back-N</a></li>
+      <li><a href="img/page-gbn-storyboard.webp">A storyboard figure, frame by frame</a></li>
+      <li><a href="img/page-tcp-congestion.webp">TCP congestion control, with generated &ldquo;Asked in&rdquo; badges</a></li>
+      <li><a href="img/page-cidr-worked.webp">Worked subnetting examples</a></li>
+      <li><a href="img/page-night-before.webp">The night-before sheet</a></li>
+    </ul>
+  </div>
+  <dialog id="reader" aria-label="Guide page, full size">
+    <button type="button" id="shut">Close</button>
+    <div class="scroll" tabindex="0" role="region" aria-label="Page image"><img id="full" src="img/page-radar.webp" alt="" width="993" height="1404" loading="lazy"></div>
+  </dialog>
+</section>
+
+<section class="limits" id="limits">
+  <div class="head">
+    <h2>The planner has not beaten guessing yet.</h2>
+    <p>I hid past papers from it and asked for a 6-hour plan. This is the share of the hidden marks each plan covered.</p>
+  </div>
+  <div class="duel">
+    <figure><svg class="bub " viewBox="0 0 200 50" data-n="41" data-cols="20" aria-hidden="true" focusable="false"><rect width="200" height="50" fill="url(#ring)"/><rect class="f1" width="200" height="20" fill="url(#pen)"/><rect class="f2" y="20" width="10" height="10" fill="url(#pen)"/></svg><figcaption><b>0.41</b> the planner</figcaption></figure>
+    <figure><svg class="bub " viewBox="0 0 200 50" data-n="36" data-cols="20" aria-hidden="true" focusable="false"><rect width="200" height="50" fill="url(#ring)"/><rect class="f1" width="200" height="10" fill="url(#lead)"/><rect class="f2" y="10" width="160" height="10" fill="url(#lead)"/></svg><figcaption><b>0.36</b> question ideas picked at random</figcaption></figure>
+  </div>
+  <div class="so">
+    <p><b>That gap is not conclusive.</b> It comes from four folds, and the per-idea probabilities are no better than a flat base rate. Treat any percentage a guide prints as rough. The guides show only a band when a course has fewer than four papers.</p>
+    <p><b>Reviewers miss things too.</b> In trial runs each caught 3 to 5 of 5 planted defects.</p>
+    <p><b>One semester, one university, one author.</b> The guides are made with AI help and can contain mistakes.</p>
+  </div>
+</section>
+
+<section class="held" id="results">
+  <div class="head">
+    <h2>What has held up so far.</h2>
+    <p>Fresh reviewer agents that wrote neither version scored both on the same Computer Networks mid-semester test. Scores vary by about 2 points between reviewers.</p>
+  </div>
+  <div class="cols">
+    <table class="rub">
+      <caption class="vh">Reviewer scores out of 5 on seven dimensions</caption>
+      <thead><tr><td></td><th scope="col">One long prompt<b>16 of 35</b></th><th scope="col">This pipeline<b>30 of 35</b></th></tr></thead>
+      <tbody><tr><th scope="row">Fidelity</th><td><svg class="bub " viewBox="0 0 50 10" data-n="0" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#lead)"/><rect class="f2" y="0" width="0" height="0" fill="url(#lead)"/></svg><span class="vh">0</span></td><td><svg class="bub " viewBox="0 0 50 10" data-n="5" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="10" fill="url(#pen)"/><rect class="f2" y="10" width="0" height="0" fill="url(#pen)"/></svg><span class="vh">5</span></td></tr><tr><th scope="row">Correctness</th><td><svg class="bub " viewBox="0 0 50 10" data-n="3" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#lead)"/><rect class="f2" y="0" width="30" height="10" fill="url(#lead)"/></svg><span class="vh">3</span></td><td><svg class="bub " viewBox="0 0 50 10" data-n="4" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#pen)"/><rect class="f2" y="0" width="40" height="10" fill="url(#pen)"/></svg><span class="vh">4</span></td></tr><tr><th scope="row">Coverage</th><td><svg class="bub " viewBox="0 0 50 10" data-n="1" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#lead)"/><rect class="f2" y="0" width="10" height="10" fill="url(#lead)"/></svg><span class="vh">1</span></td><td><svg class="bub " viewBox="0 0 50 10" data-n="5" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="10" fill="url(#pen)"/><rect class="f2" y="10" width="0" height="0" fill="url(#pen)"/></svg><span class="vh">5</span></td></tr><tr><th scope="row">Usefulness</th><td><svg class="bub " viewBox="0 0 50 10" data-n="1" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#lead)"/><rect class="f2" y="0" width="10" height="10" fill="url(#lead)"/></svg><span class="vh">1</span></td><td><svg class="bub " viewBox="0 0 50 10" data-n="4" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#pen)"/><rect class="f2" y="0" width="40" height="10" fill="url(#pen)"/></svg><span class="vh">4</span></td></tr><tr><th scope="row">Visuals</th><td><svg class="bub " viewBox="0 0 50 10" data-n="3" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#lead)"/><rect class="f2" y="0" width="30" height="10" fill="url(#lead)"/></svg><span class="vh">3</span></td><td><svg class="bub " viewBox="0 0 50 10" data-n="4" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#pen)"/><rect class="f2" y="0" width="40" height="10" fill="url(#pen)"/></svg><span class="vh">4</span></td></tr><tr><th scope="row">Layout</th><td><svg class="bub " viewBox="0 0 50 10" data-n="4" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#lead)"/><rect class="f2" y="0" width="40" height="10" fill="url(#lead)"/></svg><span class="vh">4</span></td><td><svg class="bub " viewBox="0 0 50 10" data-n="4" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#pen)"/><rect class="f2" y="0" width="40" height="10" fill="url(#pen)"/></svg><span class="vh">4</span></td></tr><tr><th scope="row">Concision</th><td><svg class="bub " viewBox="0 0 50 10" data-n="4" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#lead)"/><rect class="f2" y="0" width="40" height="10" fill="url(#lead)"/></svg><span class="vh">4</span></td><td><svg class="bub " viewBox="0 0 50 10" data-n="4" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#pen)"/><rect class="f2" y="0" width="40" height="10" fill="url(#pen)"/></svg><span class="vh">4</span></td></tr></tbody>
+    </table>
+    <table class="res">
+      <caption class="vh">Other results and their sources</caption>
+      <thead><tr><th scope="col">Measured</th><th scope="col">Result</th><th scope="col">Source</th></tr></thead>
+      <tbody>
+        <tr><td>Hard-gate defects in the 12 released guides, 3,045 pages</td><td>0</td><td><a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/metrics.py" target="_blank" rel="noopener">metrics.py</a></td></tr>
+        <tr><td>Held-out paper answerable from the guide alone, one trial</td><td>94.5%, 13 of 14 parts in full</td><td><a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/AUTORESEARCH_LOG.md" target="_blank" rel="noopener">Research log</a></td></tr>
+        <tr><td>Slide decks recovered on the course that lost them</td><td>8 of 16, now all 16</td><td><a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/AUTORESEARCH_LOG.md" target="_blank" rel="noopener">Research log</a></td></tr>
+        <tr><td>Cheaper writer model in a blind comparison</td><td>4 wins, 1 loss, 1 tie</td><td><a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/docs/COST.md" target="_blank" rel="noopener">Cost notes</a></td></tr>
+        <tr><td>Input-side tokens per course, without the shared orchestrating session</td><td>91 to 221 million, from about 250 to 350</td><td><a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/docs/COST.md" target="_blank" rel="noopener">Cost notes</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="made" id="next-up">
+  <div>
+    <h2>How it is built</h2>
+    <p>Claude Code agents, Python 3.12, LaTeX and TikZ, PyMuPDF and Tesseract OCR. Each of the 34 journaled changes started from a failing test. 28 test files run on a laptop with one command.</p>
+    <p>The guides also come as a static web edition with a self-test mode.</p>
+  </div>
+  <div>
+    <h2>What is next</h2>
+    <ul>
+      <li>Score the planner after each real exam and publish the misses.</li>
+      <li>Catch one fact stated two ways, the most common review finding.</li>
+      <li>Publish a whole guide made from openly licensed material.</li>
+    </ul>
+    <p>The full list says how each item will be judged done: <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/docs/ROADMAP.md" target="_blank" rel="noopener">roadmap</a>, <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/docs/CASE_STUDY.md" target="_blank" rel="noopener">case study</a>.</p>
+  </div>
 </section>
 
 </main>
 
-<footer class="colophon">
-  <p><b>Colophon.</b> Set in Latin Modern, the typeface of the guides themselves. One page, no trackers, and nothing loaded from another origin. Figures come from the project's own logs and tests as of November 2026.</p>
-  <p>Unofficial student project, not affiliated with or endorsed by any university or instructor. Course material and the generated guides are not distributed here. Code under the MIT licence. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline" target="_blank" rel="noopener">github.com/NamanSingh69/exam-study-guide-pipeline</a></p>
+<footer class="foot">
+  <ul>
+    <li><a href="https://naman-singh-ai.vercel.app/">Naman Singh, portfolio</a></li>
+    <li><a href="https://github.com/NamanSingh69/exam-study-guide-pipeline" target="_blank" rel="noopener">Source on GitHub</a></li>
+    <li><a href="https://iotlab-gpu-cloud.vercel.app/">Lab GPU cloud</a></li>
+    <li><a href="https://aethertwin-showcase.vercel.app/">AetherTwin</a></li>
+  </ul>
+  <p>Unofficial student project, not affiliated with or endorsed by any university or instructor. Course material and the generated guides are not distributed here. Code under the MIT licence. Figures come from the project&rsquo;s own logs and tests as of November 2026.</p>
 </footer>
-
-<script src="app.js?v=20261121b" defer></script>
 </body>
 </html>

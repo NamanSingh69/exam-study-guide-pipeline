@@ -5,7 +5,7 @@ origin, no inline script/style (the CSP in vercel.json forbids them), security a
 size budgets hold, and no private string (local path, e-mail, Drive link, key pattern, redaction term) is
 in any served file. Prints the request count and bytes of one page view and projects monthly edge requests.
 """
-import json, re, sys
+import json, os, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -19,7 +19,7 @@ def check(name, ok, detail=""):
         bad.append(name)
 
 
-need = ["index.html", "404.html", "vercel.json", "robots.txt", "favicon.svg", "styles.css", "app.js"]
+need = ["index.html", "404.html", "vercel.json", "robots.txt", "favicon.svg", "styles.css", "app.js", "ink.js"]
 missing = [n for n in need if not (SITE / n).is_file()]
 check("required files exist", not missing, str(missing))
 if missing:
@@ -98,7 +98,8 @@ check("no sourcemaps or stray files", not [f.name for f in files if f.suffix in 
 
 # leak scan over every text file that is served
 terms = []
-priv = HERE.parent.parent / "_publish" / "_private" / "redact.json"      # local only; absent in a fresh clone
+# local only; absent in a fresh clone. A git worktree can name the list with SITE_REDACT_TERMS=<path>.
+priv = Path(os.environ.get("SITE_REDACT_TERMS") or HERE.parent.parent / "_publish" / "_private" / "redact.json")
 if priv.is_file():
     r = json.loads(priv.read_text("utf-8"))
     def flat(v):                       # "redact" is {guide code: [text | [text, replacement], ...]}; only the text is a term
