@@ -34,7 +34,7 @@
     grad: "uniform sampler2D prs,vel;uniform vec2 px;void main(){float l=texture(prs,uv-vec2(px.x,0)).x,r=texture(prs,uv+vec2(px.x,0)).x,t=texture(prs,uv-vec2(0,px.y)).x,b=texture(prs,uv+vec2(0,px.y)).x;o=vec4(texture(vel,uv).xy-.5*vec2(r-l,b-t),0,1);}",
     /* map: xy = where this ink came from, z = how far it has gone (0 dry print, 1 blank) */
     map: "uniform sampler2D vel,map,pap;uniform float fresh;void main(){vec2 p=uv*size;if(fresh>.5){o=vec4(0,0,step(p.y,bar),1);return;}vec2 v=texture(vel,uv).xy;vec2 b=p-v*dt;vec4 m=texture(map,b/size);m.xy+=b-p;float q=texture(pap,uv).a;" +
-      "float past=step(p.y,bar);float down=dt/mix(4.1,2.9,q);if(past>.5){m.z=min(1.,m.z+down);}else{m.z=max(0.,m.z-dt/.85);m.xy*=exp(-dt*(5.+9.*(1.-m.z)));if(m.z<=0.)m.xy*=exp(-dt*16.);}m.xy=clamp(m.xy,-size,size);o=m;}",
+      "float past=step(p.y,bar);float down=dt/mix(4.1,2.9,q);if(past>.5){m.z=min(1.,m.z+down);}else{m.z=max(0.,m.z-dt/1.25);m.xy*=exp(-dt*(3.2+7.*(1.-m.z)));if(m.z<=0.)m.xy*=exp(-dt*16.);}m.xy=clamp(m.xy,-size,size);o=m;}",
     /* what you see: Beer-Lambert ink over lit fibres */
     show: "uniform sampler2D map,txt,pap;uniform float light,dpr;void main(){vec2 p=uv*size;vec4 m=texture(map,uv);vec4 t=texture(pap,uv);float a=m.z;" +
       "float e=1.1;vec2 g=vec2(texture(pap,uv+vec2(e,0)/size).r-t.r,texture(pap,uv+vec2(0,e)/size).r-t.r);" +
@@ -148,7 +148,7 @@
     }
     exam.classList.toggle("told", n === 13 || (calm && !touched));
   }
-  var touched = false, raf = 0, last = 0, rest = 0, slow = 0, frames = 0;
+  var touched = false, raf = 0, last = 0, rest = 0, slow = 0, frames = 0, owed = 0;
   function label() { play.textContent = auto ? "Pause" : (y >= H - 1 || !played ? "Scan again" : "Continue"); }
   function wake() { rest = 0; if (!raf && visible()) { last = 0; raf = requestAnimationFrame(tick); } }
   function visible() { return seen && !document.hidden; }
@@ -156,26 +156,26 @@
     raf = 0; if (!visible()) return;
     var dt = last ? Math.min(.05, (t - last) / 1000) : 1 / 60; last = t;
     if (auto) { place(y + H / 8.2 * dt); if (y >= H) { auto = false; label(); } }
-    else if (goal !== null) { var d = goal - y; place(Math.abs(d) < .4 ? goal : y + d * (1 - Math.exp(-dt * 9))); if (y === goal) goal = null; }
+    else if (goal !== null) { var d = goal - y; place(Math.abs(d) < .4 ? goal : y + d * (1 - Math.exp(-dt * 9))); if (y === goal) { goal = null; label(); } }
     var on = auto || goal !== null || held; light += ((on ? 1 : 0) - light) * (1 - Math.exp(-dt * (on ? 7 : 2.2))); exam.classList.toggle("lit", light > .3);
     rest = on ? 0 : rest + dt;
     if (ink) {
-      var n = dt > .024 ? 2 : 1; for (var i = 0; i < n; i++) ink.step(dt / n); ink.draw();
+      owed += dt; if (owed > .0125) { var n = owed > .024 ? 2 : 1; for (var i = 0; i < n; i++) ink.step(owed / n); owed = 0; } ink.draw();
       /* keep it smooth: if this device cannot hold the frame rate, draw at a lower resolution */
       frames++; if (frames > 20 && dt > .026) slow++; if (frames > 80) { if (slow > 34 && ink.dpr() > 1) ink.size(Math.max(1, ink.dpr() - .5)); frames = slow = 0; }
     }
     if (rest < 5) raf = requestAnimationFrame(tick); else { light = 0; if (ink) ink.draw(); }
   }
-  var held = false;
+  var held = false, aim = 0;
   function grab() { touched = true; played = true; auto = false; goal = null; label(); }
   var off = 0, y0 = 0;
   grip.addEventListener("pointerdown", function (e) { grab(); held = true; off = e.clientY - y; y0 = window.scrollY; grip.setPointerCapture(e.pointerId); place(y); wake(); });
   grip.addEventListener("pointermove", function (e) { if (held) { goal = Math.max(0, Math.min(H, e.clientY - off + window.scrollY - y0)); wake(); } });
   ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (k) { grip.addEventListener(k, function () { held = false; label(); }); });
   grip.addEventListener("keydown", function (e) {
-    var k = e.key, n = shown, stop = function (i) { return i <= 0 ? 0 : i >= 13 ? H : ends[i - 1] + 1; };
+    var k = e.key, n = goal === null ? shown : aim, stop = function (i) { return i <= 0 ? 0 : i >= 13 ? H : ends[i - 1] + 1; };
     n = k === "ArrowDown" || k === "ArrowRight" ? n + 1 : k === "ArrowUp" || k === "ArrowLeft" ? n - 1 : k === "PageDown" ? n + 4 : k === "PageUp" ? n - 4 : k === "Home" ? 0 : k === "End" ? 13 : null;
-    if (n === null) return; e.preventDefault(); grab(); goal = stop(n); if (calm) { place(goal); goal = null; } label(); wake();
+    if (n === null) return; e.preventDefault(); grab(); aim = Math.max(0, Math.min(13, n)); goal = stop(n); if (calm) { place(goal); goal = null; } label(); wake();
   });
   play.addEventListener("click", function () {
     if (auto) { auto = false; played = true; label(); wake(); return; }
@@ -186,8 +186,8 @@
   function start() {
     measure(); bar.hidden = false; exam.classList.add("cut");
     if (!calm) { try { ink = new Ink(); if (ink && (!ink.ok || !ink.size() || !ink.ok())) ink = null; } catch (e) { ink = null; } }
-    if (ink) { exam.classList.remove("cut"); place(0); ink.draw(); exam.classList.add("inked"); }
-    if (calm) { place((ends[6] + ends[7]) / 2 - 10); } else { place(0); ctl.hidden = false; }
+    if (ink) { exam.classList.remove("cut"); place(0); ink.step(0); ink.draw(); exam.classList.add("inked"); }
+    if (calm) { place(ends[6] + 5); } else { place(0); ctl.hidden = false; }
     var w = W, late = 0;
     new ResizeObserver(function () { clearTimeout(late); late = setTimeout(function () { var k = y / H; measure(); if (Math.abs(W - w) < .5) return; w = W; y = k * H; if (ink) ink.size(); shown = -1; place(k * H); if (ink) { ink.draw(); } wake(); }, 120); }).observe(sheet);
     new IntersectionObserver(function (es) {
@@ -197,5 +197,4 @@
   }
   var fonts = document.fonts ? Promise.all([document.fonts.load("16px 'LM Roman'"), document.fonts.load("700 16px 'LM Roman'")]).then(function () { return document.fonts.ready; }) : Promise.resolve();
   Promise.race([fonts, new Promise(function (r) { setTimeout(r, 2500); })]).then(start, start);
-  window.__exam = { set: function (v) { grab(); place(v * H); wake(); }, state: function () { return { y: y, H: H, ink: !!ink, dpr: ink && ink.dpr(), running: !!raf, light: light }; } };
 })();

@@ -1,4 +1,5 @@
-Latin Modern fonts (GUST e-foundry), subset to basic Latin for this page and repackaged as WOFF.
-Original fonts and licence: https://www.gust.org.pl/projects/e-foundry/latin-modern
-Licence: GUST Font License (an instance of the LaTeX Project Public License). These files are modified (subset) copies,
-renamed lmr10, lmri10, lmbx10, lmr17, lmcsc10, lmtt10, lmss10, lmssbx10; they are not the original Latin Modern distribution.
+
+
+Sofia Sans and Sofia Sans Condensed (sofia-sans.woff2, sofia-sans-condensed.woff2), subset to basic Latin with the weight axis
+limited to 400-800 and 500-900. Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans).
+Licence: SIL Open Font License 1.1, full text in OFL.txt.

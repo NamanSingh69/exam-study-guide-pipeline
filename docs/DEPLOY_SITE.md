@@ -9,8 +9,8 @@ The project is not linked to Git: nothing deploys on push. Each deploy is a manu
 py tests/test_site.py        # must print RESULT PASS
 ```
 The gate checks links, the self-only CSP and security headers in `site/vercel.json`, size budgets, and a leak
-scan of every served file, and prints the request count of one cold page view (currently 20 requests, 447 kB;
-at the Hobby cap of 1,000,000 edge requests a month that is about 50,000 cold page views).
+scan of every served file (in a git worktree, name the local redaction list with `SITE_REDACT_TERMS`), and prints the request count of one cold page view (currently 17 files on the
+page, of which a browser asks for 10 on a first view, about 120 kB compressed; the guide pages load on approach).
 
 ## Redeploy (manual)
 ```
@@ -21,10 +21,10 @@ vercel deploy --prod
 ```
 Deploy from a copy so the CLI's `.vercel/` folder never lands in `site/`.
 
-**Bump the asset version on every change to `styles.css`, `theme.js` or `app.js`.** Those files are cached
+**Bump the asset version on every change to `styles.css`, `ink.js` or `app.js`.** Those files are cached
 for a day plus 7 days stale-while-revalidate, so a returning browser keeps running the old script under the
 new page (seen on the 2026-11-21 redeploy: new HTML, old gate demo). `index.html` and `404.html` load them as
-`name?v=<date><letter>` (now `20261121b`); change that string in both files before deploying.
+`name?v=<date><letter>` (now `20261222a`); change that string in both files before deploying.
 
 Current protection (set 2026-11-21, read back from the firewall API): a 300 requests/minute per-IP rate-limit
 rule, bot protection in challenge mode, Vercel Authentication on every non-production URL. Command-line clients
@@ -58,4 +58,4 @@ Pages needs the same rules in a `_headers` file, and GitHub Pages cannot set a C
 ## What is public in `site/img/`
 Seven page images of generated notes from one guide. No exam paper, receipt, instructor name or shared-drive
 link is in them (checked against the local redaction list by the gate). The fonts in `site/fonts/` are subsets
-of Latin Modern under the GUST Font License.
+of Latin Modern (GUST Font License) and Sofia Sans (SIL Open Font License).

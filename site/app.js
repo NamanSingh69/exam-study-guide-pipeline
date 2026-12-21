@@ -189,6 +189,7 @@
     ["Error detection: CRC", 5, 1], ["Routing algorithms", 6, 1.5], ["DNS and HTTP", 4, 1], ["TCP connection management", 3, 1],
     ["Medium access: ALOHA, CSMA", 4, 1.5], ["Switching and delay", 2, 1], ["Line coding", 1, 1]];
   var list = $("#planTopics"), hours = $("#hours"), cut = el("li", "cut");
+  list.textContent = "";                            // the page ships the 6-hour plan as plain HTML
   var items = TOPICS.map(function (t) {
     var li = el("li"), bs = el("span", "bs"); bs.setAttribute("aria-hidden", "true");
     for (var i = 0; i < t[1]; i++) { var b = el("i"); b.style.setProperty("--k", i); bs.appendChild(b); }
@@ -217,11 +218,11 @@
     ["night-before", "the night-before sheet, short recall questions by unit"]];
   var ALT = ["Exam radar page: a heat table of topics against past papers with expected marks", "Study plans page listing topics for 3, 6 and 12 hours", "Notes page on the Go-Back-N protocol with intuition, definition and window diagrams",
     "Storyboard figure showing Go-Back-N frame by frame with a timeline", "Notes page on TCP congestion control with past-paper badges and a window plot", "Worked subnetting examples with boxed answers", "Landscape night-before sheet of short questions by unit"];
-  var spread = $("#spread"), prev = $("#prev"), next = $("#next"), cap = $("#cap"), now = 0, busy = false, one = window.matchMedia("(max-width:640px)");
+  var first = true, spread = $("#spread"), prev = $("#prev"), next = $("#next"), cap = $("#cap"), now = 0, busy = false, one = window.matchMedia("(max-width:640px)");
   var url = function (k) { return "img/page-" + PAGES[k][0] + ".webp"; };
   var half = function (k, side, loose) {
     var a = el(loose ? "span" : "a", "half " + side + (k === 6 && !one.matches ? " wide" : ""));
-    if (k !== null) { var i = new Image(k === 6 ? 1404 : 993, k === 6 ? 993 : 1404); i.src = url(k); i.alt = loose || (k === 6 && side === "r" && !one.matches) ? "" : ALT[k]; if (k === 6 && one.matches) i.className = "flat"; a.appendChild(i); if (!loose) { a.href = url(k); a.setAttribute("data-k", k); } }
+    if (k !== null) { var i = new Image(k === 6 ? 1404 : 993, k === 6 ? 993 : 1404); if (first) i.loading = "lazy"; i.src = url(k); i.alt = loose || (k === 6 && side === "r" && !one.matches) ? "" : ALT[k]; if (k === 6 && one.matches) i.className = "flat"; a.appendChild(i); if (!loose) { a.href = url(k); a.setAttribute("data-k", k); } }
     return a;
   };
   var sides = function (n) { return one.matches ? [null, n] : n === 3 ? [6, 6] : [n * 2, n * 2 + 1]; };
@@ -234,7 +235,7 @@
     cap.textContent = s[0] === null || s[0] === s[1] ? PAGES[s[1]][1].replace(/^./, function (c) { return c.toUpperCase(); }) + "." : "Left: " + PAGES[s[0]][1] + ". Right: " + PAGES[s[1]][1] + ".";
   };
   var turn = function (n) {
-    if (busy || n < 0 || n >= count()) return; busy = true;
+    if (busy || n < 0 || n >= count()) return; busy = true; first = false;
     var fwd = n > now, A = sides(now), B = sides(n);
     ready(B).then(function () {
       if (calm || !spread.animate) { set(n); busy = false; warm(); return; }
