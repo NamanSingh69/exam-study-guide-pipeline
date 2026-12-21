@@ -8,7 +8,8 @@ The project is not linked to Git: nothing deploys on push. Each deploy is a manu
 ```
 py tests/test_site.py        # must print RESULT PASS
 ```
-The gate checks links, the self-only CSP and security headers in `site/vercel.json`, size budgets, and a leak
+The gate checks links, the self-only CSP and security headers in `site/vercel.json`, size budgets, the browser version of
+the verbatim gate against changed and harmless transcriptions (needs node; skipped with a note without it), and a leak
 scan of every served file (in a git worktree, name the local redaction list with `SITE_REDACT_TERMS`), and prints the request count of one cold page view (currently 17 files on the
 page, of which a browser asks for 10 on a first view, about 120 kB compressed; the guide pages load on approach).
 

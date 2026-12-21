@@ -5,7 +5,7 @@ origin, no inline script/style (the CSP in vercel.json forbids them), security a
 size budgets hold, and no private string (local path, e-mail, Drive link, key pattern, redaction term) is
 in any served file. Prints the request count and bytes of one page view and projects monthly edge requests.
 """
-import json, os, re, sys
+import json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -69,6 +69,44 @@ css_bad = [u for u in re.findall(r"url\(([^)]+)\)", css)
 check("styles.css: url() targets exist and are local", not css_bad, str(css_bad))
 first_view |= {SITE / u.strip("'\"").lstrip("/") for u in re.findall(r"url\(([^)]+)\)", css)
                if (SITE / u.strip("'\"").lstrip("/")).is_file()}          # web fonts are part of a cold page view
+
+# the gate demo: every changed question must be blocked, every harmless OCR difference must pass
+src = re.search(r'id="gateSource">([^<]+)<', (SITE / "index.html").read_text("utf-8")).group(1)
+sub = lambda a, b, n=1: src.replace(a, b, n)
+GATE_PASS = {
+    "unchanged": src, "rn read as m": sub("Frames 0", "Frarnes 0"), "hyphen variants": src.replace("-", "\u2010"), "minus for hyphen": src.replace("-", "\u2212"),
+    "letter case": sub("Which", "which"), "mark for marks": sub("[5 marks]", "[ 5  Mark]"), "line breaks": src.replace(" ", "\n"), "no-break space": sub("7 frames", "7\u00a0frames"),
+    "comma lost": sub("timeout,", "timeout"), "curly quotes": sub("is lost", "\u2018is lost\u2019"), "full-width digit": sub("window of 7", "window of \uff17"),
+}
+GATE_BLOCK = {
+    "minus sign": sub("of 7", "of -7"), "spaced minus": sub("of 7", "of - 7"), "true minus": sub("of 7", "of \u22127"), "plus-minus": sub("of 7", "of \u00b17"), "about": sub("40 ms", "~40 ms"),
+    "squared": sub("7 frames", "7\u00b2 frames"), "power of zero": sub("40 ms", "4\u2070 ms"), "subscript": sub("7 frames", "7\u2082 frames"), "a half": sub("7 frames", "7\u00bd frames"),
+    "percent": sub("40 ms", "40% ms"), "spaced percent": sub("40 ms", "40 % ms"), "leading point": sub("40 ms", ".40 ms"), "trailing point": sub("40 ms", "40. ms"), "decimal comma": sub("40 ms", "4,0 ms"),
+    "factorial": sub("0 to 6", "0 to 6!"), "prime": sub("7 frames", "7\u2032 frames"), "degree": sub("40 ms", "40\u00b0 ms"), "currency": sub("40 ms", "$40 ms"), "fraction": sub("7 frames", "7/2 frames"),
+    "micro": sub("40 ms", "40 \u00b5s"), "micro with m": sub("40 ms", "40 \u00b5ms"), "mega": sub("40 ms", "40 Ms"), "unit joined": sub("40 ms", "40ms"), "circled digit": sub("window of 7", "window of \u2466"),
+    "arabic digit": sub("window of 7", "window of \u0667"), "roman numeral": sub("window of 7", "window of \u2166"),
+    "added Russian": src + " \u041e\u0431\u044a\u044f\u0441\u043d\u0438\u0442\u0435 \u043e\u0442\u0432\u0435\u0442.", "added Hindi": src + " \u0905\u092a\u0928\u093e \u0909\u0924\u094d\u0924\u0930 \u0938\u092e\u091d\u093e\u0907\u090f\u0964",
+    "added Chinese": src + " \u8bf7\u89e3\u91ca", "emoji": sub("lost.", "lost \U0001f600."), "Cyrillic a in ACK": sub("ACK", "\u0410CK"), "Greek o in lost": sub("lost", "l\u03bfst"), "accent": sub("window", "wind\u00f6w"),
+    "struck through": sub("lost", "l\u0336o\u0336s\u0336t\u0336"), "zero-width space": sub("ACK", "AC\u200bK"), "zero-width joiner": sub("40", "4\u200d0"), "right-to-left override": sub("40 ms", "\u202e40\u202c ms"),
+    "blank letter": sub("lost.", "lost \u3164."), "soft hyphen": sub("timeout", "time\u00adout"), "variation selector": sub("7 frames", "7\ufe0f frames"),
+    "words swapped": sub("sender retransmit", "retransmit sender"), "numbers swapped": sub("7 frames", "40 frames").replace("is 40 ms", "is 7 ms"), "range reversed": sub("0 to 6", "6 to 0"),
+    "sentence repeated": sub("The RTT is 40 ms.", "The RTT is 40 ms. The RTT is 40 ms."), "word dropped": sub("is lost", "lost"), "not added": sub("does the sender", "does the sender not"),
+    "retransmit to discard": sub("retransmit", "discard"), "one digit": sub("7 frames", "8 frames"), "acronym": sub("ACK", "NAK"), "acronym case": sub("ACK", "Ack"), "marks": sub("[5 marks]", "[6 marks]"),
+    "marks unbracketed": sub("[5 marks]", "5 marks"), "sub-part": src + " (b) Compare this with Selective Repeat. [5 marks]", "either-or": sub("and why", "and/or why"), "empty": "", "script tag": src + " <b></b>",
+}
+js = (SITE / "app.js").read_text("utf-8")
+block = re.search(r"/\* gate:begin.*?\*/(.*?)/\* gate:end \*/", js, re.S)
+check("app.js: gate rule block found, and its question is the one in the page", bool(block) and json.dumps(src)[1:-1] in re.sub(r'"\s*\+\s*"', "", js))
+if block and shutil.which("node"):
+    prog = block.group(1) + "\nconst [s, c] = JSON.parse(require('fs').readFileSync(0, 'utf8')); console.log(JSON.stringify(c.map(t => gateRule(s, t).pass)));"
+    cases = [(n, t, True) for n, t in GATE_PASS.items()] + [(n, t, False) for n, t in GATE_BLOCK.items()]
+    run = subprocess.run(["node", "-e", prog], input=json.dumps([src, [t for _, t, _ in cases]]), capture_output=True, text=True, encoding="utf-8")
+    got = json.loads(run.stdout) if run.returncode == 0 else [None] * len(cases)
+    same = [n for n, t, _ in cases if t == src and n != "unchanged"]
+    wrong = [n for (n, _, want), g in zip(cases, got) if g is not want]
+    check(f"gate demo: {len(GATE_BLOCK)} changed questions blocked, {len(GATE_PASS)} harmless ones pass", not wrong and not same, f"{wrong} {same} {run.stderr[:300]}")
+elif block:
+    print("INFO gate demo cases not run: node is not installed")
 
 # vercel.json: headers
 vj = json.loads((SITE / "vercel.json").read_text("utf-8"))

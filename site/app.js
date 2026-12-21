@@ -12,42 +12,81 @@
     io.observe(node);
   };
 
-  /* ---------- the verbatim gate (simplified port of tools/verify_pyqs.py; the question is made up) ---------- */
+  /* ---------- the gate demo; the question is made up ---------- */
   var SOURCE = "Q3 (a) A Go-Back-N sender uses 3-bit sequence numbers and a send window of 7 frames. The RTT is 40 ms. " +
                "Frames 0 to 6 are sent and the ACK for frame 2 is lost. Which frames does the sender retransmit after the timeout, and why? [5 marks]";
   var TAMPER = {
-    number: function (t) { return t.replace("window of 7 frames", "window of 8 frames"); },
+    number: function (t) { var u = t.replace("window of 7 frames", "window of 8 frames"); return u === t ? t.replace("RTT is 40 ms", "RTT is 400 ms") : u; },
     paraphrase: function (t) { return t.replace("Which frames does the sender retransmit after the timeout, and why?", "Explain which frames are sent again once the timer expires."); },
     invent: function (t) { return t.replace(/\s*$/, "") + " (b) Compare this with Selective Repeat. [5 marks]"; },
     ocr: function (t) { return t.replace("Frames 0 to 6", "Frarnes 0 to 6").replace("Go-Back-N", "Go‐Back‐N"); },
     reset: function () { return SOURCE; }
   };
-  var fold = function (w) { return w.toLowerCase().replace(/[‐-―]/g, "-").replace(/[‘’]/g, "'").replace(/rn/g, "m").replace(/^marks$/, "mark"); };
-  var words = function (t) { return (t.match(/[A-Za-z0-9][A-Za-z0-9.\-‐-―']*[A-Za-z0-9]|[A-Za-z0-9]/g) || []); };
-  var bag = function (list) { var m = {}; list.forEach(function (x) { m[x] = (m[x] || 0) + 1; }); return m; };
-  var bagDiff = function (a, b) {
-    var out = [], A = bag(a), B = bag(b);
-    Object.keys(A).forEach(function (k) { if ((B[k] || 0) < A[k]) out.push("missing " + k); });
-    Object.keys(B).forEach(function (k) { if ((A[k] || 0) < B[k]) out.push("extra " + k); });
-    return out;
+  /* gate:begin  A simplified port of tools/verify_pyqs.py, and stricter: the real gate allows a little OCR noise in ordinary
+     words, this one allows none. tests/test_site.py runs this block on its own, so it uses nothing from outside. */
+  var gateRule = function (source, typed) {
+    var DASH = "\\-\\u2010-\\u2015\\u2212\\ufe63\\uff0d", TOKEN = new RegExp("[\\p{L}\\p{M}\\p{N}](?:[\\p{L}\\p{M}\\p{N}.'\u2018\u2019" + DASH + "]*[\\p{L}\\p{M}\\p{N}])?|[^\\s]", "gu");
+    var HIDDEN = /[\p{Cf}\p{Co}\p{Cn}\p{Cs}\u0000-\u0008\u000e-\u001f\u007f-\u009f\u034f\u115f\u1160\u2800\u3164\uffa0\ufe00-\ufe0f\u{e0100}-\u{e01ef}]/gu;
+    var UNIT = /^[munpkmgt\u03bc]?(s|b|m|g|v|a|w|hz|bps)$/i;
+    // the same characters in another width or as a ligature are equal; a superscript, subscript, fraction or other special numeral is not
+    var plain = function (w) { return w.replace(/[\p{No}\p{Nl}\u02b0-\u02ff\u1d2c-\u1d6a\u1d78\u1d9b-\u1dbf\u00aa\u00ba]/gu, "^$&").normalize("NFKC").replace(/[\u2010-\u2015\u2212]/g, "-").replace(/[\u2018\u2019]/g, "'"); };
+    var tokens = function (t) {                      // words, plus every sign or symbol, plus sentence punctuation when it touches a digit
+      var out = [], end = 0, m, w, c, i;
+      TOKEN.lastIndex = 0;
+      while ((m = TOKEN.exec(t))) {
+        w = m[0]; i = m.index; c = plain(w);
+        var sym = !/[\p{L}\p{M}\p{N}]/u.test(w);
+        if (sym && (/^[()[\]{}\uff08\uff09\uff3b\uff3d\uff5b\uff5d]$/.test(w) || (/^[.,;:?'"\u201c-\u201f]+$/.test(c) && !/\p{N}$/u.test(t.slice(Math.max(0, i - 2), i)) && !/^\p{N}/u.test(t.slice(i + w.length, i + w.length + 2))))) continue;
+        var last = out[out.length - 1], gap = t.slice(end, i), split = /\s/.test(gap);
+        if (last) last.post = split ? /^\S*/.exec(gap)[0] : "";
+        // letter case is folded, except in a unit after a number: 40 ms is not 40 Ms
+        out.push({ raw: w, plain: c, sym: sym, pre: /\S*$/.exec(gap)[0], post: "", key: last && /^\d/.test(last.plain) && UNIT.test(c) ? c : c.toLowerCase().replace(/rn/g, "m").replace(/^marks$/, "mark") });
+        end = i + w.length;
+      }
+      if (out.length) out[out.length - 1].post = /^\S*/.exec(t.slice(end))[0];
+      return out;
+    };
+    var diff = function (a, b) {                     // token LCS -> [op, paper token, typed token] with op in " ", "-", "+"
+      var n = a.length, m = b.length, L = [], out = [], i, j;
+      for (i = 0; i <= n; i++) L.push(new Array(m + 1).fill(0));
+      for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) L[i][j] = a[i].key === b[j].key ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+      i = j = 0;
+      while (i < n && j < m) {
+        if (a[i].key === b[j].key) out.push([" ", a[i++], b[j++]]);
+        else if (L[i + 1][j] >= L[i][j + 1]) out.push(["-", a[i++], null]);
+        else out.push(["+", null, b[j++]]);
+      }
+      while (i < n) out.push(["-", a[i++], null]);
+      while (j < m) out.push(["+", null, b[j++]]);
+      return out;
+    };
+    var pick = function (list, re) { return list.map(function (x) { return x.plain; }).filter(function (w) { return re.test(w); }); };
+    var compare = function (re) {                    // [what is missing or extra, same order?]
+      var x = pick(a, re), y = pick(b, re), out = [], n = function (l, k) { return l.filter(function (z) { return z === k; }).length; };
+      x.concat(y).forEach(function (k, i, all) { if (all.indexOf(k) === i && n(x, k) !== n(y, k)) out.push((n(x, k) > n(y, k) ? "missing " : "extra ") + k); });
+      return [out, x.join(" ") === y.join(" ")];
+    };
+    // "[5 Marks]", "[5  marks]" and "[5 mark]" are the same mark: compare the numbers, in order.
+    var marks = function (t) { return (t.normalize("NFKC").match(/\[\s*\d+\s*marks?\s*\]/gi) || []).map(function (m) { return m.replace(/\D/g, ""); }).join(" "); };
+    var hidden = (typed.match(HIDDEN) || []).length, text = typed.replace(HIDDEN, "");
+    var a = tokens(source), b = tokens(text), d = diff(a, b);
+    var count = function (op, sym) { return d.filter(function (x) { return x[0] === op && (x[1] || x[2]).sym === sym; }); };
+    var gone = count("-", false).length, added = count("+", false).length, signs = count("-", true).concat(count("+", true));
+    var folded = d.filter(function (x) { return x[0] === " " && x[1].raw !== x[2].raw; }).length;
+    var nd = compare(/^\d+(\.\d+)?$/), ad = compare(/^[A-Z]{2,}$/), marksOk = marks(source) === marks(text), s = function (n) { return n > 1 ? "s" : ""; };
+    var checks = [
+      [nd[1], nd[0].length ? "Numbers differ from the paper: " + nd[0].join(", ") : nd[1] ? signs.length ? "The digits match the paper" : "Every number matches the paper exactly" : "The numbers are in a different order from the paper"],
+      [ad[1], ad[0].length ? "Acronyms differ: " + ad[0].join(", ") : ad[1] ? "Every acronym matches" : "The acronyms are in a different order from the paper"],
+      [!gone, gone ? gone + " word" + s(gone) + " on the paper " + (gone > 1 ? "are" : "is") + " missing from the transcription" : "No word of the paper is missing"],
+      [!added, added ? added + " word" + s(added) + " in the transcription " + (added > 1 ? "are" : "is") + " not on the paper" : "Nothing was added"],
+      [marksOk, marksOk ? "Marks match the paper" : "Marks do not match the paper"]
+    ];
+    if (signs.length) checks.push([false, "Signs or symbols differ from the paper: " + signs.slice(0, 8).map(function (x) { return x[0] === "+" ? "extra " + x[2].raw : "missing " + x[1].raw; }).join(", ")]);
+    if (hidden) checks.push([false, hidden + " hidden character" + s(hidden) + " in the transcription, which no paper can show"]);
+    return { pass: checks.every(function (c) { return c[0]; }), checks: checks, diff: d, folded: folded };
   };
-  var diff = function (a, b) {                       // token LCS on folded words -> [op, word, folded?, paper word] with op in " ", "-", "+"
-    var fa = a.map(fold), fb = b.map(fold), n = a.length, m = b.length, L = [], i, j;
-    for (i = 0; i <= n; i++) { L.push(new Array(m + 1).fill(0)); }
-    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) L[i][j] = fa[i] === fb[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-    var out = []; i = 0; j = 0;
-    while (i < n && j < m) {
-      if (fa[i] === fb[j]) { out.push([" ", b[j], a[i] !== b[j], a[i]]); i++; j++; }
-      else if (L[i + 1][j] >= L[i][j + 1]) { out.push(["-", a[i]]); i++; }
-      else { out.push(["+", b[j]]); j++; }
-    }
-    while (i < n) out.push(["-", a[i++]]);
-    while (j < m) out.push(["+", b[j++]]);
-    return out;
-  };
+  /* gate:end */
   var input = $("#gateInput"), verdict = $("#gateVerdict"), pairs = $("#pairs"), reasons = $("#gateReasons");
-  var nums = function (ws) { return ws.filter(function (w) { return /^\d+(\.\d+)?$/.test(w); }); };
-  var acr = function (ws) { return ws.filter(function (w) { return /^[A-Z]{2,}$/.test(w); }); };
 
   /* the two texts, one above the other, one character per column; characters the paper does not have fall out */
   var charPairs = function (a, b) {                  // character LCS of a swapped word -> [[paper char, typed char, same?]]
@@ -62,11 +101,6 @@
       else if (j >= m || (i < n && L[i + 1][j] >= L[i][j + 1])) out.push([a[i++], "", false]);
       else out.push(["", b[j++], false]);
     }
-    return out;
-  };
-  var trim = function (t) {                          // the punctuation around each word: shown, but not compared
-    var out = [], re = /[A-Za-z0-9][A-Za-z0-9.\-‐-―']*[A-Za-z0-9]|[A-Za-z0-9]/g, m;
-    while ((m = re.exec(t))) out.push([/[^\sA-Za-z0-9]*$/.exec(t.slice(0, m.index))[0], /^[^\sA-Za-z0-9]*(?=\s|$)/.exec(t.slice(re.lastIndex)) || [""]].map(String));
     return out;
   };
   var pulled = 0;
@@ -85,40 +119,26 @@
     w.appendChild(a); w.appendChild(b); return w;
   };
   var align = function (d) {
-    var box = document.createDocumentFragment(), i = 0, P = trim(SOURCE), T = trim(input.value), ip = 0, it = 0, none = ["", ""]; pulled = 0;
+    var box = document.createDocumentFragment(), i = 0, none = ["", ""], around = function (x) { return x ? [x.pre, x.post] : none; }; pulled = 0;
     while (i < d.length) {
-      if (d[i][0] === " ") { box.appendChild(cell(d[i][3], d[i][1], d[i][2] ? "fold" : "", P[ip++] || none, T[it++] || none)); i++; continue; }
+      if (d[i][0] === " ") { box.appendChild(cell(d[i][1].raw, d[i][2].raw, d[i][1].raw === d[i][2].raw ? "" : "fold", around(d[i][1]), around(d[i][2]))); i++; continue; }
       var gone = [], extra = [];
-      while (i < d.length && d[i][0] !== " ") { (d[i][0] === "-" ? gone : extra).push(d[i][1]); i++; }
-      for (var k = 0; k < Math.max(gone.length, extra.length); k++) box.appendChild(cell(gone[k] || "", extra[k] || "", gone[k] && !extra[k] ? "bad gone" : "bad", (k < gone.length && P[ip++]) || none, (k < extra.length && T[it++]) || none));
+      while (i < d.length && d[i][0] !== " ") { if (d[i][0] === "-") gone.push(d[i][1]); else extra.push(d[i][2]); i++; }
+      for (var k = 0; k < Math.max(gone.length, extra.length); k++) box.appendChild(cell(gone[k] ? gone[k].raw : "", extra[k] ? extra[k].raw : "", gone[k] && !extra[k] ? "bad gone" : "bad", around(gone[k]), around(extra[k])));
     }
     pairs.textContent = ""; pairs.appendChild(box);
   };
   var judge = function () {
-    var a = words(SOURCE), b = words(input.value), d = diff(a, b);
-    var gone = d.filter(function (x) { return x[0] === "-"; }).length, added = d.filter(function (x) { return x[0] === "+"; }).length;
-    var folded = d.filter(function (x) { return x[0] === " " && x[2]; }).length;
-    var nd = bagDiff(nums(a), nums(b)), ad = bagDiff(acr(a), acr(b));
-    // "[5 Marks]", "[5  marks]" and "[5 mark]" are the same mark: compare the numbers, in order.
-    var marks = function (t) { return (t.match(/\[\s*\d+\s*marks?\s*\]/gi) || []).map(function (m) { return m.replace(/\D/g, ""); }).join(" "); };
-    var marksOk = marks(SOURCE) === marks(input.value);
-    var checks = [
-      [nd.length === 0, nd.length ? "Numbers differ from the paper: " + nd.join(", ") : "Every number matches the paper exactly"],
-      [ad.length === 0, ad.length ? "Acronyms differ: " + ad.join(", ") : "Every acronym matches"],
-      [gone === 0, gone ? gone + " word" + (gone > 1 ? "s" : "") + " on the paper " + (gone > 1 ? "are" : "is") + " missing from the transcription" : "No word of the paper is missing"],
-      [added === 0, added ? added + " word" + (added > 1 ? "s" : "") + " in the transcription " + (added > 1 ? "are" : "is") + " not on the paper" : "Nothing was added"],
-      [marksOk, marksOk ? "Marks match the paper" : "Marks do not match the paper"]
-    ];
-    var pass = checks.every(function (c) { return c[0]; });
-    verdict.textContent = pass ? "Result pass" : "Result block";
-    verdict.className = "call" + (pass ? " pass" : "");
-    align(d);
+    var r = gateRule(SOURCE, input.value);
+    verdict.textContent = r.pass ? "Result pass" : "Result block";
+    verdict.className = "call" + (r.pass ? " pass" : "");
+    align(r.diff);
     reasons.textContent = "";
-    checks.forEach(function (c) { reasons.appendChild(el("li", c[0] ? "ok" : "no", c[1])); });
-    if (folded) reasons.appendChild(el("li", "ok", folded + " OCR look-alike" + (folded > 1 ? "s" : "") + " folded (rn read as m, hyphen variants, letter case, mark/marks): still the same words"));
-    if (!pass) reasons.appendChild(el("li", "no", "Stopped here. Nothing is written from this bank until it passes."));
+    r.checks.forEach(function (c) { reasons.appendChild(el("li", c[0] ? "ok" : "no", c[1])); });
+    if (r.folded) reasons.appendChild(el("li", "ok", r.folded + " OCR look-alike" + (r.folded > 1 ? "s" : "") + " folded (rn read as m, hyphen variants, letter case, mark/marks): still the same words"));
+    if (!r.pass) reasons.appendChild(el("li", "no", "Stopped here. Nothing is written from this bank until it passes."));
   };
-  input.value = SOURCE;
+  input.value = TAMPER.number(SOURCE);   // opens on a caught change; Reset brings the paper's own text back
   var pending = 0;                       // judge at most once per 120 ms of typing; the diff is quadratic in words
   input.addEventListener("input", function () { clearTimeout(pending); pending = setTimeout(judge, 120); });
   $$("[data-tamper]").forEach(function (b) {
@@ -206,7 +226,7 @@
       items[i].classList.toggle("in", take);
     });
     $("#hoursOut").textContent = budget; pips.forEach(function (p, i) { p.classList.toggle("on", i < budget); });
-    cut.textContent = budget + "-hour line: " + marks + " of 50 expected marks";
+    cut.textContent = budget + "-hour line: " + marks + " of 50 expected marks in " + used + " h." + (count < TOPICS.length ? " The next topic needs " + TOPICS[count][2] + " h." : "");
     list.insertBefore(cut, items[count] || null);
   };
   hours.addEventListener("input", plan);

@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exam Study-Guide Pipeline by Naman Singh</title>
-<meta name="description" content="The first version invented a whole exam paper, so Naman Singh rebuilt it: a pipeline of language-model agents where no past-paper question gets in without matching its scan. 12 courses, 2,310 questions checked.">
+<meta name="description" content="The first version invented a whole exam paper, so Naman Singh rebuilt it: a pipeline of AI agents where a separate program checks every past-paper question against its own paper. 12 courses, 2,310 questions checked.">
 <meta name="theme-color" content="#f8dcdd">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The first version invented an entire exam paper">
-<meta property="og:description" content="So Naman Singh rebuilt it: a study-guide pipeline where no past-paper question gets in without matching its scan. 12 courses, 2,310 questions checked.">
+<meta property="og:description" content="So Naman Singh rebuilt it: a pipeline of AI agents where a separate program checks every past-paper question against its own paper. 12 courses, 2,310 questions checked.">
 <meta property="og:url" content="https://study-guide-pipeline.vercel.app/">
 <meta property="og:image" content="https://study-guide-pipeline.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="An exam paper whose questions are losing their ink under a scanner light">
+<meta property="og:image:alt" content="An exam paper whose questions are losing their ink under a scanner light, labelled as stand-in questions">
 <link rel="canonical" href="https://study-guide-pipeline.vercel.app/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -30,8 +30,8 @@
   <p class="who"><a href="https://naman-singh-ai.vercel.app/">Naman Singh</a> <span>Exam Study-Guide Pipeline</span></p>
   <nav aria-label="Sections">
     <a href="#gate">Gate</a>
-    <a href="#bank">Questions</a>
     <a href="#stages">Stages</a>
+    <a href="#bank">Questions</a>
     <a href="#planner">Planner</a>
     <a href="#guide">Guide</a>
     <a href="#limits">Limits</a>
@@ -45,7 +45,7 @@
   <div class="say">
     <h1>The first version invented an entire exam paper.</h1>
     <p class="lede">I&rsquo;m Naman Singh. I build a tool that turns lecture notes and past papers into study guides. Its first version wrote a convincing 2024 paper, and none of the 13 questions was real.</p>
-    <p class="lede">So I rebuilt it as a pipeline of AI agents with one rule: no past-paper question gets in unless it matches the scan. It has checked 2,310 questions so far.</p>
+    <p class="lede">So I rebuilt it as a nine-stage pipeline of AI agents, and trusted none of them. A separate program holds every past-paper question against its own paper, and one wrong number stops the run. It has checked 2,310 questions so far.</p>
     <p class="acts"><a class="btn" href="#gate">Try to fool the check</a></p>
   </div>
   <figure class="exam" id="exam">
@@ -74,8 +74,8 @@
 
 <section class="gate" id="gate">
   <div class="head">
-    <h2>Nothing gets in unless it matches the scan.</h2>
-    <p>An agent types out each past paper. This check then compares its text with the page image. <span class="js">Edit the transcription, or tamper with it, and try to get a wrong question through.</span></p>
+    <h2>No question gets in on the agent&rsquo;s word.</h2>
+    <p>An agent types out each past paper. A program then lines the text up with the paper itself. A wrong number, a wrong acronym or marks that do not add up stop the run. <span class="js">The version below is stricter: every word and symbol has to match. It opens with one number already changed. Try to get a wrong question through.</span></p>
   </div>
   <div class="strip" id="strip">
     <p class="key js"><span>Upper line: the paper</span><span>Lower line: the transcription</span></p>
@@ -85,11 +85,11 @@
   <div class="bench js">
     <div class="hand">
       <div class="tamper" role="group" aria-label="Tamper with the transcription">
+        <button type="button" class="undo" data-tamper="reset">Reset to the paper</button>
         <button type="button" data-tamper="number">Change a number</button>
         <button type="button" data-tamper="paraphrase">Paraphrase it</button>
         <button type="button" data-tamper="invent">Invent a sub-part</button>
         <button type="button" data-tamper="ocr">OCR look-alike</button>
-        <button type="button" data-tamper="reset">Reset</button>
       </div>
       <label for="gateInput">The transcription, yours to edit</label>
       <textarea id="gateInput" rows="6" maxlength="2000" spellcheck="false" autocomplete="off"></textarea>
@@ -99,7 +99,20 @@
       <ul class="reasons" id="gateReasons"></ul>
     </div>
   </div>
-  <p class="note">A simplified port of <code>tools/verify_pyqs.py</code>, with a made-up question. The real gate also handles either-or pairs, internal choice, marks totals and nested sub-parts.<span class="nojs"> The demo needs JavaScript; the rule does not: numbers and acronyms must match exactly, no word may be missing or added, and marks must agree.</span></p>
+  <p class="note">The question is made up. The real gate, <code>tools/verify_pyqs.py</code>, holds numbers, acronyms and marks to the paper but leaves room for OCR noise: about 4% of a question&rsquo;s other words may differ, and at least one always may. So a single changed or dropped word can get past it. Every question is also printed with a cropped image of the original, to compare by eye.<span class="js"> Here nothing is forgiven except letter case, a few OCR look-alikes and the punctuation between words.</span><span class="nojs"> The live demo of a stricter version, where every word must match, needs JavaScript.</span></p>
+</section>
+
+<section class="stages" id="stages">
+  <div class="head">
+    <h2>Nine stages. Five of them can stop the run.</h2>
+    <p>The agents are treated as untrusted. Transcribers, writers and reviewers work in turn, and when a gate fails, nothing below it is written. <span class="js">Start a run with two planted faults: lost slide decks, which really happened on one course, and a transcription error.</span></p>
+  </div>
+  <p class="runctl js"><button type="button" class="btn" id="run">Start a run</button><span id="runSay" role="status"></span></p>
+  <div class="line" id="line">
+    <span class="page" id="page" aria-hidden="true"><i></i><i></i><i></i></span>
+    <ol><li class="st gated"><h3>Ingest</h3><p class="what">Slides, documents and scans become a page-tagged text corpus with page images.</p><p class="chkd"><b>Gate.</b> Stops if any file was dropped or unreadable. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/ingest.py" target="_blank" rel="noopener">ingest.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st"><h3>Transcribe the papers</h3><p class="what">One agent per course copies every question word for word from the page images.</p><p class="chkd">Not trusted until the next stage passes. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/agents/pyq-transcriber.md" target="_blank" rel="noopener">pyq-transcriber.md</a></p><span class="arm" aria-hidden="true"></span></li><li class="st gated"><h3>Receipts and the verbatim gate</h3><p class="what">Each question is aligned with its own paper, and a cropped image of the original is printed under it as a receipt.</p><p class="chkd"><b>Gate.</b> Numbers and acronyms must match exactly and marks must add up. About 4% of other words may differ, for OCR noise. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/verify_pyqs.py" target="_blank" rel="noopener">verify_pyqs.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st"><h3>Plan by expected marks</h3><p class="what">A marks model per topic and simulated papers give nested 3, 6 and 12-hour plans.</p><p class="chkd">Backtested on held-out Computer Networks mid-semester papers. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/score.py" target="_blank" rel="noopener">score.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st"><h3>Write, in parallel</h3><p class="what">Writer agents produce small LaTeX pieces. Each question idea is solved once and linked everywhere else.</p><p class="chkd">Every numerical answer gets a Python check, about 2,000 across the 12 guides. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/pack.py" target="_blank" rel="noopener">pack.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st"><h3>Recall material</h3><p class="what">A short-answer drill, about 2,300 flashcards, a cheatsheet and a night-before sheet.</p><p class="chkd">Sizes come from per-course targets. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/prompts/05_cheatsheet.md" target="_blank" rel="noopener">05_cheatsheet.md</a></p><span class="arm" aria-hidden="true"></span></li><li class="st gated"><h3>Build</h3><p class="what">Lint, then LaTeX. One figure source gives frames in print and an animation on screen.</p><p class="chkd"><b>Gate.</b> Overfull boxes are errors. A layout check flags the 9% of pages worth a look. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/build.py" target="_blank" rel="noopener">build.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st gated"><h3>Metrics</h3><p class="what">Counts what can be counted in the finished guide.</p><p class="chkd"><b>Gate.</b> Ten hard gates must all be zero before a PDF is copied out. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/metrics.py" target="_blank" rel="noopener">metrics.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st gated"><h3>Independent review</h3><p class="what">Two fresh agents re-solve the numericals. A third answers a held-out paper from the guide alone.</p><p class="chkd"><b>Gate.</b> Reviewers are tested with five planted defects each. At most two fix rounds. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/plant_defects.py" target="_blank" rel="noopener">plant_defects.py</a></p><span class="arm" aria-hidden="true"></span></li></ol>
+  </div>
+  <p class="note">Every stage reads and writes plain files, so a run that stops can resume where it left off.</p>
 </section>
 
 <section class="bank" id="bank">
@@ -117,19 +130,6 @@
   </div>
 </section>
 
-<section class="stages" id="stages">
-  <div class="head">
-    <h2>Nine stages. Five of them can stop the run.</h2>
-    <p>The agents are treated as untrusted. When a gate fails, nothing below it is written. <span class="js">Start a run with two planted faults: lost slide decks, which really happened on one course, and a transcription error.</span></p>
-  </div>
-  <p class="runctl js"><button type="button" class="btn" id="run">Start a run</button><span id="runSay" role="status"></span></p>
-  <div class="line" id="line">
-    <span class="page" id="page" aria-hidden="true"><i></i><i></i><i></i></span>
-    <ol><li class="st gated"><h3>Ingest</h3><p class="what">Slides, documents and scans become a page-tagged text corpus with page images.</p><p class="chkd"><b>Gate.</b> Stops if any file was dropped or unreadable. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/ingest.py" target="_blank" rel="noopener">ingest.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st"><h3>Transcribe the papers</h3><p class="what">One agent per course copies every question word for word from the page images.</p><p class="chkd">Not trusted until the next stage passes. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/agents/pyq-transcriber.md" target="_blank" rel="noopener">pyq-transcriber.md</a></p><span class="arm" aria-hidden="true"></span></li><li class="st gated"><h3>Receipts and the verbatim gate</h3><p class="what">Each question is aligned with its own paper, and a cropped image of the original is printed under it as a receipt.</p><p class="chkd"><b>Gate.</b> Numbers and acronyms must match exactly, and marks must add up. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/verify_pyqs.py" target="_blank" rel="noopener">verify_pyqs.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st"><h3>Plan by expected marks</h3><p class="what">A marks model per topic and simulated papers give nested 3, 6 and 12-hour plans.</p><p class="chkd">Backtested on held-out papers. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/score.py" target="_blank" rel="noopener">score.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st"><h3>Write, in parallel</h3><p class="what">Writer agents produce small LaTeX pieces. Each question idea is solved once and linked everywhere else.</p><p class="chkd">Every numerical answer gets a Python check, about 2,000 across the 12 guides. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/pack.py" target="_blank" rel="noopener">pack.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st"><h3>Recall material</h3><p class="what">A short-answer drill, about 2,300 flashcards, a cheatsheet and a night-before sheet.</p><p class="chkd">Sizes come from per-course targets. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/prompts/05_cheatsheet.md" target="_blank" rel="noopener">05_cheatsheet.md</a></p><span class="arm" aria-hidden="true"></span></li><li class="st gated"><h3>Build</h3><p class="what">Lint, then LaTeX. One figure source gives frames in print and an animation on screen.</p><p class="chkd"><b>Gate.</b> Overfull boxes are errors. A layout check flags the 9% of pages worth a look. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/build.py" target="_blank" rel="noopener">build.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st gated"><h3>Metrics</h3><p class="what">Counts what can be counted in the finished guide.</p><p class="chkd"><b>Gate.</b> Ten hard gates must all be zero before a PDF is copied out. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/metrics.py" target="_blank" rel="noopener">metrics.py</a></p><span class="arm" aria-hidden="true"></span></li><li class="st gated"><h3>Independent review</h3><p class="what">Two fresh agents re-solve the numericals. A third answers a held-out paper from the guide alone.</p><p class="chkd"><b>Gate.</b> Reviewers are tested with five planted defects each. At most two fix rounds. <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/plant_defects.py" target="_blank" rel="noopener">plant_defects.py</a></p><span class="arm" aria-hidden="true"></span></li></ol>
-  </div>
-  <p class="note">Every stage reads and writes plain files, so a run that stops can resume where it left off.</p>
-</section>
-
 <section class="planner" id="planner">
   <div class="head">
     <h2>A few hours left. What is worth marking?</h2>
@@ -141,7 +141,7 @@
     <p class="note">Illustrative topics and numbers. The real planner is <code>tools/score.py</code>. How well it works is <a href="#limits">further down</a>, and it is not settled.</p>
   </div>
   <ol class="topics" id="planTopics">
-    <li class="in"><span>IPv4 fragmentation</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m">4 marks</span><span class="h">0.5 h</span></li><li class="in"><span>Subnetting and CIDR</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="m">7 marks</span><span class="h">1 h</span></li><li class="in"><span>TCP congestion control</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="m">6 marks</span><span class="h">1 h</span></li><li class="in"><span>Sliding-window protocols</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="m">8 marks</span><span class="h">1.5 h</span></li><li class="in"><span>Error detection: CRC</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="m">5 marks</span><span class="h">1 h</span></li><li class="cut">6-hour line: 30 of 50 expected marks</li><li><span>Routing algorithms</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="m">6 marks</span><span class="h">1.5 h</span></li><li><span>DNS and HTTP</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m">4 marks</span><span class="h">1 h</span></li><li><span>TCP connection management</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i></span><span class="m">3 marks</span><span class="h">1 h</span></li><li><span>Medium access: ALOHA, CSMA</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m">4 marks</span><span class="h">1.5 h</span></li><li><span>Switching and delay</span><span class="bs" aria-hidden="true"><i></i><i></i></span><span class="m">2 marks</span><span class="h">1 h</span></li><li><span>Line coding</span><span class="bs" aria-hidden="true"><i></i></span><span class="m">1 mark</span><span class="h">1 h</span></li>
+    <li class="in"><span>IPv4 fragmentation</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m">4 marks</span><span class="h">0.5 h</span></li><li class="in"><span>Subnetting and CIDR</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="m">7 marks</span><span class="h">1 h</span></li><li class="in"><span>TCP congestion control</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="m">6 marks</span><span class="h">1 h</span></li><li class="in"><span>Sliding-window protocols</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="m">8 marks</span><span class="h">1.5 h</span></li><li class="in"><span>Error detection: CRC</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="m">5 marks</span><span class="h">1 h</span></li><li class="cut">6-hour line: 30 of 50 expected marks in 5 h. The next topic needs 1.5 h.</li><li><span>Routing algorithms</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="m">6 marks</span><span class="h">1.5 h</span></li><li><span>DNS and HTTP</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m">4 marks</span><span class="h">1 h</span></li><li><span>TCP connection management</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i></span><span class="m">3 marks</span><span class="h">1 h</span></li><li><span>Medium access: ALOHA, CSMA</span><span class="bs" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="m">4 marks</span><span class="h">1.5 h</span></li><li><span>Switching and delay</span><span class="bs" aria-hidden="true"><i></i><i></i></span><span class="m">2 marks</span><span class="h">1 h</span></li><li><span>Line coding</span><span class="bs" aria-hidden="true"><i></i></span><span class="m">1 mark</span><span class="h">1 h</span></li>
   </ol>
 </section>
 
@@ -160,6 +160,7 @@
       <p id="cap" aria-live="polite">Left: the exam radar, marks per topic across past papers. Right: nested 3, 6 and 12-hour plans.</p>
       <button type="button" id="next" aria-label="Next pages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5L19.5 12 13 18.5"/></svg></button>
     </div>
+    <p class="note">The radar page prints &ldquo;not yet backtested&rdquo; because it comes from the end-semester guide. The backtest below is of the mid-semester exam in the same course.</p>
     <ul class="nojs plates">
       <li><a href="img/page-gbn-notes.webp">Topic notes on Go-Back-N</a></li>
       <li><a href="img/page-gbn-storyboard.webp">A storyboard figure, frame by frame</a></li>
@@ -177,7 +178,7 @@
 <section class="limits" id="limits">
   <div class="head">
     <h2>The planner has not beaten guessing yet.</h2>
-    <p>I hid past papers from it and asked for a <span class="nb">6-hour</span> plan. This is the share of the hidden marks each plan covered.</p>
+    <p>I hid past Computer Networks mid-semester papers from it and asked for a <span class="nb">6-hour</span> plan. This is the share of the hidden marks each plan covered.</p>
   </div>
   <div class="duel">
     <figure><svg class="bub " viewBox="0 0 200 50" data-n="41" data-cols="20" aria-hidden="true" focusable="false"><rect width="200" height="50" fill="url(#ring)"/><rect class="f1" width="200" height="20" fill="url(#pen)"/><rect class="f2" y="20" width="10" height="10" fill="url(#pen)"/></svg><figcaption><b>0.41</b> the planner</figcaption></figure>
@@ -193,43 +194,59 @@
 <section class="held" id="results">
   <div class="head">
     <h2>What has held up so far.</h2>
-    <p>Fresh reviewer agents that wrote neither version scored both on the same Computer Networks mid-semester test. Scores vary by about 2 points between reviewers.</p>
+    <p>Fresh reviewer agents that wrote neither version scored both in the same Computer Networks mid-semester trial. Scores vary by about 2 points between reviewers.</p>
   </div>
   <div class="cols">
     <table class="rub">
       <caption class="vh">Reviewer scores out of 5 on seven dimensions</caption>
-      <thead><tr><td></td><th scope="col">One long prompt<b>16 of 35</b></th><th scope="col">This pipeline<b>30 of 35</b></th></tr></thead>
+      <thead><tr><td></td><th scope="col">One long prompt<b>16 <span>of 35</span></b></th><th scope="col">This pipeline<b>30 <span>of 35</span></b></th></tr></thead>
       <tbody><tr><th scope="row">Fidelity</th><td><svg class="bub " viewBox="0 0 50 10" data-n="0" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#lead)"/><rect class="f2" y="0" width="0" height="0" fill="url(#lead)"/></svg><span class="vh">0</span></td><td><svg class="bub " viewBox="0 0 50 10" data-n="5" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="10" fill="url(#pen)"/><rect class="f2" y="10" width="0" height="0" fill="url(#pen)"/></svg><span class="vh">5</span></td></tr><tr><th scope="row">Correctness</th><td><svg class="bub " viewBox="0 0 50 10" data-n="3" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#lead)"/><rect class="f2" y="0" width="30" height="10" fill="url(#lead)"/></svg><span class="vh">3</span></td><td><svg class="bub " viewBox="0 0 50 10" data-n="4" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#pen)"/><rect class="f2" y="0" width="40" height="10" fill="url(#pen)"/></svg><span class="vh">4</span></td></tr><tr><th scope="row">Coverage</th><td><svg class="bub " viewBox="0 0 50 10" data-n="1" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#lead)"/><rect class="f2" y="0" width="10" height="10" fill="url(#lead)"/></svg><span class="vh">1</span></td><td><svg class="bub " viewBox="0 0 50 10" data-n="5" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="10" fill="url(#pen)"/><rect class="f2" y="10" width="0" height="0" fill="url(#pen)"/></svg><span class="vh">5</span></td></tr><tr><th scope="row">Usefulness</th><td><svg class="bub " viewBox="0 0 50 10" data-n="1" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#lead)"/><rect class="f2" y="0" width="10" height="10" fill="url(#lead)"/></svg><span class="vh">1</span></td><td><svg class="bub " viewBox="0 0 50 10" data-n="4" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#pen)"/><rect class="f2" y="0" width="40" height="10" fill="url(#pen)"/></svg><span class="vh">4</span></td></tr><tr><th scope="row">Visuals</th><td><svg class="bub " viewBox="0 0 50 10" data-n="3" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#lead)"/><rect class="f2" y="0" width="30" height="10" fill="url(#lead)"/></svg><span class="vh">3</span></td><td><svg class="bub " viewBox="0 0 50 10" data-n="4" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#pen)"/><rect class="f2" y="0" width="40" height="10" fill="url(#pen)"/></svg><span class="vh">4</span></td></tr><tr><th scope="row">Layout</th><td><svg class="bub " viewBox="0 0 50 10" data-n="4" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#lead)"/><rect class="f2" y="0" width="40" height="10" fill="url(#lead)"/></svg><span class="vh">4</span></td><td><svg class="bub " viewBox="0 0 50 10" data-n="4" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#pen)"/><rect class="f2" y="0" width="40" height="10" fill="url(#pen)"/></svg><span class="vh">4</span></td></tr><tr><th scope="row">Concision</th><td><svg class="bub " viewBox="0 0 50 10" data-n="4" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#lead)"/><rect class="f2" y="0" width="40" height="10" fill="url(#lead)"/></svg><span class="vh">4</span></td><td><svg class="bub " viewBox="0 0 50 10" data-n="4" data-cols="5" aria-hidden="true" focusable="false"><rect width="50" height="10" fill="url(#ring)"/><rect class="f1" width="50" height="0" fill="url(#pen)"/><rect class="f2" y="0" width="40" height="10" fill="url(#pen)"/></svg><span class="vh">4</span></td></tr></tbody>
     </table>
-    <table class="res">
-      <caption class="vh">Other results and their sources</caption>
-      <thead><tr><th scope="col">Measured</th><th scope="col">Result</th><th scope="col">Source</th></tr></thead>
-      <tbody>
-        <tr><td>Hard-gate defects in the 12 released guides, 3,045 pages</td><td>0</td><td><a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/metrics.py" target="_blank" rel="noopener">metrics.py</a></td></tr>
-        <tr><td>Held-out paper answerable from the guide alone, one trial</td><td>94.5%, 13 of 14 parts in full</td><td><a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/AUTORESEARCH_LOG.md" target="_blank" rel="noopener">Research log</a></td></tr>
-        <tr><td>Slide decks recovered on the course that lost them</td><td>8 of 16, now all 16</td><td><a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/AUTORESEARCH_LOG.md" target="_blank" rel="noopener">Research log</a></td></tr>
-        <tr><td>Cheaper writer model in a blind comparison</td><td>4 wins, 1 loss, 1 tie</td><td><a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/docs/COST.md" target="_blank" rel="noopener">Cost notes</a></td></tr>
-        <tr><td>Input-side tokens per course, without the shared orchestrating session</td><td>91 to 221 million, from about 250 to 350</td><td><a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/docs/COST.md" target="_blank" rel="noopener">Cost notes</a></td></tr>
-      </tbody>
-    </table>
+    <ul class="res">
+      <li><svg class="dots " viewBox="0 0 50 20" aria-hidden="true" focusable="false"><rect x="0" y="0" width="50" height="10" fill="url(#ring)"/><rect x="0" y="10" width="50" height="10" fill="url(#ring)"/></svg><div><p class="r">0 hard-gate defects</p><p>Ten gates over the 12 released guides, 3,045 pages.</p></div><a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/tools/metrics.py" target="_blank" rel="noopener">metrics.py</a></li>
+      <li><svg class="dots " viewBox="0 0 70 20" aria-hidden="true" focusable="false"><rect x="0" y="0" width="70" height="10" fill="url(#ring)"/><rect x="0" y="0" width="70" height="10" fill="url(#pen)"/><rect x="0" y="10" width="60" height="10" fill="url(#ring)"/><rect x="0" y="10" width="60" height="10" fill="url(#pen)"/><rect x="60" y="10" width="10" height="10" fill="url(#ring)"/><rect x="60" y="10" width="5" height="10" fill="url(#pen)"/></svg><div><p class="r">94.5%, 13 of 14 parts in full</p><p>A held-out paper answered from the guide alone, in one trial.</p></div><a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/AUTORESEARCH_LOG.md" target="_blank" rel="noopener">Research log</a></li>
+      <li><svg class="dots " viewBox="0 0 80 20" aria-hidden="true" focusable="false"><rect x="0" y="0" width="80" height="10" fill="url(#ring)"/><rect x="0" y="0" width="80" height="10" fill="url(#lead)"/><rect x="0" y="10" width="80" height="10" fill="url(#ring)"/><rect x="0" y="10" width="80" height="10" fill="url(#pen)"/></svg><div><p class="r">8 of 16 slide decks, now all 16</p><p>On the course that lost them.</p></div><a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/AUTORESEARCH_LOG.md" target="_blank" rel="noopener">Research log</a></li>
+      <li><svg class="dots " viewBox="0 0 60 10" aria-hidden="true" focusable="false"><rect x="0" y="0" width="40" height="10" fill="url(#ring)"/><rect x="0" y="0" width="40" height="10" fill="url(#pen)"/><rect x="40" y="0" width="10" height="10" fill="url(#ring)"/><rect x="40" y="0" width="10" height="10" fill="url(#lead)"/><rect x="50" y="0" width="10" height="10" fill="url(#ring)"/></svg><div><p class="r">4 wins, 1 loss, 1 tie</p><p>The cheaper writer model, in a blind comparison.</p></div><a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/docs/COST.md" target="_blank" rel="noopener">Cost notes</a></li>
+      <li class="wide"><svg class="dots " viewBox="0 0 350 20" aria-hidden="true" focusable="false"><rect x="0" y="0" width="90" height="10" fill="url(#ring)"/><rect x="0" y="0" width="90" height="10" fill="url(#pen)"/><rect x="90" y="0" width="130" height="10" fill="url(#ring)"/><rect x="90" y="0" width="130" height="10" fill="url(#pen)" opacity=".3"/><rect x="220" y="0" width="130" height="10" fill="url(#ring)"/><rect x="0" y="10" width="250" height="10" fill="url(#ring)"/><rect x="0" y="10" width="250" height="10" fill="url(#lead)"/><rect x="250" y="10" width="100" height="10" fill="url(#ring)"/><rect x="250" y="10" width="100" height="10" fill="url(#lead)" opacity=".3"/></svg><div><p class="r">91 to 221 million tokens a course, from about <span class="nb">250 to 350</span></p><p>Input side, without the shared orchestrating session. One bubble is 10 million; the pale ones are the range between courses.</p></div><a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/docs/COST.md" target="_blank" rel="noopener">Cost notes</a></li>
+    </ul>
   </div>
 </section>
 
-<section class="made" id="next-up">
-  <div>
-    <h2>How it is built</h2>
-    <p>Claude Code agents, Python 3.12, LaTeX and TikZ, PyMuPDF and Tesseract OCR. Each of the 34 journaled changes started from a failing test. 28 test files run on a laptop with one command.</p>
-    <p>The guides also come as a static web edition with a self-test mode.</p>
+<section class="made" id="built">
+  <div class="head">
+    <h2>How it is built.</h2>
+    <p>Claude Code agents do the reading and writing. Python programs check whatever a program can check, and fresh agents review the rest. The guides are LaTeX and TikZ, and PyMuPDF and Tesseract OCR read the scans.</p>
   </div>
-  <div>
-    <h2>What is next</h2>
-    <ul>
-      <li>Score the planner after each real exam and publish the misses.</li>
-      <li>Catch one fact stated two ways, the most common review finding.</li>
-      <li>Publish a whole guide made from openly licensed material.</li>
-    </ul>
-    <p>The full list says how each item will be judged done: <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/docs/ROADMAP.md" target="_blank" rel="noopener">roadmap</a>, <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/docs/CASE_STUDY.md" target="_blank" rel="noopener">case study</a>.</p>
+  <div class="duo">
+    <div>
+      <h3>Fewer agents, same gates</h3>
+      <p>About 20 agents per course hit the usage limit three times, because each one read the same files again. Now 7 to 11 do the work, and each writer gets one prepared pack. The cheaper Sonnet model transcribes, writes and fixes, since a gate checks all of that.</p>
+      <table class="runs">
+        <caption>Four measured runs, one bubble per agent</caption>
+        <thead class="vh"><tr><th scope="col">Course</th><th scope="col">Agents</th></tr></thead>
+        <tbody><tr><th scope="row">Image Processing and Applications</th><td><svg class="dots " viewBox="0 0 110 10" aria-hidden="true" focusable="false"><rect x="0" y="0" width="40" height="10" fill="url(#ring)"/><rect x="0" y="0" width="40" height="10" fill="url(#pen)"/><rect x="40" y="0" width="10" height="10" fill="url(#ring)"/><rect x="40" y="0" width="10" height="10" fill="url(#cross)"/><rect x="50" y="0" width="10" height="10" fill="url(#ring)"/><rect x="50" y="0" width="10" height="10" fill="url(#lead)"/><rect x="60" y="0" width="10" height="10" fill="url(#ring)"/></svg><span class="vh">4 writers, 1 reviewer, 1 fixer, 1 other</span></td></tr><tr><th scope="row">Distributed Operating Systems</th><td><svg class="dots " viewBox="0 0 110 10" aria-hidden="true" focusable="false"><rect x="0" y="0" width="40" height="10" fill="url(#ring)"/><rect x="0" y="0" width="40" height="10" fill="url(#pen)"/><rect x="40" y="0" width="10" height="10" fill="url(#ring)"/><rect x="40" y="0" width="10" height="10" fill="url(#cross)"/><rect x="50" y="0" width="10" height="10" fill="url(#ring)"/><rect x="50" y="0" width="10" height="10" fill="url(#lead)"/><rect x="60" y="0" width="10" height="10" fill="url(#ring)"/></svg><span class="vh">4 writers, 1 reviewer, 1 fixer, 1 other</span></td></tr><tr><th scope="row">Data Mining and Data Warehousing</th><td><svg class="dots " viewBox="0 0 110 10" aria-hidden="true" focusable="false"><rect x="0" y="0" width="50" height="10" fill="url(#ring)"/><rect x="0" y="0" width="50" height="10" fill="url(#pen)"/><rect x="50" y="0" width="10" height="10" fill="url(#ring)"/><rect x="50" y="0" width="10" height="10" fill="url(#cross)"/><rect x="60" y="0" width="10" height="10" fill="url(#ring)"/><rect x="60" y="0" width="10" height="10" fill="url(#lead)"/><rect x="70" y="0" width="20" height="10" fill="url(#ring)"/></svg><span class="vh">5 writers, 1 reviewer, 1 fixer, 2 other</span></td></tr><tr><th scope="row">Artificial Intelligence</th><td><svg class="dots " viewBox="0 0 110 10" aria-hidden="true" focusable="false"><rect x="0" y="0" width="50" height="10" fill="url(#ring)"/><rect x="0" y="0" width="50" height="10" fill="url(#pen)"/><rect x="50" y="0" width="10" height="10" fill="url(#ring)"/><rect x="50" y="0" width="10" height="10" fill="url(#cross)"/><rect x="60" y="0" width="10" height="10" fill="url(#ring)"/><rect x="60" y="0" width="10" height="10" fill="url(#lead)"/><rect x="70" y="0" width="40" height="10" fill="url(#ring)"/></svg><span class="vh">5 writers, 1 reviewer, 1 fixer, 4 other</span></td></tr></tbody>
+      </table>
+      <p class="roles" aria-hidden="true"><span><svg class="dots " viewBox="0 0 10 10" aria-hidden="true" focusable="false"><rect x="0" y="0" width="10" height="10" fill="url(#ring)"/><rect x="0" y="0" width="10" height="10" fill="url(#pen)"/></svg>writer</span><span><svg class="dots " viewBox="0 0 10 10" aria-hidden="true" focusable="false"><rect x="0" y="0" width="10" height="10" fill="url(#ring)"/><rect x="0" y="0" width="10" height="10" fill="url(#cross)"/></svg>reviewer</span><span><svg class="dots " viewBox="0 0 10 10" aria-hidden="true" focusable="false"><rect x="0" y="0" width="10" height="10" fill="url(#ring)"/><rect x="0" y="0" width="10" height="10" fill="url(#lead)"/></svg>fixer</span><span><svg class="dots " viewBox="0 0 10 10" aria-hidden="true" focusable="false"><rect x="0" y="0" width="10" height="10" fill="url(#ring)"/></svg>other</span></p>
+    </div>
+    <div>
+      <h3>A failing test, then the change</h3>
+      <p>The first 34 changes in the journal each began with a test that failed. The 28 test files run on a laptop with one command.</p>
+      <div class="redgreen" aria-hidden="true"><svg class="dots " viewBox="0 0 170 20" aria-hidden="true" focusable="false"><rect x="0" y="0" width="170" height="10" fill="url(#ring)"/><rect x="0" y="0" width="170" height="10" fill="url(#cross)"/><rect x="0" y="10" width="170" height="10" fill="url(#ring)"/><rect x="0" y="10" width="170" height="10" fill="url(#cross)"/></svg><svg class="dots " viewBox="0 0 170 20" aria-hidden="true" focusable="false"><rect x="0" y="0" width="170" height="10" fill="url(#ring)"/><rect x="0" y="0" width="170" height="10" fill="url(#pen)"/><rect x="0" y="10" width="170" height="10" fill="url(#ring)"/><rect x="0" y="10" width="170" height="10" fill="url(#pen)"/></svg></div>
+      <p class="note">Every change is on record with its hypothesis, its test and whether it was kept: <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/docs/aide2_tree.jsonl" target="_blank" rel="noopener">the journal</a>. The guides also come as a static web edition with a self-test mode.</p>
+    </div>
   </div>
+</section>
+
+<section class="next" id="next-up">
+  <div class="head">
+    <h2>What is next.</h2>
+    <p>The <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/docs/ROADMAP.md" target="_blank" rel="noopener">roadmap</a> says how each item will be judged done. The <a href="https://github.com/NamanSingh69/exam-study-guide-pipeline/blob/main/docs/CASE_STUDY.md" target="_blank" rel="noopener">case study</a> has the longer story.</p>
+  </div>
+  <ul>
+    <li>Score the planner after each real exam and publish the misses.</li>
+    <li>Catch one fact stated two ways, the most common review finding.</li>
+    <li>Publish a whole guide made from openly licensed material.</li>
+  </ul>
 </section>
 
 </main>
