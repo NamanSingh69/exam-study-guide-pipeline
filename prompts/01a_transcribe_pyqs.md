@@ -43,7 +43,11 @@ merge agent does that.
    - Fix OCR errors only. Keep the examiner's grammar, spelling, numbers, units and symbols exactly.
    - Name **every** token you wrote differently from the paper's text layer in `ocr_fixes`, e.g.
      "‘4th’ was ‘Ath’ in OCR; ‘UDP’ was ‘UOP’".
-     - The gate allows only max(1, 4 % of tokens) unexplained edits.
+     - The gate allows no unexplained edit: a word, a sign at a number or a unit that neither the corpus nor the
+       receipt's OCR shows must be named, in quotes, as "'<your text>' was '<OCR text>'".
+     - Paper text you leave out on purpose (a speck, a marks note) is named too: "'<text>' is noise, left out".
+       The labels inside a figure go into `figure`.
+     - A printed typo is not an OCR error: keep it as printed.
      - A number or ALL-CAPS token is excused only when it is named there *and* the question is
        `verified: "vision"`.
    - **Tables:** put exactly one `[table]` placeholder in `text`, plus

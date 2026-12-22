@@ -126,7 +126,7 @@ where the two disagree; report any disagreement there under "Open questions".
      "type": "numerical",        // numerical | theory | derivation | diagram | compare | code | trace
      "in_scope": true,
      "verified": "vision",       // "vision" = checked against the page image; "ocr" = text only
-     "ocr_fixes": "'4th' was 'Ath' in OCR",   // name every corrected number/acronym
+     "ocr_fixes": "'4th' was 'Ath' in OCR",   // name every token that differs from the OCR, in quotes
      "figure": "",               // one-line description if the question contains a figure or table image
      "table": {"header": ["Process", "Arrival", "Burst"], "rows": [["P1", "0", "5"], ["P2", "-", "3"]]},
                                  // OPTIONAL: text holds exactly one "[table]"; no empty cells ("-" = printed

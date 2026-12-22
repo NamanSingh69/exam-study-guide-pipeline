@@ -15,10 +15,11 @@ from the page image, verified by a gate against its own paper, and printed with 
 | | |
 |---|---|
 | Guides built | 12 courses, 3,045 pages (171 to 358 pages each) |
-| Past papers transcribed and gated | 132 papers, 2,310 questions, each printed with its receipt |
+| Past papers transcribed and gated | 132 papers, 2,310 questions, each printed with its receipt (2,209 also pass the stricter gate of Dec 2026; 101 need a note on OCR noise) |
 | Executable answer checks | about 2,000, run on every full build |
 | Hard-gate defects in the released guides | 0 |
 | Verbatim gate against tampered banks | 77 of 77 blocked |
+| One-word or one-sign edits to the real questions | 19,208 of 19,870 blocked (96.7%); the gate used for the released guides blocked 7.1% |
 | Reviewer rubric, single prompt vs this pipeline | 16/35 to 30/35 on the same trial test bed |
 | Token cost per course | about 250–350 M before the cost refactor, 91–221 M after (agents only; see the case study) |
 
@@ -130,7 +131,7 @@ It replaces an earlier single-prompt version, which fabricated past papers. That
 
 | v1 problem | Round 4 fix |
 |---|---|
-| invented PYQs; a gate that passed an empty bank | the bank is transcribed from page images; `verify_pyqs` aligns every question with its own paper (numbers and acronyms exact); a cropped **receipt** of the real question is printed under it |
+| invented PYQs; a gate that passed an empty bank | the bank is transcribed from page images; `verify_pyqs` aligns every question with its own paper (numbers and acronyms exact, every other word needs evidence); a cropped **receipt** of the real question is printed under it |
 | "ranked by chance" without evidence | a coverage planner with nested plans, backtested (`backtest.py`); P shown as a band below 4 papers |
 | the same idea solved 4 times | one `solvedidea` per cluster; everything else uses `\seesolved` |
 | stale hand-typed badges | `score.py` writes `badges.tex`; writers use `\clusterbadge`/`\topicbadge` |
