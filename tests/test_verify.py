@@ -276,7 +276,13 @@ expect("stale receipt after a text edit",
 PART_IDS = ("ES2018", "ES2019", "ES2022", "ES2023", "MS2019", "MS2020", "MS2023",
             "ES2024", "ES2025", "MS2026SP", "ES2026SP")
 GARBLED = ("MS2026SP-1a", "MS2026SP-1b", "MS2026SP-1c", "MS2026SP-1d", "MS2026SP-1e",
-           "ES2026SP-3b", "ES2026SP-4a", "ES2026SP-4b", "ES2026SP-5bOR")
+           "ES2026SP-3b", "ES2026SP-4a", "ES2026SP-4b", "ES2026SP-5bOR",
+           # interleaved columns / a margin speck: one reading cannot tell those words from left-out ones (every real
+           # receipt carries fresh OCR text, which does)
+           "ES2026SP-4bOR", "ES2026SP-5a", "ES2026SP-5aOR", "MS2023-1e")
+# OCR noise the gate asks to be named since 2026-12-22 (checked on the page images; the real banks still lack these)
+NAMED = {"ES2019-1i": "'2^32 \u2013 1' was '2^32 1' in OCR", "ES2019-8b": "'1' is noise: '(i)' read as '1'",
+         "ES2025-5a": "'* 10^8' was '10\u00b0' in OCR"}
 X = TMP / "CNX" / "work"
 (X / "corpus").mkdir(parents=True)
 (X / "midsem" / "receipts").mkdir(parents=True)
@@ -299,6 +305,8 @@ for pid in PART_IDS:
     XB["papers"].append(paper)
     for q in copy.deepcopy(qs):
         q.setdefault("cluster", "C04"); q.setdefault("topic", "T01"); q.setdefault("type", "theory")
+        if q["id"] in NAMED:
+            q["ocr_fixes"] = "; ".join(x for x in (q.get("ocr_fixes"), NAMED[q["id"]]) if x)
         XB["questions"].append(q)
 XIDS = {q["id"] for q in XB["questions"]}
 PAPER_WORDS = {q["id"]: q["text"] for q in XB["questions"]}      # what the paper itself says
@@ -497,7 +505,20 @@ if all(f.exists() for f in MLP):
                 q["text"] = q["text"].replace("½", "$1/2$").replace("¼", "$1/4$").replace("¾", "$3/4$")
             MB["questions"].append(to_table(q) if q["id"] in TABLE_QS else q)
     (M / "manifest.json").write_text(json.dumps({"files": files}), "utf-8")
+
+    def vp_words(q):
+        import verify_pyqs as vpm
+        return vpm.match_text(q)
+
+    # OCR noise the gate asks to be named since 2026-12-22 (checked on the page images)
+    ml_named = {"ES2025B-5a": "'=0' was '>=0' in OCR", "ES2022B-3": "'1' is noise: '|' read as '1'",
+                "MS2022-1a": "'1' is noise: '(i)' read as '1'"}
+    for q in MB["questions"]:
+        if q["id"] in ml_named:
+            q["ocr_fixes"] = "; ".join(x for x in (q.get("ocr_fixes"), ml_named[q["id"]]) if x)
     MLQ = {q["id"]: q for q in MB["questions"]}
+    # the file prints model answers under these two questions: only the crop's own OCR shows where a question ends
+    ml_words = {i: vp_words(MLQ[i]) for i in ("MS2025B-2", "MS2025B-4") if i in MLQ}
 
     def runm(name, bank, rc=1, qid=None, reason=None, receipts_bank=None, matches=None, drop_png=(), want_line=None):
         global fails
@@ -509,6 +530,8 @@ if all(f.exists() for f in MLP):
             rec[q["id"]] = {"page": 1, "rect": [0, 0, 100, 20], "match": (matches or {}).get(q["id"], 1.0),
                             "method": "manual" if q.get("receipt") else "test", "file": f"receipts/{q['id']}.png",
                             "text_sha": rsha(q)}
+            if q["id"] in ml_words:
+                rec[q["id"]].update(ocr_text=ml_words[q["id"]], ocr_method="test", ocr_is_ocr=True)
         for qd in drop_png:
             (M / "endsem" / "receipts" / f"{qd}.png").unlink()
         (M / "endsem" / "receipts" / "receipts.json").write_text(json.dumps(rec), "utf-8")
