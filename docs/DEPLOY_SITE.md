@@ -4,6 +4,8 @@ The site is static: no build step, no functions, no third-party requests. Any st
 Live at https://study-guide-pipeline.vercel.app (Vercel project `study-guide-pipeline`, first deployed 2026-11-21).
 The project is not linked to Git: nothing deploys on push. Each deploy is a manual CLI run, after the owner's yes.
 
+Version 2 (ground-up redesign, `04b0fac`) published 2026-12-22, checked live in Chrome at 1440 and 390 px: 10 requests, no errors, 404 page, preview agents 200 on `/` and `/og.png`, curl 429. Rollback: promote the 21 Nov deployment `dpl_DaMq3ocdp6uvNTLDEXM4sPCVufXV`.
+
 ## Before every deploy
 ```
 py tests/test_site.py        # must print RESULT PASS
