@@ -22,8 +22,8 @@
     ocr: function (t) { return t.replace("Frames 0 to 6", "Frarnes 0 to 6").replace("Go-Back-N", "Go‐Back‐N"); },
     reset: function () { return SOURCE; }
   };
-  /* gate:begin  A simplified port of tools/verify_pyqs.py, and stricter: the real gate allows a little OCR noise in ordinary
-     words, this one allows none. tests/test_site.py runs this block on its own, so it uses nothing from outside. */
+  /* gate:begin  A simplified port of tools/verify_pyqs.py, and stricter: the real gate accepts an OCR difference that a
+     second reading or a note explains, this one accepts none. tests/test_site.py runs this block on its own, so it uses nothing from outside. */
   var gateRule = function (source, typed) {
     var DASH = "\\-\\u2010-\\u2015\\u2212\\ufe63\\uff0d", TOKEN = new RegExp("[\\p{L}\\p{M}\\p{N}](?:[\\p{L}\\p{M}\\p{N}.'\u2018\u2019" + DASH + "]*[\\p{L}\\p{M}\\p{N}])?|[^\\s]", "gu");
     var HIDDEN = /[\p{Cf}\p{Co}\p{Cn}\p{Cs}\u0000-\u0008\u000e-\u001f\u007f-\u009f\u034f\u115f\u1160\u2800\u3164\uffa0\ufe00-\ufe0f\u{e0100}-\u{e01ef}]/gu;
