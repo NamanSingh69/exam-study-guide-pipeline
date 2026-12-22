@@ -251,6 +251,14 @@ for name, new in [("word", "high delay of 60 s"), ("number", "7 delay of 60 s"),
     case(f"a {name} of a left-out note put into the question", False, edit("delay of 60 s", new, SYM), paper=SYM, fixes=LEFT)
 case("a word replaced by one of a left-out note", False, edit("for a delay", "for data delay", SYM), paper=SYM, fixes=LEFT)
 case("a number replaced by one of a left-out note", False, edit("60 s", "7 s", SYM), paper=SYM, fixes=LEFT)
+# "'x' was 'y'": the question prints x, so the note excuses x, not the misreading y somewhere in the question
+SAID = "'delay' was 'flul' in OCR; 'process Q' was read as 'process 19'"
+GARBLED = edit("delay", "flul", edit("process Q", "process 19", SYM))
+case("a note about a misread word and letter", True, SYM, paper=GARBLED, fixes=SAID)
+case("the misread form of a noted word put into the question", False, edit("holds for", "holds flul for", SYM), paper=GARBLED,
+     fixes=SAID, reason="unexplained")
+case("the misread form of a noted number put into the question", False, edit("holds for", "holds 19 for", SYM), paper=GARBLED,
+     fixes=SAID, reason="number '19'")
 # 'no' is n_0 of the maths only where the paper prints it as a symbol
 NO = "Show that there is no constant c for which $f(n) \\le c g(n)$ holds for all $n \\ge n_0$ and give a proof of the claim."
 NP = "Show that there is no constant c for which f(n) < c g(n) holds for all n > no and give a proof of the claim."

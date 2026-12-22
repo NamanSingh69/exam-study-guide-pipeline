@@ -44,7 +44,8 @@ merge agent does that.
    - Name **every** token you wrote differently from the paper's text layer in `ocr_fixes`, e.g.
      "‘4th’ was ‘Ath’ in OCR; ‘UDP’ was ‘UOP’".
      - The gate allows no unexplained edit: a word, a sign at a number or a unit that neither the corpus nor the
-       receipt's OCR shows must be named, in quotes, as "'<your text>' was '<OCR text>'".
+       receipt's OCR shows must be named, in quotes, as "'<your text>' was '<OCR text>'", in this
+       order: the OCR side excuses nothing in your text.
      - Single letters and the operators between them (`<`, `+`, `=`), units and the case of `b`/`B` in them are
        compared too. A misread letter is named as "'<letter>' was misread in OCR", with "(2 times)" if it is two.
      - Paper text you leave out on purpose is named with what it is and where it stands: "'5' after 'two' is a marks

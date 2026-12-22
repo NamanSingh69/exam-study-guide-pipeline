@@ -1122,6 +1122,14 @@ def own_fixes(q):
                      if not (left_clause(c) or re.search(r"\bleft out\b", c, re.I)))
 
 
+MISREAD_RE = re.compile(r"\b(was|were)\s+(?:[a-z]+\s+){0,2}(?:" + QUOTED_RE.pattern + ")")
+
+
+def noted_text(q):
+    """own_fixes without the paper's side of "'x' was 'y'": the question prints x, so y excuses nothing in it."""
+    return MISREAD_RE.sub(r"\1 ", own_fixes(q))
+
+
 def _noted_forms(q):
     """What ocr_fixes quotes as the question's own form, without spaces: (single letters and operators with how often
     they are noted, "(3 times)" counts), longer forms). A longer form counts only where it stands in the question."""
@@ -1140,7 +1148,7 @@ def _noted_forms(q):
 
 def named_words(q):
     """(words ocr_fixes names, words it names inside quotes)."""
-    fx = own_fixes(q)
+    fx = noted_text(q)
     quoted = {t.plain for m in QUOTED_RE.finditer(fx) for t in tokenize(m.group(1) or m.group(2))}
     return quoted | {t.plain for t in tokenize(fx) if t.plain not in FIX_PROSE}, quoted
 
@@ -1564,7 +1572,7 @@ def check_question(q, ctoks, ckey, receipt_ok=False, rescue=False, second=None, 
         reasons.append(f"word-trigram containment {a['tri']:.0%} (need {TRI_MIN:.0%})")
     wplain = {t.plain for t in a["window"]}
     wfold = {t.fold for t in a["window"] if t.ocr}
-    fix_toks = {t.plain for t in tokenize(own_fixes(q))}
+    fix_toks = {t.plain for t in tokenize(noted_text(q))}
     if a["aligned"]:            # verbatim means: only OCR damage fixed, and every fix has evidence
         two = Reading(qt, second[0], read(second[0], second[1], False)) if second and second[0] else None
         r2, n2, met["left"], met["gone"] = check_evidence(q, qt, Reading(qt, ctoks, a), two, vision and receipt_ok, vocab)
