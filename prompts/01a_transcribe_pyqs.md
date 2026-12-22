@@ -45,8 +45,12 @@ merge agent does that.
      "‘4th’ was ‘Ath’ in OCR; ‘UDP’ was ‘UOP’".
      - The gate allows no unexplained edit: a word, a sign at a number or a unit that neither the corpus nor the
        receipt's OCR shows must be named, in quotes, as "'<your text>' was '<OCR text>'".
-     - Paper text you leave out on purpose (a speck, a marks note) is named too: "'<text>' is noise, left out".
-       The labels inside a figure go into `figure`.
+     - Single letters and the operators between them (`<`, `+`, `=`), units and the case of `b`/`B` in them are
+       compared too. A misread letter is named as "'<letter>' was misread in OCR", with "(2 times)" if it is two.
+     - Paper text you leave out on purpose is named with what it is and where it stands: "'5' after 'two' is a marks
+       number, left out" (or `before '<word>'`; "(2 times)" if it is there twice). Say marks number, figure label or the
+       neighbouring question's text; do not call printed text noise. A note never excuses `not`, `no` or another
+       negation. The labels inside a figure go into `figure`.
      - A printed typo is not an OCR error: keep it as printed.
      - A number or ALL-CAPS token is excused only when it is named there *and* the question is
        `verified: "vision"`.

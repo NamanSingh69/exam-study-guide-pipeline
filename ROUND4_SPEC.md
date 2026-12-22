@@ -293,8 +293,9 @@ diverge from it.
   crops a manual rect), because `\receipt` needs it.
 - **T1 gate: new rule that prompts (P) should mention.** "Verbatim" is now enforced. Each question
   token that the paper doesn't have at that spot (that is, one not aligned, and not a near-miss OCR
-  typo within edit distance ~len/5) must be named in the question's `ocr_fixes`. The limit is
-  max(1, 4 % of tokens) unexplained edits. An ALL-CAPS token or number that is in the window but out
+  typo within edit distance ~len/5) must be named in the question's `ocr_fixes`. The limit was
+  max(1, 4 % of tokens) unexplained edits; since Dec 2026 it is none, unless a second reading of the page shows the
+  word (see "What the gate does not compare" in `docs/CASE_STUDY.md`). An ALL-CAPS token or number that is in the window but out
   of place is excused only with `verified: "vision"` plus the token named in `ocr_fixes`. The marks
   check reads the `pattern` string when it has the forms `Q1 compulsory 5x1` and
   `any 3 of Q2-Q5` / `any 3 of the remaining four`. Optional questions must carry equal marks. A

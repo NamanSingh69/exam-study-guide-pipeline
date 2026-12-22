@@ -231,11 +231,18 @@ for ocr in (True, False):
     broken = edit("process Q but", "process Q\nbut", SYM)
     case(f"a letter dropped at a line break ({kind})", False, edit("process Q", "process", SYM), paper=broken, ocr=ocr,
          reason="letter(s) or operator(s)")
+    opens = edit("Find the value of n^2 + m", "Solve\nT(n) = n^2 + m", SYM)
+    case(f"a letter that opens a printed line dropped ({kind})", False, opens.replace("T(n)", "(n)"), paper=opens, ocr=ocr,
+         reason="letter(s) or operator(s)")
     case(f"a bullet read as 'e' ({kind})", True, SYM, paper=edit("process Q but", "process Q\ne but", SYM), ocr=ocr)
     # characters that print nothing must not hide a negation
     for cp in ("\u200b", "\u200c", "\u200d", "\u2060", "\ufe0f", "\u00ad"):
         case(f"'not' hidden with U+{ord(cp):04X} ({kind})", False, edit("filter is not causal", f"filter is n{cp}o{cp}t causal",
              SYM), paper=edit("filter is not causal", "filter is causal", SYM), ocr=ocr, reason="unexplained")
+case("a dropped 'not' that only the receipt reads", False, edit("is not causal", "is causal", SYM),
+     paper=edit("when the filter is not causal", "wHeu tbc fi1ter 1s uot cau5al", SYM), fresh=SYM, reason="not")
+case("the case of bps after a power that OCR lost", False, edit("10 MB", "10^7 Bps", SYM), paper=edit("10 MB", "10\u2019 bps", SYM),
+     fixes="'10^7' was '10\u2019' in OCR", reason="unit changed")
 # the other reading may show the letter; OCR look-alikes are not a change; a note may name a misread letter
 case("a letter that only the receipt reads", True, SYM, paper=edit("process Q", "process", SYM), fresh=SYM)
 case("a letter read as its look-alike", True, SYM, paper=edit("cost 5", "cost S", edit("x > y", "X > y", SYM)), fresh=SYM)

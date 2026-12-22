@@ -809,7 +809,7 @@ def _unit_case(toks, j):
     if len(raw) > 2 and raw.isupper():
         return None
     m = re.fullmatch(r"([KMGTPkmgtp]?i?)([bB])(?:ps|/?s)?", raw)
-    if m and (after or m.group(1)):
+    if m and (after or m.group(1) or raw.lower() == "bps"):
         return (m.group(1)[:1] if m.group(1)[:1] in ("m", "M") else "") + m.group(2)
     m = re.fullmatch(r"([mM])(?:[WVAJ]|Hz)", raw)
     return m.group(1) if m and after else None
@@ -1019,9 +1019,11 @@ class Reading:
                 # (an operator beside a number of the question is that number's own check)
                 num = any(0 <= k < n and self.qt[k].crit == "number" or 0 <= k < n and any(c.isdigit() for c in self.qt[k].raw)
                           for k in (x, y))
-                # (nor is a mark that opens a printed line, a bullet read as 'e' or '*', a letter of the text)
+                # (nor is a mark that opens a printed line, a bullet read as 'e' or '*', a letter of the text, unless a
+                # bracket or an operator follows: 'T(n) =')
                 extra |= {(y, z[0]) for r, z in enumerate(ca) if r not in took and z[2] and not (num and z[0] in OPERATORS)
-                          and not re.search(r"\n\s*$", _pack(_gap(self.toks, z[2][0]))[:z[2][1]])}
+                          and not (re.search(r"\n\s*$", _pack(_gap(self.toks, z[2][0]))[:z[2][1]])
+                                   and not re.match(r".\s*[(=<>\u2264\u2265^_+]", _pack(_gap(self.toks, z[2][0]))[z[2][1]:]))}
         return shown, instead, extra
 
     def there(self, i):
@@ -1309,6 +1311,15 @@ def check_evidence(q, qt, one, two, may_name, vocab=()):
             continue           # one OCR reading only: it cannot tell a lost word from a margin or figure at a line's end
         if not gone(c.plain, x, y):
             left.append((j, c))
+    # a negation that one reading shows between two matched words of one line needs no second reading
+    if two is not None:
+        said = collections.Counter(c.plain for _j, c in left)
+        for c in {(x, r.toks[j].plain): (r.toks[j], x, y) for r in (one, two)
+                  for j, x, y, kind in r.left_out() if kind == "line" and r.toks[j].plain in NEG_WORDS}.values():
+            if said[c[0].plain]:
+                said[c[0].plain] -= 1
+            elif not gone(c[0].plain, c[1], c[2]):
+                reasons.append(f"negation of the paper missing from the question: '{c[0].raw}' after '{qt[c[1]].raw}'")
     for k, side in enumerate(one.beyond()):
         for j in (side if k else reversed(side)):
             c = one.toks[j]
@@ -1843,7 +1854,7 @@ def run(subject, scope, show_all=False, out=print):
                 words = " " + " ".join(t.fold for _j, t in r) + " "
                 if len(r) >= 2 and any(words in x for i, (x, _v, _l) in said.items() if i != qid):
                     continue
-                out_ += [t.raw for j, t in r if j not in owned and t.fold not in said[qid][1]
+                out_ += [t.raw for j, t in r if (j not in owned or t.plain in NEG_WORDS) and t.fold not in said[qid][1]
                          and not (len(t.fold) >= 4 and t.fold in "".join(said[qid][2]))]
             if out_:
                 row[2].append(f"{len(out_)} word(s) of the paper missing from the question: {' '.join(out_[:12])}")
