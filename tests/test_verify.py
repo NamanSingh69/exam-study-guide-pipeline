@@ -506,7 +506,8 @@ if all(f.exists() for f in MLP):
     answers = (TMP / "MLX" / "work" / "corpus" / "PYQM_2025_Midsem_2_Machine_Learning.md").read_text("utf-8")
     # only the text between the question and the next one (or the page's end)
     PRINTED = {"MS2025B-1c": re.search(r"scaling in machine learning\.(.*?)\nd\)", answers, re.S).group(1),
-               "MS2025B-5b": re.search(r"\(SVM\)\s+optimization problem\.(.*?)(?=\n\[OCR|\n## |\Z)", answers, re.S).group(1)}
+               # the page's second reading, the lines that the gate looks at
+               "MS2025B-5b": "\n".join(re.findall(r"\(SVM\)\s+optimization problem\.\n((?:.*\n){8})", answers)[-1:])}
     for q in MB["questions"]:
         cn_notes.add(q, cn_notes.ML_NOTES)
         if q["id"] in PRINTED:                # the paper prints the answer below the question: named, from the paper itself
