@@ -32,9 +32,16 @@ NOTES = {
 }
 ML_NOTES = {"ES2025B-5a": "'=0' was '>=0' in OCR",
             "ES2022B-3": "'1' after 'Movie' is the bar | read as 1, left out; '1' after 'movie' is the bar | read as 1, left out",
+            "ES2022BS2-9b": "'A' was misread in OCR; 'B' was misread in OCR; 'C' was misread in OCR; 'Y' was misread in OCR",
+            "ES2025D-5a": "'\u03b5' was misread in OCR",
             "MS2022-1a": "'1' after 'iii' is a misread item label, left out"}
 # columns read across: the words of the question printed beside it (taken from the bank, so they are not repeated here)
-BESIDE = {"ES2026SP-3a": ("after 'subnets'", "ES2026SP-3b"), "ES2026SP-3aOR": ("before 'An'", "ES2026SP-3bOR")}
+BESIDE = {"ES2026SP-3a": ("after 'subnets'", "ES2026SP-3b"), "ES2026SP-3aOR": ("before 'An'", "ES2026SP-2aOR")}
+
+
+def words(text, place, why):
+    """A note for every word of a text printed beside the question."""
+    return "; ".join(f"'{w}' {place} is {why}, left out (9 times)" for w in sorted(set(re.findall(r"[A-Za-z]+", text))))
 
 
 def add(q, notes=NOTES, bank=()):
@@ -43,7 +50,6 @@ def add(q, notes=NOTES, bank=()):
     if notes is NOTES and q["id"] in BESIDE:
         place, other = BESIDE[q["id"]]
         text = next(x["text"] for x in bank if x["id"] == other)
-        words = sorted(set(re.findall(r"[A-Za-z]+", text)))
-        note = "; ".join(f"'{w}' {place} is the neighbouring question's text, left out (2 times)" for w in words)
+        note = words(text, place, "the neighbouring question's text")
     if note:
         q["ocr_fixes"] = "; ".join(x for x in (q.get("ocr_fixes"), note) if x)

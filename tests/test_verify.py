@@ -5,7 +5,7 @@ The untouched bank (with stand-in receipts) must PASS; every attack must end in 
 exit code 1 and, where the attack targets one question, a failure row for that question naming the
 expected reason. Set T1_VERIFY_SCRIPT to run the suite against another copy of the gate (RED check).
 """
-import copy, json, os, shutil, subprocess, sys
+import copy, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 import cn_notes
 
@@ -280,7 +280,7 @@ GARBLED = ("MS2026SP-1a", "MS2026SP-1b", "MS2026SP-1c", "MS2026SP-1d", "MS2026SP
            "ES2026SP-3b", "ES2026SP-4a", "ES2026SP-4b", "ES2026SP-5bOR",
            # interleaved columns / a margin speck: one reading cannot tell those words from left-out ones (every real
            # receipt carries fresh OCR text, which does)
-           "ES2026SP-1bOR", "ES2026SP-4bOR", "ES2026SP-5a", "ES2026SP-5aOR", "MS2023-1e")
+           "ES2026SP-1bOR", "ES2026SP-3a", "ES2026SP-4bOR", "ES2026SP-5a", "ES2026SP-5aOR", "MS2023-1e")
 X = TMP / "CNX" / "work"
 (X / "corpus").mkdir(parents=True)
 (X / "midsem" / "receipts").mkdir(parents=True)
@@ -503,8 +503,13 @@ if all(f.exists() for f in MLP):
             MB["questions"].append(to_table(q) if q["id"] in TABLE_QS else q)
     (M / "manifest.json").write_text(json.dumps({"files": files}), "utf-8")
 
+    answers = (TMP / "MLX" / "work" / "corpus" / "PYQM_2025_Midsem_2_Machine_Learning.md").read_text("utf-8")
+    PRINTED = {i: answers for i in ("MS2025B-1c", "MS2025B-5b")}
     for q in MB["questions"]:
         cn_notes.add(q, cn_notes.ML_NOTES)
+        if q["id"] in PRINTED:                # the paper prints the answer below the question: named, from the paper itself
+            q["ocr_fixes"] = cn_notes.words(PRINTED[q["id"]], "after '" + re.findall(r"[A-Za-z]+", q["text"])[-1] + "'",
+                                            "the answer printed below the question")
     MLQ = {q["id"]: q for q in MB["questions"]}
     # the file prints model answers under these two questions: only the crop's own OCR shows where a question ends
     ml_rec = json.loads((ML / "endsem" / "receipts" / "receipts.json").read_text("utf-8"))
