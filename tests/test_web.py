@@ -117,7 +117,7 @@ write(zz / "pyq_bank.json", json.dumps({
         {"id": "ES2025-1a", "paper": "ES2025", "qno": "1(a)", "marks": 1, "text": "Define a stop. Give one example.",
          "topic": "T01", "cluster": "C01", "type": "theory", "in_scope": True},
         {"id": "ES2025-2a", "paper": "ES2025", "qno": "2(a)", "marks": 5,
-         "text": "A sender sends 9 packets; every 5th is lost. How many transmissions? (verbatim & <exact>)",
+         "text": "A sender sends 12 packets; every 7th is lost. How many transmissions? (verbatim & <exact>)",
          "topic": "T01", "cluster": "C01", "type": "numerical", "in_scope": True}],
     "clusters": [{"id": "C01", "topic": "T01", "label": "Count transmissions with periodic loss"}]}))
 write(zz / "important_questions.json", json.dumps({
@@ -174,7 +174,7 @@ x & \cellcolor{sgamber!27}y & $z^2$\\\bottomrule
 Built in \texorpdfstring{$O(n)$}{O(n)} time.
 """)
 write(zz / "atoms" / "solve" / "C01.tex", r"""\begin{solvedidea}{C01}{Count transmissions with periodic loss}
-Every 5th lost: $T-\lfloor T/5\rfloor\ge 9 \Rightarrow T=11$.
+Every 7th lost: $T-\lfloor T/7\rfloor\ge 12 \Rightarrow T=13$.
 \end{solvedidea}
 """)
 write(zz / "chapters" / "700_pyq_es2025.tex", r"""\chapter{2025 Endsem paper --- solutions}
@@ -182,12 +182,12 @@ write(zz / "chapters" / "700_pyq_es2025.tex", r"""\chapter{2025 Endsem paper ---
 \section{Question 2}
 \needspace{8\baselineskip}
 \begin{question}{2025 Endsem Q2(a)}{5}
-A sender sends 9 packets; every 5th is lost. How many transmissions?
+A sender sends 12 packets; every 7th is lost. How many transmissions?
 \end{question}
 \label{q:ES2025-2a}
 \receipt{ES2025-2a}
 \begin{solution}
-Count them: \answer{11}. \seesolved{C01}
+Count them: \answer{13}. \seesolved{C01}
 \end{solution}
 \begin{examtip}Count retransmissions too.\end{examtip}
 """)
@@ -245,7 +245,7 @@ if qp:
     h = qp.read_text(encoding="utf-8")
     ok("<title>ZZ Endsem 2025 Q2(a) — Count transmissions with periodic loss (solved) | Unofficial KIIT guide</title>" in h,
        "PYQ page title format", re.search(r"<title>.*?</title>", h).group(0))
-    ok("every 5th is lost. How many transmissions? (verbatim &amp; &lt;exact&gt;)" in h,
+    ok("every 7th is lost. How many transmissions? (verbatim &amp; &lt;exact&gt;)" in h,
        "PYQ page shows the bank text verbatim (escaped)")
     ok('src="receipts/ES2025-2a.png"' in h and (w / "receipts" / "ES2025-2a.png").exists(), "receipt image shown and copied")
     ok('<details class="box box-sol ans" open>' in h, "PYQ solution open by default")

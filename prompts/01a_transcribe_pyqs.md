@@ -42,7 +42,7 @@ merge agent does that.
 3. **Text is verbatim from the image.**
    - Fix OCR errors only. Keep the examiner's grammar, spelling, numbers, units and symbols exactly.
    - Name **every** token you wrote differently from the paper's text layer in `ocr_fixes`, e.g.
-     "‘4th’ was ‘Ath’ in OCR; ‘UDP’ was ‘UOP’".
+     "‘8th’ was ‘Bth’ in OCR; ‘TTL’ was ‘TIL’".
      - The gate allows no unexplained edit: a word, a sign at a number or a unit that neither the corpus nor the
        receipt's OCR shows must be named, in quotes, as "'<your text>' was '<OCR text>'", in this
        order: the OCR side excuses nothing in your text.

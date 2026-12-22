@@ -126,15 +126,19 @@ for q in b["questions"]:
 b["questions"] = keep
 expect("1 question per paper (rest dropped)", b, reason="full marks")
 expect("question text ''", mod("MS2024-1c", text=""), qid="MS2024-1c", reason="empty question text")
-expect("numbers changed 4th->7th, 15->12",
-       mod("MS2024-1c", text=lambda q: q["text"].replace("4th", "7th").replace("15(fifteen)", "12(twelve)")),
+# The papers' own numbers are never written in this public file: the mutations find them in the bank by their shape.
+ORDINAL, TOTAL = r"\b\d+th\b", r"\d+\([a-z]+\)"
+expect("numbers changed (MS2024-1c: the ordinal and the total)",
+       mod("MS2024-1c", text=lambda q: re.sub(TOTAL, "12(twelve)", re.sub(ORDINAL, "7th", q["text"]))),
        qid="MS2024-1c", reason="number '7th'")
-expect("numbers changed 1 Mbps->100 Mbps, 20 ms->2 ms",
-       mod("MS2025-4a", text=lambda q: q["text"].replace("1 Mbps", "100 Mbps").replace("20 milliseconds", "2 milliseconds")),
+expect("numbers changed (MS2025-4a: bandwidth and delay)",
+       mod("MS2025-4a", text=lambda q: re.sub(r"\d+(?= milliseconds)", "2", re.sub(r"\d+(?= Mbps)", "100", q["text"]))),
        qid="MS2025-4a", reason="number '100'")
-expect("ISN 2171 -> 2117, 1000 bytes -> 100 bytes",
-       mod("MS2024-5a", text=lambda q: q["text"].replace("2171", "2117").replace("1000 bytes", "100 bytes")),
-       qid="MS2024-5a", reason="number '2117'")
+ISN = re.search(r"sequence number is (\d+)", text_of("MS2024-5a"))[1]
+BAD_ISN = ISN[:2] + ISN[:1:-1]          # the last two digits swapped
+expect("ISN with two digits swapped, byte count cut tenfold (MS2024-5a)",
+       mod("MS2024-5a", text=lambda q: re.sub(r"(\d+)0(?= bytes)", r"\1", q["text"].replace(ISN, BAD_ISN))),
+       qid="MS2024-5a", reason=f"number '{BAD_ISN}'")
 expect("UDP->TCP swap", mod("MS2022-1c", text=lambda q: q["text"].replace("UDP", "TCP")),
        qid="MS2022-1c", reason="acronym 'TCP'")
 expect("FQDN/PQDN -> DNS/ARP", mod("MS2025-1e", text="What are DNS and ARP?"),
@@ -179,7 +183,7 @@ expect("acronyms swapped TCP<->UDP (MS2025-1b)",
 expect("acronyms swapped SYN<->FIN (MS2022-3b)",
        mod("MS2022-3b", text=lambda q: q["text"].replace("SYN, ACK and FIN", "FIN, ACK and SYN")),
        qid="MS2022-3b", reason="out of place")
-expect("numbers swapped ISN 50<->81 (MS2022-3b)",
+expect("numbers swapped between the two ISNs (MS2022-3b)",
        mod("MS2022-3b", text=lambda q: re.sub(r"(Client is )(\d+)(.*?Server is )(\d+)", r"\1\4\3\2", q["text"], flags=re.S)),
        qid="MS2022-3b", reason="out of place")
 expect("sub-part duplicated over another (MS2024-5b := 5a)", mod("MS2024-5b", text=text_of("MS2024-5a")),
@@ -266,7 +270,7 @@ run_with_receipts(copy.deepcopy(ORIG), 1.0, "receipt image missing blocks", 1, "
                   alter=lambda: (WORK / "receipts" / "MS2024-1c.png").unlink())
 # a text edit that keeps the paper check happy (OCR-typo-level) still invalidates the receipt
 expect("stale receipt after a text edit",
-       mod("MS2024-1c", text=lambda q: q["text"].replace("total 15(fifteen)", "total 15 (fifteen)") + " "),
+       mod("MS2024-1c", text=lambda q: re.sub(r"(total \d+)(\()", r"\1 \2", q["text"]) + " "),
        qid="MS2024-1c", reason="stale")
 
 # --- transcribers' real papers: OCR damage the gate must accept, and the limits of that -----------
@@ -350,6 +354,10 @@ def runx(name, bank, rc=1, qid=None, reason=None, receipts_bank=None, matches=No
         print("\n".join("     | " + l for l in lines[-25:]))
 
 
+def text_of_x(qid):
+    return next(q["text"] for q in XB["questions"] if q["id"] == qid)
+
+
 def xmod(qid, **kw):
     b = copy.deepcopy(XB)
     for q in b["questions"]:
@@ -365,7 +373,7 @@ if {"ES2018-1j", "MS2020-3b", "ES2019-3b", "MS2023-2a", "ES2022-8b"} <= XIDS:
          want="paper ES2018 [PYQE_2018_Endsem_1_Computer_Networks]: 25 question(s); marks 20 compulsory + 5 of 7 x 8 = 60")
     runx("internal choice inside one sub-part (ES2022 8(b) 'any two of the following')", copy.deepcopy(XB), rc=0,
          want="paper ES2022 [PYQE_2022_Endsem_1_Computer_Networks]: 24 question(s); marks 10 compulsory + 5 of 7 x 8 = 50")
-    runx("pipe fold: ES2019-3b '| MSS' matches '1 MSS' with no excuse needed", xmod("ES2019-3b", ocr_fixes=""), rc=0)
+    runx("pipe fold: ES2019-3b, an OCR pipe read for a digit needs no excuse", xmod("ES2019-3b", ocr_fixes=""), rc=0)
     runx("0/O fold: MS2023-2a 'RTTO' matches 'RTT0' with no excuse needed", xmod("MS2023-2a", ocr_fixes=""), rc=0)
     runx("lost superscript without ocr_fixes blocks (MS2020-3b)", xmod("MS2020-3b", ocr_fixes=""),
          qid="MS2020-3b", reason="number '2' not in the matched paper text")
@@ -377,12 +385,14 @@ if {"ES2018-1j", "MS2020-3b", "ES2019-3b", "MS2023-2a", "ES2022-8b"} <= XIDS:
          qid="MS2020-3b", reason="number '2' not in the matched paper text")
     runx("lost acronym without ocr_fixes blocks (MS2023-4a 'III')", xmod("MS2023-4a", ocr_fixes=""),
          qid="MS2023-4a", reason="acronym 'III'")
-    b = xmod("ES2019-3b", text=lambda q: q["text"].replace("1 MSS", "2 MSS"))
-    runx("number swap on an OCR'd page without vision + ocr_fixes blocks (ES2019-3b 1->2 MSS)",
+    step = re.search(r"\d+(?= MSS)", text_of_x("ES2019-3b"))[0]
+    b = xmod("ES2019-3b", text=lambda q: q["text"].replace(f"{step} MSS", "2 MSS"))
+    runx("number swap on an OCR'd page without vision + ocr_fixes blocks (ES2019-3b, the MSS step)",
          b, receipts_bank=b, qid="ES2019-3b", reason="number '2'")
-    b = xmod("MS2024-1c", text=lambda q: q["text"].replace("4th", "7th"), ocr_fixes="'7th' was 'Ath' in OCR")
+    nth = re.search(ORDINAL, text_of("MS2024-1c"))[0]
+    b = xmod("MS2024-1c", text=lambda q: re.sub(ORDINAL, "7th", q["text"]), ocr_fixes="'7th' was 'Ath' in OCR")
     runx("swap to a different clean number blocks even with vision + ocr_fixes + fresh receipt",
-         b, receipts_bank=b, qid="MS2024-1c", reason="paper has '4th' there")
+         b, receipts_bank=b, qid="MS2024-1c", reason=f"paper has '{nth}' there")
     b = xmod("MS2024-4a", text=lambda q: q["text"].replace("(GBN)", "(@@)").replace("(SR)", "(GBN)").replace("(@@)", "(SR)"),
              ocr_fixes="'GBN' and 'SR' misread in OCR")
     runx("acronym swap blocks even with vision + ocr_fixes + fresh receipt", b, receipts_bank=b,
@@ -390,13 +400,14 @@ if {"ES2018-1j", "MS2020-3b", "ES2019-3b", "MS2023-2a", "ES2022-8b"} <= XIDS:
     # the same lost number: excused on an OCR'd page, strict on a text-layer page
     cf = X / "corpus" / "PYQM_2025_Midsem_1_Computer_Networks_1.md"
     orig_c = cf.read_text("utf-8")
-    lost = orig_c.replace("up to 15 packets", "up to packets")
-    b = xmod("MS2025-4a", ocr_fixes="'15' is lost in the paper text")
+    burst = re.search(r"\d+(?= packets)", text_of("MS2025-4a"))[0]
+    lost = re.sub(rf"\b{burst} (?=packets)", "", orig_c)
+    b = xmod("MS2025-4a", ocr_fixes=f"'{burst}' is lost in the paper text")
     cf.write_text(lost, "utf-8")
     runx("number lost on an OCR'd page: excused with vision + ocr_fixes + receipt", b, rc=0, receipts_bank=b)
     cf.write_text(lost.replace("] (OCR)", "]"), "utf-8")
     runx("number lost in a text layer: no excuse", b, receipts_bank=b, qid="MS2025-4a",
-         reason="number '15' not in the matched paper text")
+         reason=f"number '{burst}' not in the matched paper text")
     cf.write_text(orig_c, "utf-8")
 else:
     print("FAIL tx1/tx2 papers not found (real bank or CN/work/midsem/pyq_bank.part_*.json)")
@@ -415,15 +426,16 @@ if {"ES2026SP-1bOR", "ES2025-5a", "MS2026SP-1c", "MS2026SP-Q5", "ES2024-1j"} <= 
     runx("a real duplicate within one alternative still blocks (1(b) := 1(a))", b, qid="ES2026SP-1b",
          reason="duplicates another question")
     # OCR near-misses are excusable, but only with vision + ocr_fixes + receipt
-    runx("'$00,000' for '800,000' without ocr_fixes blocks (ES2025-5a)", xmod("ES2025-5a", ocr_fixes=""),
-         qid="ES2025-5a", reason="number '800,000'")
+    size = re.search(r"\d+,\d{3}(?= bits)", text_of_x("ES2025-5a"))[0]
+    runx("a misread big number without ocr_fixes blocks (ES2025-5a)", xmod("ES2025-5a", ocr_fixes=""),
+         qid="ES2025-5a", reason=f"number '{size}'")
     runx("'EPRAME' for 'FRAME' without ocr_fixes blocks (MS2026SP-Q5)", xmod("MS2026SP-Q5", ocr_fixes=""),
          qid="MS2026SP-Q5", reason="acronym 'FRAME'")
     # garbage corpus OCR: the receipt's fresh OCR decides, and only when it passes every check
     runx("garbled corpus without a fresh-OCR receipt blocks (MS2026SP-1c)", copy.deepcopy(XB),
          fresh=tuple(g for g in GARBLED if g != "MS2026SP-1c"), qid="MS2026SP-1c", reason="of its tokens found")
-    b = xmod("MS2026SP-1c", text=lambda q: q["text"].replace("100%", "90%"), ocr_fixes="'90%' was garbled in OCR")
-    runx("edited number on a garbled line blocks against the fresh OCR too (100% -> 90%)", b, receipts_bank=b,
+    b = xmod("MS2026SP-1c", text=lambda q: re.sub(r"\d+%", "90%", q["text"]), ocr_fixes="'90%' was garbled in OCR")
+    runx("edited number on a garbled line blocks against the fresh OCR too (MS2026SP-1c)", b, receipts_bank=b,
          qid="MS2026SP-1c", reason="number '90'")
     b = xmod("MS2026SP-1c", text=lambda q: q["text"].replace("Justify your", "Justify  your"))
     runx("fresh OCR of a stale receipt is not used (MS2026SP-1c edited after receipts.py)", b,
@@ -593,8 +605,8 @@ if all(f.exists() for f in MLP):
     runm("a malformed table (header not a list, no rows) blocks", b, receipts_bank=b, qid="MS2023-3a", reason="table")
     b = mmod("MS2023-3a", table=lambda q: {"header": q["table"]["header"], "rows": [["I1", "7", "7", "1"]] + q["table"]["rows"][1:]})
     runm("a table edited after receipts.py ran makes the receipt stale", b, qid="MS2023-3a", reason="stale")
-    b = mmod("MS2023-3a", text=lambda q: q["text"].replace("K=3", "K=5"))
-    runm("the prose is still matched in full: K=3 -> K=5 blocks despite the table", b, receipts_bank=b,
+    b = mmod("MS2023-3a", text=lambda q: re.sub(r"\bK=\d+", "K=5", q["text"]))
+    runm("the prose is still matched in full: a changed K blocks despite the table", b, receipts_bank=b,
          qid="MS2023-3a", reason="number '5'")
 
     # a scanner's OCR text layer (invisible text over the page image) is OCR quality: MS2023-3a 't1' read
@@ -608,10 +620,11 @@ if all(f.exists() for f in MLP):
     # a clean digital text layer stays strict, even where ingest's OCR copy of the page could be matched
     cfm = M / "corpus" / "PYQM_2025_Midsem_2_Machine_Learning.md"
     cm_orig = cfm.read_text("utf-8")
-    cfm.write_text(cm_orig.replace("instances, where 6 belong", "instances, where belong"), "utf-8")
-    b = mmod("MS2025B-1e", ocr_fixes="'6' was lost in the text", verified="vision")
+    held = re.search(r"where (\d+) belong", next(q["text"] for q in MB["questions"] if q["id"] == "MS2025B-1e"))[1]
+    cfm.write_text(re.sub(r"(instances, where )\d+ (?=belong)", r"\1", cm_orig), "utf-8")
+    b = mmod("MS2025B-1e", ocr_fixes=f"'{held}' was lost in the text", verified="vision")
     runm("clean digital page: a number missing from the text layer blocks even with vision + ocr_fixes",
-         b, receipts_bank=b, qid="MS2025B-1e", reason="number '6'")
+         b, receipts_bank=b, qid="MS2025B-1e", reason=f"number '{held}'")
     cfm.write_text(cm_orig, "utf-8")
 
     # "any two" ranging over concepts is not a choice over sub-parts (ES2023B 5(a)); a stated choice still is
@@ -635,11 +648,11 @@ if all(f.exists() for f in MLP):
          qid="ES2022B-5")
 
     # margin marks '[5]' interleaved by OCR are dropped (ES2026SP-5a, ES2025B-5a pass above); real numbers stay
-    b = mmod("ES2026SP-5a", text=lambda q: q["text"].replace("X3 = 1", "X3 = 5"))
-    runm("a number equal to the marks is still checked: X3 = 1 -> X3 = 5 blocks", b, receipts_bank=b,
+    b = mmod("ES2026SP-5a", text=lambda q: re.sub(r"(X3 = )\d+", r"\g<1>5", q["text"]))
+    runm("a number equal to the marks is still checked (ES2026SP-5a)", b, receipts_bank=b,
          qid="ES2026SP-5a", reason="'5'")
-    b = mmod("MS2023B-4b", text=lambda q: q["text"].replace("C1(2)", "C1(4)"))
-    runm("'C1(2)' is not a marks annotation: C1(2) -> C1(4) blocks", b, receipts_bank=b,
+    b = mmod("MS2023B-4b", text=lambda q: re.sub(r"(C1\()\d+(?=\))", r"\g<1>4", q["text"]))
+    runm("a number in brackets after a name is not a marks annotation (MS2023B-4b)", b, receipts_bank=b,
          qid="MS2023B-4b", reason="'4'")
 
     # $...$ maths: confirmed only by vision + receipt; prose outside stays strict; no hiding prose in maths
@@ -647,17 +660,18 @@ if all(f.exists() for f in MLP):
     runm("$...$ maths without vision blocks (ES2025D-4b)", b, receipts_bank=b, qid="ES2025D-4b", reason="maths")
     runm("$...$ maths without a receipt image blocks", copy.deepcopy(MB), drop_png=("ES2025D-4b",),
          qid="ES2025D-4b", reason="maths")
-    b = mmod("ES2025D-4b", text=lambda q: q["text"].replace("a = 1.0", "a = 2.0"))
-    runm("a number outside $...$ is still checked: a = 1.0 -> 2.0 blocks", b, receipts_bank=b,
+    b = mmod("ES2025D-4b", text=lambda q: re.sub(r"\ba = \d+\.\d+", "a = 2.0", q["text"]))
+    runm("a number outside $...$ is still checked (ES2025D-4b)", b, receipts_bank=b,
          qid="ES2025D-4b", reason="'2.0'")
     b = mmod("ES2025D-4b", text=lambda q: "$" + q["text"].replace("$", "") + "$")
     runm("attack: the whole question hidden inside $...$ blocks (share cap)", b, receipts_bank=b,
          qid="ES2025D-4b", reason="inside $...$")
     b = mmod("ES2025D-4b", text=lambda q: q["text"].replace("Use Gradient descent", "$Use Gradient descent"))
     runm("an unbalanced $ blocks", b, receipts_bank=b, qid="ES2025D-4b", reason="unbalanced $")
-    b = mmod("MS2025B-4", text=lambda q: q["text"].replace("$17,000", "$18,000"))
-    runm("currency '$17,000' is text, not maths: $17,000 -> $18,000 blocks", b, receipts_bank=b,
-         qid="MS2025B-4", reason="18,000")
+    pay = int(re.search(r"\$(\d+),000", next(q["text"] for q in MB["questions"] if q["id"] == "MS2025B-4"))[1])
+    b = mmod("MS2025B-4", text=lambda q: q["text"].replace(f"${pay},000", f"${pay + 1},000"))
+    runm("currency is text, not maths: one thousand more blocks", b, receipts_bank=b,
+         qid="MS2025B-4", reason=f"{pay + 1},000")
 else:
     print("FAIL ML part files not found (ML/work/endsem/pyq_bank.part_*.json)")
     fails += 1
