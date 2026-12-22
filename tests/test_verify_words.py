@@ -245,6 +245,18 @@ case("a dropped 'not' that only the receipt reads", False, edit("is not causal",
      paper=edit("when the filter is not causal", "wHeu tbc fi1ter 1s uot cau5al", SYM), fresh=SYM, reason="not")
 case("the case of bps after a power that OCR lost", False, edit("10 MB", "10^7 Bps", SYM), paper=edit("10 MB", "10\u2019 bps", SYM),
      fixes="'10^7' was '10\u2019' in OCR", reason="unit changed")
+# a note about text left out says nothing about the question's own words, numbers or letters
+LEFT = "'high', 'data', '7', 'k' after 'time' are the neighbouring question's text, left out"
+for name, new in [("word", "high delay of 60 s"), ("number", "7 delay of 60 s"), ("letter", "k delay of 60 s")]:
+    case(f"a {name} of a left-out note put into the question", False, edit("delay of 60 s", new, SYM), paper=SYM, fixes=LEFT)
+case("a word replaced by one of a left-out note", False, edit("for a delay", "for data delay", SYM), paper=SYM, fixes=LEFT)
+case("a number replaced by one of a left-out note", False, edit("60 s", "7 s", SYM), paper=SYM, fixes=LEFT)
+# 'no' is n_0 of the maths only where the paper prints it as a symbol
+NO = "Show that there is no constant c for which $f(n) \\le c g(n)$ holds for all $n \\ge n_0$ and give a proof of the claim."
+NP = "Show that there is no constant c for which f(n) < c g(n) holds for all n > no and give a proof of the claim."
+case("n_0 of the maths read as 'no'", True, NO, paper=NP)
+NO = "Show that there is no $n_0$ for which the bound holds and give a proof of the claim for all inputs."
+case("a dropped 'no' beside n_0 of the maths", False, edit("is no $", "is $", NO), paper=edit("$n_0$", "n0", NO))
 # the other reading may show the letter; OCR look-alikes are not a change; a note may name a misread letter
 case("a letter that only the receipt reads", True, SYM, paper=edit("process Q", "process", SYM), fresh=SYM)
 case("a letter read as its look-alike", True, SYM, paper=edit("cost 5", "cost S", edit("x > y", "X > y", SYM)), fresh=SYM)
@@ -284,6 +296,17 @@ for ocr in (True, False):
         case(f"{name} dropped, crop shrunk ({kind})", False, text, paper=LINES + tail, fresh=text, ocr=ocr, reason="printed after it")
     head, rest = full.split("\n", 2)[:2], full.split("\n", 2)[2]
     text = " ".join(rest.split())
+    whole = " ".join(LINES.split())
+    # words of the examination's own boilerplate are also words of questions; only the whole line is boilerplate
+    for tail in ("Which method is the best for this link and why?", "How many candidates are left after the first pass?",
+                 "Attempt to derive a formula for the size of the window.", "Part of the link fails; explain what the sender does.",
+                 "Group the frames by delay and list each of them.", "Section headers are lost; explain what the receiver does.",
+                 "Give the full marks that each student has in this semester."):
+        case(f"dropped: '{tail[:22]}..' ({kind})", False, whole, paper=LINES + tail + "\n", fresh=whole, ocr=ocr, reason="printed after it")
+    for tail in ("*** All the best ***", "KIIT-DU/2024/SOT/Autumn End Semester Examination-2024", "SECTION-B", "OR", "P.T.O.",
+                 "Answer any FIVE questions", "Time: 30 Minutes Full Marks = 2 x 7 = 14 Marks", "Semester: 5th",
+                 "The figures in the margin indicate full marks", "Section A (Answer any three questions)"):
+        case(f"boilerplate: '{tail[:22]}..' ({kind})", True, whole, paper=LINES + tail + "\n", fresh=whole, ocr=ocr)
     case(f"first sentence dropped, crop shrunk ({kind})", False, text, paper=full, fresh=text, ocr=ocr, reason="printed before it")
 
 # the receipt's own words are read by the rules of its method: a text-layer reading is not a scan

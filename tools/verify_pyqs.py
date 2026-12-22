@@ -1105,11 +1105,28 @@ def foreign_runs(s):
     return out
 
 
+LEFT_OUT_RE = re.compile(r"left out|omitted|removed|not part|noise|belongs? to|figure|margin|marks", re.I)
+PLACE_RE = re.compile(r"\b(after|before) (?:'([^']+)'|\"([^\"]+)\")")
+TIMES_RE = re.compile(r"\((\d+) times\)")
+
+
+def left_clause(clause):
+    """The place (a match) of a clause about paper text that the question leaves out, or None."""
+    return PLACE_RE.search(clause) if LEFT_OUT_RE.search(clause) else None
+
+
+def own_fixes(q):
+    """ocr_fixes without the clauses about left-out text: those name words of the paper that the question does not have,
+    so they excuse nothing that the question does have."""
+    return "; ".join(c for c in re.split(r";\s", normalize(q.get("ocr_fixes") or ""))
+                     if not (left_clause(c) or re.search(r"\bleft out\b", c, re.I)))
+
+
 def _noted_forms(q):
     """What ocr_fixes quotes as the question's own form, without spaces: (single letters and operators with how often
     they are noted, "(3 times)" counts), longer forms). A longer form counts only where it stands in the question."""
     singles, longer = collections.Counter(), []
-    for clause in re.split(r"[;,]\s", normalize(q.get("ocr_fixes") or "")):
+    for clause in re.split(r"[;,]\s", own_fixes(q)):
         ours = re.split(r"\bwas\b|\bwere\b", clause)[0]
         for m in QUOTED_RE.finditer(ours):
             w = re.sub(r"\s", "", _pack(m.group(1) or m.group(2)))
@@ -1123,14 +1140,9 @@ def _noted_forms(q):
 
 def named_words(q):
     """(words ocr_fixes names, words it names inside quotes)."""
-    fx = normalize(q.get("ocr_fixes") or "")
+    fx = own_fixes(q)
     quoted = {t.plain for m in QUOTED_RE.finditer(fx) for t in tokenize(m.group(1) or m.group(2))}
     return quoted | {t.plain for t in tokenize(fx) if t.plain not in FIX_PROSE}, quoted
-
-
-LEFT_OUT_RE = re.compile(r"left out|omitted|removed|not part|noise|belongs? to|figure|margin|marks", re.I)
-PLACE_RE = re.compile(r"\b(after|before) (?:'([^']+)'|\"([^\"]+)\")")
-TIMES_RE = re.compile(r"\((\d+) times\)")
 
 
 class LeftOut:
@@ -1147,8 +1159,8 @@ class LeftOut:
                 for m in QUOTED_RE.finditer(" ".join(parts[1:])):
                     self.items += [[t.plain, 1, "beside", w] for t in tokenize(m.group(1) or m.group(2))
                                    if t.plain not in ours for w in ours[:1]]
-            place = PLACE_RE.search(clause)
-            if not LEFT_OUT_RE.search(clause) or not place:
+            place = left_clause(clause)
+            if not place:
                 continue
             words = tokenize(place.group(2) or place.group(3))
             words = [t.plain for t in words] or re.findall(r"[^\W_]", place.group(2) or place.group(3))
@@ -1191,7 +1203,7 @@ def check_evidence(q, qt, one, two, may_name, vocab=()):
     caller clears when they belong to another question of the paper."""
     reasons, notes = [], []
     named, quoted = named_words(q)
-    fixes = re.sub(r"\s", "", _pack(normalize(q.get("ocr_fixes") or "")))
+    fixes = re.sub(r"\s", "", _pack(own_fixes(q)))
     maths = re.sub(r"\s", "", _pack(normalize(" ".join(x for _a, _b, x in math_spans(q.get("text") or "")[0]))))
     gone = LeftOut(q, qt) if may_name else (lambda *_a: False)
     clean = any(not t.ocr or t.strict for r in (one, two) if r is not None for t in r.a["window"][:1])
@@ -1298,7 +1310,10 @@ def check_evidence(q, qt, one, two, may_name, vocab=()):
         # in the OCR of a table, a formula or a recorded figure only a word the course uses is surely prose
         prose = c.plain in NEG_WORDS or len(c.plain) >= 4 and c.plain in vocab
         if kind == "cut" and c.plain == "no" and re.search(r"n_?\{?0", maths):
-            continue                                       # n_0 of the $...$ maths, not the word 'no'
+            # n_0 of the $...$ maths, not the word 'no': 'n > no' or 'c1, c2, and no'
+            u, v = one.toks[max(j - 1, 0)], one.toks[max(j - 2, 0)]
+            if re.search(r"[<>=\u2264\u2265]\s*$", c.pre) or u.plain == "and" and "," in u.pre and re.fullmatch(r"[A-Za-z]\d", v.raw):
+                continue
         if (kind == "cut" or kind == "block" and fig) and not prose or kind == "block" and c.fold in fig:
             continue
         if not (_wordy(c, vocab) or kind == "line" and c.raw.isalpha()) or c.furn or j in judged:
@@ -1379,10 +1394,22 @@ def question_words(q):
     return " " + " ".join([t.fold for t in tokenize(q.get("text") or "")] + own) + " ", set(own), letters
 
 
-# a printed line that ends the question: a worked answer, a section heading, a general instruction, a page's end
-LOOSE_STOP = re.compile(r"^\W*(?:sol|soln|ans|solution|answers?\s*:|section|group|part|attempt|or\W*(?:or\W*)?$)\b"
-                        r"|\bthe best\b|\bone place only\b|\bcandidates\b|\banswer (?:any|all)\b"
-                        r"|\battempt \w+ one\b|\bquestion each\b|\bone each from\b|\bto be university\b|\bpaper consists\b|\bprevious admitted\b|\bsignature and date\b|\bfull marks\b|\bsemester\b|\bturn over\b", re.I)
+# a printed line that ends the question: a worked answer, a section heading, a general instruction, a page's end. The
+# whole line must be one of these (OCR variants included), since questions use the same words
+LOOSE_STOP = re.compile("|".join([
+    r"(?:sol|soln|solution|ans|answers?)\W*(?:[:=-].*)?", r"or\W*(?:or\W*)?", r"(?:p\W*t\W*o|turn over)\W*",
+    r"section\W*(?:\w{1,2}\W*|\w*s{3}\w*\W*)?(?:\(?\s*answer (?:any|all)\b.*)?", r"(?:group|part)\W*(?:[a-d]|[ivx]+|\d)\W*",
+    r"(?:.*\W)?a[lt1|]{2} the best\W*", r"answer (?:any|all) (?:\w+ )?questions?\W*", r"attempt \w+ one question each from sections?\W*",
+    r".*all parts of a question should be answered\b.*", r"question paper consists of\b.*", r"\(?for \d{4} \W? ?previous admitted batch\w*\W*",
+    r"candidates are required to give\b.*own words\b.*", r".*figures in the (?:margin|right.hand side) indicate full marks\b.*",
+    r"(?:time\b.*\W)?full marks\W*\d.*", r".*\bsemester \S{6,}[-\u2013] ?[\d)]{4,}.{0,12}", r"(?:\w\W+)?semester ?:.*",
+    r"(?:\w+ )?\d\w{0,3} semester", r"invigilator\W?s signature\b.*", r"(?:kiit )?deemed to be university\W*"]), re.I)
+
+
+def _stops(text):
+    return bool(LOOSE_STOP.fullmatch(re.sub(r"\s+", " ", re.sub(r"^\W+", "", text)).strip()))
+
+
 # a line of prose has one of these: figure labels, table cells and OCR of a drawing do not
 PROSE = frozenset("""the is are was be to of in for with and what why how when where which who if not that this it its your you
  by on as an from at or explain justify discuss describe define find show draw state compare calculate compute write give list
@@ -1455,9 +1482,9 @@ def loose_ends(toks, placed, by_id, vocab):
         for js in [rest] + lines[k + 1:k + 9]:
             if not js:
                 continue
-            if toks[js[0]].strict != toks[hi].strict or js is not rest and LOOSE_STOP.search(text(js)) or len(js) > 1 and owned(js):
+            if toks[js[0]].strict != toks[hi].strict or js is not rest and _stops(text(js)) or len(js) > 1 and owned(js):
                 break
-            found += keep(js, n - 1, n, js is rest and not LOOSE_STOP.search(text(js)))
+            found += keep(js, n - 1, n, js is rest and not _stops(text(js)))
         if found:
             out.append((qid, "after", found))
         # before: only up to the question's own label
@@ -1473,7 +1500,7 @@ def loose_ends(toks, placed, by_id, vocab):
                 break
             js = [j for j in lines[k - back] if j < lo]
             whole = lines[k - back]
-            if back and (LOOSE_STOP.search(text(whole)) or len(whole) > 1 and owned(whole)):
+            if back and (_stops(text(whole)) or len(whole) > 1 and owned(whole)):
                 break
             found = keep(js, -1, 0) + found
             if start.match(text(whole)):
@@ -1537,7 +1564,7 @@ def check_question(q, ctoks, ckey, receipt_ok=False, rescue=False, second=None, 
         reasons.append(f"word-trigram containment {a['tri']:.0%} (need {TRI_MIN:.0%})")
     wplain = {t.plain for t in a["window"]}
     wfold = {t.fold for t in a["window"] if t.ocr}
-    fix_toks = {t.plain for t in tokenize(q.get("ocr_fixes") or "")}
+    fix_toks = {t.plain for t in tokenize(own_fixes(q))}
     if a["aligned"]:            # verbatim means: only OCR damage fixed, and every fix has evidence
         two = Reading(qt, second[0], read(second[0], second[1], False)) if second and second[0] else None
         r2, n2, met["left"], met["gone"] = check_evidence(q, qt, Reading(qt, ctoks, a), two, vision and receipt_ok, vocab)

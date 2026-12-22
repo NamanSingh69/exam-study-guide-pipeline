@@ -117,8 +117,10 @@ Per course (end-semester guides):
   style, tests on synthetic fixtures and a few sample pages on the showcase site are public.
 - What the verbatim gate does not compare, or cannot see:
   - formulas in `$...$`, tables and figures: checked by eye against the receipt, not by the gate;
-  - a letter or sign that OCR reads as its look-alike (`5`/`S`, `0`/`O`, `l`/`1`, some Greek letters), and the case of units
-    where the paper prints everything in capitals;
+  - on scans, a letter changed to one that OCR confuses with it: `5`/`S`, `0`/`O`, `l`/`1`, `O`/`Q`, some Greek letters, and
+    the case of letters such as `v`/`V` and `n`/`N`; also the case of units printed all in capitals;
+  - a dropped "no" that the paper prints right after a comparison sign or in a list of constants, in a question whose
+    formula has `n_0`: OCR reads that symbol as "no" too;
   - a letter dropped beside words the OCR garbled, or a number that also stands in the margin;
   - a dropped beginning or ending when it is one word, code or a formula, or is worded like another question of the paper;
   - a word that a note of the same question names, dropped near the noted place. Notes are trusted on a question that

@@ -1,7 +1,7 @@
 """Notes the gate asks for on the CN bank since 2026-12-22: what OCR reads into a question's place on the page and the
 question does not have (each checked on the page image; the real banks still lack these notes). Used by test_verify.py
 and test_receipts.py on their copies of the bank."""
-import re
+import collections, re
 
 NOTES = {
     "MS2025-5i": "'2' after 'two' is a marks number, left out",
@@ -40,8 +40,9 @@ BESIDE = {"ES2026SP-3a": ("after 'subnets'", "ES2026SP-3b"), "ES2026SP-3aOR": ("
 
 
 def words(text, place, why):
-    """A note for every word of a text printed beside the question."""
-    return "; ".join(f"'{w}' {place} is {why}, left out (9 times)" for w in sorted(set(re.findall(r"[A-Za-z]+", text))))
+    """A note for every word of a text printed beside the question, as often as the text has it."""
+    n = collections.Counter(re.findall(r"[a-z]+", text.lower()))
+    return "; ".join(f"'{w}' {place} is {why}, left out" + (f" ({n[w]} times)" if n[w] > 1 else "") for w in sorted(n))
 
 
 def add(q, notes=NOTES, bank=()):
