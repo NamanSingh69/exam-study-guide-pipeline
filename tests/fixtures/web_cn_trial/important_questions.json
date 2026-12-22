@@ -1391,7 +1391,7 @@
   },
   {
    "cluster": "C54",
-   "label": "State the disadvantages of stop-and-wait",
+   "label": "Why stop-and-wait wastes link capacity: its drawbacks",
    "topic": "T14",
    "topic_title": "Stop-and-wait protocol",
    "unit": "U3",
@@ -1969,7 +1969,7 @@
   },
   {
    "cluster": "C30",
-   "label": "Draw the TCP header format and explain each field (incl. urgent-pointer numericals)",
+   "label": "Sketch the TCP segment header and say what every field does (incl. urgent-pointer numericals)",
    "topic": "T19",
    "topic_title": "TCP segment format (header fields, flags)",
    "unit": "U3",

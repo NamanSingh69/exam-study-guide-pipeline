@@ -155,7 +155,7 @@
      453.0
     ]
    },
-   "text": "A set is given as A={0.2/1, 0.4/2, 0.5/4, 0.9/5, 0.3/6, 0.5/7}. State whether it is convex. Justify.",
+   "text": "A set is given as B={0.3/2, 0.6/4, 0.2/6, 0.8/8, 0.4/10}. State whether it is convex. Justify.",
    "topic": "T01",
    "cluster": "C01",
    "in_scope": true,
@@ -175,71 +175,59 @@
      70,
      451.0,
      510,
-     708.0
+     683.0
     ]
    },
-   "text": "Consider a universe X of ages X = {5, 15, 25, 35, 45, 55, 65, 75, 85}.\n[table]\nAnswer the following\n1. Build the sets named young, adult and senior over X.\n2. Give the support of each set.\n3. What is the width of the set young?\n4. Is the set adult normal or subnormal?\n5. What is the core of the set senior?",
+   "text": "A table grades room temperatures T = {10, 14, 18, 22, 26, 30, 34} for three labels.\n[table]\nWork through these tasks\n1. Read off the sets named cool, mild and hot.\n2. List the temperatures with a nonzero grade in each.\n3. How wide is the set mild at grade 0.5?\n4. Does the set cool ever reach a grade of 1?\n5. Which temperatures lie fully inside the set hot?",
    "topic": "T01",
    "cluster": "C01",
    "in_scope": true,
    "table": {
     "header": [
-     "Age",
-     "Young",
-     "Adult",
-     "Senior"
+     "Temp",
+     "Cool",
+     "Mild",
+     "Hot"
     ],
     "rows": [
      [
-      "5",
+      "10",
+      "0.9",
       "0",
-      "0",
       "0"
      ],
      [
-      "15",
-      "0.2",
-      "0.1",
-      "0"
-     ],
-     [
-      "25",
-      "0.8",
-      "0.6",
-      "0"
-     ],
-     [
-      "35",
-      "0.5",
-      "1",
-      "0.1"
-     ],
-     [
-      "45",
-      "0.1",
+      "14",
       "0.7",
-      "0.4"
+      "0.2",
+      "0"
      ],
      [
-      "55",
+      "18",
+      "0.4",
+      "0.7",
+      "0"
+     ],
+     [
+      "22",
+      "0.1",
+      "1",
+      "0.2"
+     ],
+     [
+      "26",
       "0",
-      "0.3",
-      "0.8"
+      "0.6",
+      "0.5"
      ],
      [
-      "65",
+      "30",
       "0",
       "0.1",
-      "1"
+      "0.9"
      ],
      [
-      "75",
-      "0",
-      "0",
-      "1"
-     ],
-     [
-      "85",
+      "34",
       "0",
       "0",
       "1"
@@ -257,15 +245,15 @@
    "type": "numerical",
    "verified": "vision",
    "receipt": {
-    "page": 2,
+    "page": 1,
     "rect": [
      70,
-     58.0,
+     681.0,
      510,
-     159.0
+     782.0
     ]
    },
-   "text": "Let M be a set describing how mature a person is at a given age. Its membership rule is\n$\\mu_M(x) = \\begin{cases}0, if\\ x \\leq 5\\\\\\left(\\frac{x-5}{20}\\right)^2, if\\ 5 < x \\leq 25\\\\1, if\\ x > 25\\end{cases}$\nThe universe is X={3, 8, 10, 12, 15, 18, 20, 24, 27, 32}. Find the alpha-cut and the strong alpha-cut for alpha=0.4.",
+   "text": "A set R records how steep a road feels for a gradient g in percent. Its membership rule is\n$\\mu_R(g) = \\begin{cases}0, if\\ g \\leq 2\\\\\\frac{g-2}{10}, if\\ 2 < g \\leq 12\\\\1, if\\ g > 12\\end{cases}$\nOver G={1, 4, 6, 7, 9, 11, 13}, list the members graded at least 0.5 and then those graded above it.",
    "topic": "T01",
    "cluster": "C01",
    "in_scope": true,
@@ -283,9 +271,9 @@
     "page": 2,
     "rect": [
      70,
-     157.0,
+     58.0,
      510,
-     180.5
+     81.5
     ]
    },
    "text": "Sketch the block model of a single artificial unit and mark every unknown parameter.",
@@ -306,12 +294,12 @@
     "page": 2,
     "rect": [
      70,
-     178.5,
+     79.5,
      510,
-     270.5
+     171.5
     ]
    },
-   "text": "A two-class training set is listed below. Find the weights after the first iteration, starting from W=[1 -0.5].\n[table]",
+   "text": "A small labelled sample is tabulated here. Starting from W=[0.4 0.6], report the weight vector after one training pass.\n[table]",
    "topic": "T01",
    "cluster": "C01",
    "in_scope": true,
@@ -323,13 +311,13 @@
     ],
     "rows": [
      [
-      "1",
       "2",
+      "1",
       "1"
      ],
      [
-      "-1",
-      "2",
+      "1",
+      "-3",
       "0"
      ]
     ]
@@ -348,9 +336,9 @@
     "page": 2,
     "rect": [
      70,
-     268.5,
+     169.5,
      510,
-     292.0
+     193.0
     ]
    },
    "text": "Write down the learning rule of a linear adaptive unit.",
@@ -371,12 +359,12 @@
     "page": 2,
     "rect": [
      70,
-     290.0,
+     191.0,
      510,
-     329.0
+     230.0
     ]
    },
-   "text": "With starting weights W=[0.2, 0.3], update the weights for the input X=[-1 -1] when the target is d=-1.",
+   "text": "A unit holds weights W=[-0.1, 0.5]. Apply one update for the pattern X=[1 -2] whose desired output is d=1.",
    "topic": "T01",
    "cluster": "C01",
    "in_scope": true,
@@ -394,9 +382,9 @@
     "page": 2,
     "rect": [
      70,
-     327.0,
+     228.0,
      510,
-     366.0
+     267.0
     ]
    },
    "text": "How does a radial basis layer turn a nonlinearly separable task into a linearly separable one?",
@@ -417,9 +405,9 @@
     "page": 2,
     "rect": [
      70,
-     364.0,
+     265.0,
      510,
-     387.5
+     288.5
     ]
    },
    "text": "Use the XOR function with Gaussian basis functions to illustrate your answer.",
@@ -440,9 +428,9 @@
     "page": 2,
     "rect": [
      70,
-     385.5,
+     286.5,
      510,
-     409.0
+     310.0
     ]
    },
    "text": "What is meant by the cooperation step in a self organising map?",
@@ -463,12 +451,12 @@
     "page": 2,
     "rect": [
      70,
-     407.0,
+     308.0,
      510,
-     477.0
+     378.0
     ]
    },
-   "text": "A map has two inputs and two output units with initial weights\n$W = \\begin{bmatrix}0.2 & 0.3\\\\0.7 & 0.4\\end{bmatrix}$\nFind the output unit closest to the input [0.4 0.3] and update its weights with a learning rate of 0.5.",
+   "text": "Two prototype units compete for a two-feature sample. Their starting weights are stacked as\n$W = \\begin{bmatrix}0.9 & 0.1\\\\0.3 & 0.8\\end{bmatrix}$\nName the winner for [0.2 0.6] and move its weights using a step size of 0.3.",
    "topic": "T01",
    "cluster": "C01",
    "in_scope": true,
@@ -611,7 +599,7 @@
      521.0
     ]
    },
-   "text": "Two sets are given as P = ((x1, 0.1), (x2, 0.2), (x3, 0.7), (x4, 0.5), (x5, 0.4)) and Q = ((x1, 0.9), (x2, 0.6), (x3, 0.3), (x4, 0.2), (x5, 0.8)). Determine the following. i) $P_{0.2}$ and $Q_{0.3}$ ii) The support of each set iii) The core of set P iv) Convexity of set Q v) Normality of set P",
+   "text": "Grades of five items in two sets are M = ((a, 0.6), (b, 1.0), (c, 0.4), (d, 0.3), (e, 0.1)) and N = ((a, 0.2), (b, 0.5), (c, 0.7), (d, 0.9), (e, 0.6)). Report each of these. i) $M_{0.4}$ and $N_{0.6}$ ii) The items with a nonzero grade in M iii) The items fully inside M iv) Whether N has a single peak v) The largest grade in N",
    "topic": "T01",
    "cluster": "C01",
    "in_scope": true,
@@ -632,14 +620,14 @@
      70,
      519.0,
      510,
-     573.5
+     558.0
     ]
    },
-   "text": "Take the sets L = {(low,1),(medium,0.2),(high,0.5)} and K = {(positive,0.9),(zero,0.4),(negative,0.9)}. Form the product relation R = L x K and then the diagonal of $R\\circ R^{T}$.",
+   "text": "Let F = {(slow,0.3),(steady,0.8),(fast,0.6)} and G = {(dry,0.7),(damp,0.5),(wet,0.1)}. Build the min relation between F and G, then pick out the largest entry in every row.",
    "topic": "T01",
    "cluster": "C01",
    "in_scope": true,
-   "ocr_fixes": "the formula was garbled in OCR; read from the image as a maths span",
+   "ocr_fixes": "",
    "figure": ""
   },
   {
@@ -654,9 +642,9 @@
     "page": 1,
     "rect": [
      70,
-     571.5,
+     556.0,
      510,
-     595.0
+     579.5
     ]
    },
    "text": "A single linear unit cannot split classes that are not linearly separable. Justify this.",
@@ -678,12 +666,12 @@
     "page": 1,
     "rect": [
      70,
-     593.0,
+     577.5,
      510,
-     632.0
+     616.5
     ]
    },
-   "text": "Train the OR function (binary inputs and targets) on one unit with one neuron for one epoch, with initial weights and bias w1=0.1, w2=-0.5, b=0.1 and learning rate 0.5.",
+   "text": "Teach a lone threshold unit the NAND truth table with 0/1 signals. Run one pass from the starting values w1=0.3, w2=0.2, b=-0.4 with a step size of 1.",
    "topic": "T01",
    "cluster": "C01",
    "in_scope": true,
@@ -702,12 +690,12 @@
     "page": 1,
     "rect": [
      70,
-     630.0,
+     614.5,
      510,
-     669.0
+     653.5
     ]
    },
-   "text": "Train the AND function (bipolar inputs and targets) on a two-input one-output adaptive unit from w1=0.2, w2=0.2, b=0.2 for one epoch with learning rate 0.5.",
+   "text": "Fit the OR truth table, coded as -1 and +1, with an adaptive linear element. Run one pass from w1=-0.1, w2=0.3, b=0.1 with a step size of 0.2.",
    "topic": "T01",
    "cluster": "C01",
    "in_scope": true,
@@ -726,12 +714,12 @@
     "page": 1,
     "rect": [
      70,
-     667.0,
+     651.5,
      510,
-     721.5
+     690.5
     ]
    },
-   "text": "Design a radial basis network for a classification task and show that the problem becomes linearly separable in the hidden space, taking the XOR function as the example.",
+   "text": "Build a small network of Gaussian radial units for XNOR and show, from the hidden-layer outputs, that a straight line can then tell the two classes apart.",
    "topic": "T01",
    "cluster": "C01",
    "in_scope": true,
@@ -755,43 +743,40 @@
      181.0
     ]
    },
-   "text": "The output layer of a map is a ring of six nodes A to F (dashed links A-B-C-D-E-F-A). Each node has two inputs x1 and x2 (not shown). The initial weights are\n[table]\na) Find the winning node for the input x = [2, -4].\nb) Adjust the winning node's weights with a learning rate of 0.5.",
+   "text": "Five map nodes P to T sit on a line (dashed links P-Q-R-S-T). Every node reads two signals u and v (not drawn). Their starting weights are\n[table]\na) Which node wins for the signals [1, 5]?\nb) Update that node and its direct neighbours using a step size of 0.2.",
    "topic": "T01",
    "cluster": "C01",
    "in_scope": true,
    "table": {
     "header": [
      "-",
-     "A",
-     "B",
-     "C",
-     "D",
-     "E",
-     "F"
+     "P",
+     "Q",
+     "R",
+     "S",
+     "T"
     ],
     "rows": [
      [
-      "w1",
+      "u",
+      "2",
       "-1",
       "0",
-      "3",
-      "-2",
-      "3",
-      "4"
+      "4",
+      "-3"
      ],
      [
-      "w2",
-      "2",
-      "4",
+      "v",
+      "1",
+      "3",
+      "6",
       "-2",
-      "-3",
-      "2",
-      "-1"
+      "0"
      ]
     ]
    },
    "ocr_fixes": "the table was garbled in OCR",
-   "figure": "Output ring: six nodes A, B, C, D, E, F joined by dashed lines (A-B-C-D-E-F-A)."
+   "figure": "Output line: five nodes P, Q, R, S, T joined by dashed lines (P-Q-R-S-T)."
   }
  ],
  "clusters": [

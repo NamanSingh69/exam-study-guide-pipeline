@@ -113,7 +113,7 @@ Asked in 2022 Q1(b) and Q4(b); solved on p.\,\pageref{q:MS2022-1b} and p.\,\page
 
 % =====================================================================
 \section{Flow control, error control, connectionless vs connection-oriented service, simple protocol}\label{sec:T13}
-\prob{14} \tier{D} \asked{not yet asked; seniors' list: ``flow control in the transport layer''}
+\prob{14} \tier{D} \asked{not yet asked; seniors' list: ``how a slow receiver holds back a fast sender''}
 
 \begin{intuitionbox}
 A fast talker needs a note-taker who can say ``wait'' (\keyword{flow control}) and ask for lost pages again (\keyword{error control}). Phoning first is connection-oriented; posting postcards is connectionless.
@@ -253,15 +253,15 @@ Transmissions 3, 6, 9, 12 are lost (retransmissions count). Need $T-\lfloor T/3\
 
 \needspace{8\baselineskip}
 \begin{question}{Worked example 3 -- Expected (seniors' list)}{2.5}[\tier{B}]
-Earth to a distant planet $\approx 9\times10^{10}$ m. Stop-and-wait on a 64 Mbps link, frame 32 KB, $v=3\times10^{8}$ m/s. Find the channel utilisation.
+A relay satellite is $3.6\times10^{7}$ m away. Stop-and-wait on a 10 Mbps link, frame 5,000 bytes, $v=3\times10^{8}$ m/s. Find the channel utilisation.
 \end{question}
-\begin{solution}[very large $a$ (check: \texttt{checks/T14\_ex\_planet.py})]
-1 KB $=1024$ B (convention): $T_t=\frac{32\times1024\times8}{64\times10^{6}}=4.096$ ms, $T_p=\frac{9\times10^{10}}{3\times10^{8}}=300$ s, $a=73\,242$,
-$U=\frac{1}{1+2a}\approx\answer{$6.83\times10^{-6}$ ($0.00068\%$)}$. (1 KB $=1000$ B: $6.67\times10^{-6}$.)
+\begin{solution}[large $a$ (check: \texttt{checks/T14\_ex\_planet.py})]
+$T_t=\frac{5000\times8}{10\times10^{6}}=4$ ms, $T_p=\frac{3.6\times10^{7}}{3\times10^{8}}=120$ ms, $a=30$,
+$U=\frac{1}{1+2a}=\frac{1}{61}\approx\answer{$1.64\%$}$.
 \end{solution}
 
 \begin{warningbox}
-``Every $k$-th lost'' counts \emph{transmissions} (retransmissions included) and the last transmission cannot be a lost one. ``1 bit takes 20 ms for a round trip'' already \emph{is} the RTT. ACK $=$ next expected (Pkt 0 $\to$ ACK 1).
+``Every $k$-th lost'' counts \emph{transmissions} (retransmissions included) and the last transmission cannot be a lost one. ``1 bit takes 36 ms for a round trip'' already \emph{is} the RTT. ACK $=$ next expected (Pkt 0 $\to$ ACK 1).
 \end{warningbox}
 
 \begin{answerplan}[2.5 marks, ``flow diagram of stop-and-wait with packet lost and ACK lost'']
@@ -269,7 +269,7 @@ $U=\frac{1}{1+2a}\approx\answer{$6.83\times10^{-6}$ ($0.00068\%$)}$. (1 KB $=100
 \stepno{3} Keywords: \keyword{sequence number mod 2}, \keyword{ACK = next expected}, \keyword{timeout}, \keyword{duplicate discarded}. Asked in 2022 (2nd Q3a); solved on p.\,\pageref{q:MS2022-3Ba}.
 Numericals: 2024 Q1(c) on p.\,\pageref{q:MS2024-1c}; 2022 (2nd Q3b) on p.\,\pageref{q:MS2022-3Bb}; 2025 Q4(a) on p.\,\pageref{q:MS2025-4a}.
 \par\smallskip{\color{sgteal}\textbf{Self-check.}} \textbf{T14.1} Why are sequence numbers needed at all if only one packet is outstanding?\quad
-\textbf{T14.2} $B=1$ Mbps, $RTT=20$ ms, $L=1000$ bits: what is $a$ and the exact utilisation?\quad
+\textbf{T14.2} $B=4$ Mbps, $RTT=36$ ms, $L=6000$ bits: what is $a$ and the exact utilisation?\quad
 \textbf{T14.3} Every 5th transmission is lost; 8 packets. How many transmissions?
 \end{answerplan}
 
@@ -356,7 +356,7 @@ Round 1: & 1 2 3 4 5 \textcolor{bad}{\textbf{6}} 7 8 9 \quad (tx 1--9; 7--9 disc
 Round 2: & 6 7 \textcolor{bad}{\textbf{8}} 9 10 \quad (tx 10--14; 9, 10 discarded)\\
 Round 3: & 8 9 10 \quad (tx 15--17; tx 18 would be lost but nothing is left)
 \end{tabular}\\[2pt]
-Total transmissions $= 9+5+3=$ \answer{17}. The same simulation with 9 packets, $W=3$ and every 5th lost (the past-paper data) is the one solved in the PYQ chapter.
+Total transmissions $= 9+5+3=$ \answer{17}. The same simulation with 12 packets, $W=3$ and every 7th lost (the past-paper data) is the one solved in the PYQ chapter.
 \end{solution}
 
 \textbf{GBN numbers:} $S_{size}\le 2^m-1$, $R_{size}=1$, $U_{GBN}=\min\!\left(1,\frac{W}{1+2a}\right)$; bits needed for a window $W$: $m=\lceil\log_2(W+1)\rceil$.
@@ -711,8 +711,8 @@ A packet in TCP is a \keyword{segment}: a \textbf{20 to 60-byte header} (20 with
 
 \needspace{16\baselineskip}
 \begin{question}{Worked example -- Variant of MS2025-4b}{2}[\tier{B}]
-A TCP header dump in hexadecimal is \texttt{0050D431000186A0000027115012FFFF}\dots. Find the source and destination ports, sequence number,
-acknowledgment number, header length, type of segment and window size.
+A TCP header dump in hexadecimal is \texttt{0050D431000186A0000027115012FFFF}\dots. Decode it: who is talking to whom (ports), the two 32-bit counters,
+how long the header is, what the segment is for and how much the receiver can take.
 \end{question}
 \begin{solution}[split by field width: 4 + 4 + 8 + 8 + 4 + 4 hex digits (check: \texttt{checks/T19\_ex\_tcp.py})]
 \begin{tabular}{@{}lll@{}}
@@ -1147,7 +1147,7 @@ Define QoS and flow; list the four characteristics with one application each; na
 
 \textbf{T13.1} The consumer asks only when it is ready, so it can never be overwhelmed. \textbf{T13.2} Detect and discard corrupted packets; resend lost or discarded ones; discard duplicates; buffer out-of-order packets. \textbf{T13.3} It assumes no loss, duplication or reordering, so nothing has to be identified.
 
-\textbf{T14.1} When an ACK is lost the packet is resent; the number lets the receiver recognise the duplicate. \textbf{T14.2} $T_t=1$ ms, $T_p=10$ ms, $a=10$, $U=1/21=4.76\%$ (short form 5\%). \textbf{T14.3} $8+\lfloor7/4\rfloor=9$.
+\textbf{T14.1} When an ACK is lost the packet is resent; the number lets the receiver recognise the duplicate. \textbf{T14.2} $T_t=1.5$ ms, $T_p=18$ ms, $a=12$, $U=1/25=4\%$ (short form 4.2\%). \textbf{T14.3} $8+\lfloor7/4\rfloor=9$.
 
 \textbf{T15.1} $2^4-1=15$. \textbf{T15.2} 11: 1 2 3 [4 lost] 5 6 $|$ 4 [5 lost] 6 $|$ 5 6. \textbf{T15.3} Packets up to 4 arrived; the receiver expects 5; $S_f$ moves to 5.
 

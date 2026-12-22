@@ -94,7 +94,7 @@ One line per term with the \keyword{root dot} rule, then name the record type: \
 
 \needspace{8\baselineskip}
 \begin{question}{Variant of MS2024-5a}{2.5}
-(a) How many sequence numbers are consumed by each of these TCP segments: SYN, SYN+ACK, a pure ACK, FIN, and a data segment carrying 500 bytes?
+(a) State the sequence-number cost of a SYN, a SYN+ACK, a pure ACK, a FIN and a 500-byte data segment.
 (b) The initial sequence number of a client is 14,522. The client opens the connection, sends two data segments carrying 800 and 1,200 bytes, and closes the connection. Give the sequence number of the SYN, of each data segment and of the FIN. What acknowledgment number does the server send in reply to the FIN?
 \end{question}
 \begin{solution}
@@ -139,11 +139,11 @@ The third handshake segment (pure ACK) also carries seq 14523 but consumes nothi
 \subsection{Bandwidth-delay product and link utilisation for stop-and-wait vs a window}\label{iq:C23}
 \tier{B} \prob{58} \ev{1.19} \asked{MS2022 Q3(b) [2nd Q3], MS2025 Q4(a)} \src{N_Network_Systems_compressed p65, p90}
 
-\textbf{Why it is likely:} asked in 2 of 3 papers with the same numbers both times (latest 2025, 3 marks); stop-and-wait gets 1.5 lectures; seniors' expected question 6 (planet link). Original PYQs solved on pages~\pageref{q:MS2025-4a} and~\pageref{q:MS2022-3Bb}.
+\textbf{Why it is likely:} asked in 2 of 3 papers with the same numbers both times (latest 2025, 3 marks); stop-and-wait gets 1.5 lectures; seniors' expected question 6 (satellite link). Original PYQs solved on pages~\pageref{q:MS2025-4a} and~\pageref{q:MS2022-3Bb}.
 
 \needspace{8\baselineskip}
 \begin{question}{Variant of MS2025-4a}{3}
-In a stop-and-wait ARQ system the bandwidth of the line is 5 Mbps and 1 bit takes 40 ms to make a round trip. Find the bandwidth-delay product. If data packets are 4,000 bits long, find the link utilisation for stop-and-wait. If a Go-Back-N style protocol may send up to 25 packets before waiting for an ACK, find the utilisation. What window would keep the link fully busy?
+A stop-and-wait sender drives a 5 Mbps line whose round-trip time is 40 ms. Find the bandwidth-delay product. With 4,000-bit packets, find the link utilisation for stop-and-wait. If a Go-Back-N style protocol may send up to 25 packets before waiting for an ACK, find the utilisation. What window would keep the link fully busy?
 \end{question}
 \begin{solution}
 \textbf{BDP} (bits the link holds in one round trip): $R\times\text{RTT}=5\times10^{6}\times0.04=\answer{200{,}000 bits}$ $=50$ packets' worth.
@@ -169,7 +169,7 @@ In a stop-and-wait ARQ system the bandwidth of the line is 5 Mbps and 1 bit take
 \caption{Utilisation grows linearly with the window, $U=\min\left(1,\frac{W}{1+2a}\right)$, until the pipe is full \src{N_Network_Systems_compressed p90}.}\end{figure}
 
 \begin{examtip}
-For the PYQ numbers the formula gives $1/21=4.76\%$; the textbook's BDP shortcut gives the round 5\%. Write the formula answer and add the BDP line as a check.
+For the PYQ numbers the formula gives $1/25=4\%$; the textbook's BDP shortcut gives about 4.2\%. Write the formula answer and add the BDP line as a check.
 \end{examtip}
 \begin{answerplan}[3 marks]
 \stepno{1} BDP $=R\times$RTT with units \quad \stepno{2} $a$, then $U=1/(1+2a)$ and $U=\min(1,W/(1+2a))$ \quad \stepno{3} Window for 100\%; one line on the BDP intuition.
@@ -571,7 +571,7 @@ T &= \underbrace{2\,\text{RTT}}_{\text{handshake}} + \underbrace{N\,d_{trans}}_{
 \subsection{Window-size limits: GBN $2^m-1$ and SR $2^{m-1}$}\label{iq:C26}
 \tier{B} \prob{36} \ev{0.68} \asked{MS2024 Q4(a)} \src{N_Network_Systems_compressed p66-71}
 
-\textbf{Why it is likely:} 2.5 marks in 2024 with ``a neat diagram''; seniors' expected question 5 (``why the sender window must be less than $2^m$ for Go-Back-N''). Original PYQ solved on page~\pageref{q:MS2024-4a}.
+\textbf{Why it is likely:} 2.5 marks in 2024 with ``a neat diagram''; seniors' expected question 5 (``why can Go-Back-N never have $2^m$ packets outstanding''). Original PYQ solved on page~\pageref{q:MS2024-4a}.
 
 \needspace{8\baselineskip}
 \begin{question}{Variant of MS2024-4a}{2.5}
@@ -703,7 +703,7 @@ Objects $=1$ index file $+15$ images $=16$.
 
 \needspace{8\baselineskip}
 \begin{question}{Variant of MS2025-4b}{2}
-The following is a TCP header dump in hexadecimal: \texttt{C3500019000027100000000060024000\dots}. Find the source port, destination port, sequence number, acknowledgment number, header length, type of segment and window size. What does the header length tell you?
+A capture shows a TCP header as \texttt{C3500019000027100000000060024000\dots}. Decode its ports, both 32-bit counters, its length, its purpose and its window. What does the length tell you?
 \end{question}
 \begin{solution}
 Split by the header layout (4 + 4 + 8 + 8 + 4 + 4 hex digits):
@@ -732,7 +732,7 @@ So this is a \textbf{SYN segment}: a client asking an SMTP server to open a conn
 \needspace{8\baselineskip}
 \begin{question}{Variant of MS2024-1b}{1}
 (a) A UDP header in hexadecimal is \texttt{0035 E1A4 0026 7C1D}. Find the source and destination ports and the length of the data. Has a checksum been computed? Is the datagram going to or coming from a server?
-(b) A client sends 100 bytes of data with UDP. What is the efficiency of transmission at the UDP level?
+(b) A client sends 100 bytes of data with UDP. What fraction of that datagram is useful data?
 \end{question}
 \begin{solution}
 (a) Source port \texttt{0035}$_{16}$ $=$ \answer{53} (DNS); destination port \texttt{E1A4}$_{16}$ $=$ \answer{57764} (ephemeral); total length \texttt{0026}$_{16}=38$ bytes, so data $=38-8=$ \answer{30 bytes}; checksum \texttt{7C1D} $\neq 0$, so \answer{yes, computed}. Source port 53 means it comes \emph{from} a DNS server (a reply to a client).
@@ -1058,10 +1058,10 @@ Never in the three papers, but lecture time or the seniors' list makes them a ri
 \textbf{Why it is a risk:} the lesson plan names ``delay and throughput in packet-switched networks'' and the seniors' expected question 14 asks for it.
 \needspace{8\baselineskip}
 \begin{question}{Expected}{2.5}
-A packet-switched network has a total link capacity of 2 Gbps over 4 equal links; each link carries 10,000 packets per second of 1,500 bytes. Find the overall throughput and the utilisation. If a file of $2\times10^{6}$ bytes crosses three links in series of 10, 4 and 8 Mbps, how long does it take (ignore propagation)?
+Five equal links give a network 3 Gbps of capacity in all; each link moves 8,000 packets of 1,200 bytes every second. Find the overall throughput and the utilisation. If a file of $2\times10^{6}$ bytes crosses three links in series of 10, 4 and 8 Mbps, how long does it take (ignore propagation)?
 \end{question}
 \begin{solution}
-Per link: $10000\times1500\times8=120$ Mbps; overall $4\times120=\answer{480 Mbps}$, i.e.\ $480/2000=\answer{24\%}$ of capacity. In series the \keyword{bottleneck} link sets the throughput: $\min(10,4,8)=4$ Mbps, so the file takes $16\times10^{6}/4\times10^{6}=\answer{4 s}$.
+Per link: $8000\times1200\times8=76.8$ Mbps; overall $5\times76.8=\answer{384 Mbps}$, i.e.\ $384/3000=\answer{12.8\%}$ of capacity. In series the \keyword{bottleneck} link sets the throughput: $\min(10,4,8)=4$ Mbps, so the file takes $16\times10^{6}/4\times10^{6}=\answer{4 s}$.
 \end{solution}
 
 \subsection{Selective Repeat: windows from $S_f$, $S_n$, $R_n$}\label{iq:C27}
@@ -1091,7 +1091,7 @@ Outstanding $=S_f\ldots S_n-1=\answer{3, 4, 5, 6}$ (4 packets). Window size $=2^
 \textbf{Why it is a risk:} seniors' expected question 3 is exactly this, and ``error and flow control'' is item 11 on their topic list.
 \needspace{8\baselineskip}
 \begin{question}{Expected}{2.5}
-What is flow control in the transport layer? How does TCP implement flow control differently from generic transport-layer methods?
+A slow receiver is being swamped by a fast sender. Which transport-layer mechanism protects it, and what does TCP's byte-based form of it add to the generic packet window?
 \end{question}
 \begin{solution}
 \keyword{Flow control} stops a fast sender overflowing the receiver's buffer; \keyword{error control} recovers corrupted, lost, duplicate or out-of-order packets (checksum, ACK, timer, retransmission). Generic protocols use a window of a \emph{fixed number of packets}; TCP's window is \emph{byte-oriented} and \emph{variable}: the receiver advertises rwnd $=$ buffer $-$ bytes waiting in every segment, the sender uses $\min(\text{rwnd},\text{cwnd})$, and rwnd $=0$ stops it (persist timer).

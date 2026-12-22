@@ -21,7 +21,7 @@
 3(a) & Delay types + file-transfer time numerical & 2.5 & \tier{B} \prob{36}\\
 3(b) & TCP header format & 2.5 & \tier{B} \prob{46}\\
 4(a) & GBN / SR window size vs sequence bits & 2.5 & \tier{B} \prob{36}\\
-4(b) & Go-Back-N with every 5th packet lost & 2.5 & \tier{A} \prob{79}\\
+4(b) & Go-Back-N with every 7th packet lost & 2.5 & \tier{A} \prob{79}\\
 5(a) & TCP sequence numbers of SYN, data, FIN & 2.5 & \tier{B} \prob{36}\\
 5(b) & TCP states and state transition diagram & 2.5 & \tier{C} \prob{34}\\\bottomrule
 \end{tabularx}
@@ -54,8 +54,8 @@ e.g.\ \texttt{[www.facebook.com, star.c10r.facebook.com, CNAME, 2362]}. \src{N_N
 % ---------------------------------------------------------------- 1(b)
 \needspace{8\baselineskip}
 \begin{question}{2024 Midsem Q1(b)}{1}[\tier{B} \prob{50}]
-A UDP header is shown in hexadecimal: \textbf{0045 DF00 0058 0000}\\
- Give the source and destination port numbers and the length of the data, and say whether the sender computed a checksum.
+You capture the eight bytes \textbf{D2F0 007B 0038 0000} in front of a UDP payload.\\
+ Which two ports are talking, how large is the payload, and did the sender bother with a checksum?
 \end{question}
 \label{q:MS2024-1b}
 \begin{solution}
@@ -63,46 +63,46 @@ The UDP header is 8 bytes: four 16-bit fields, in order source port, destination
 \begin{figure}[H]\centering
 \begin{tikzpicture}
   \node[note] at (0.15,0.65) {0}; \node[note] at (4.65,0.65) {15}; \node[note] at (5.15,0.65) {16}; \node[note] at (9.65,0.65) {31};
-  \node[blk,minimum width=48mm,minimum height=8mm,text width=45mm,align=center] at (2.4,0) {Source port: \texttt{0045} $=$ \textbf{69}};
-  \node[blk,minimum width=48mm,minimum height=8mm,text width=45mm,align=center] at (7.2,0) {Dest.\ port: \texttt{DF00} $=$ \textbf{57088}};
-  \node[blk,minimum width=48mm,minimum height=8mm,text width=45mm,align=center] at (2.4,-0.8) {Total length: \texttt{0058} $=$ \textbf{88 B}};
+  \node[blk,minimum width=48mm,minimum height=8mm,text width=45mm,align=center] at (2.4,0) {Source port: \texttt{D2F0} $=$ \textbf{54000}};
+  \node[blk,minimum width=48mm,minimum height=8mm,text width=45mm,align=center] at (7.2,0) {Dest.\ port: \texttt{007B} $=$ \textbf{123}};
+  \node[blk,minimum width=48mm,minimum height=8mm,text width=45mm,align=center] at (2.4,-0.8) {Total length: \texttt{0038} $=$ \textbf{56 B}};
   \node[blkbad,minimum width=48mm,minimum height=8mm,text width=45mm,align=center] at (7.2,-0.8) {Checksum: \texttt{0000} (none)};
 \end{tikzpicture}
 \caption{The hex dump placed into the four 16-bit UDP header fields.}
 \end{figure}
-Source port $=\texttt{0045}_{16}=4\times16+5=$ \answer{69} (TFTP); destination port $=\texttt{DF00}_{16}=13\times4096+15\times256=$ \answer{57088} (ephemeral).
-Total length $=\texttt{0058}_{16}=88$ B, so data length $=88-8=$ \answer{80 bytes}. Checksum $=\texttt{0000}$ (all 0s): the sender \answer{did not calculate a checksum}.
+Source port $=\texttt{D2F0}_{16}=13\times4096+2\times256+15\times16=$ \answer{54000} (ephemeral); destination port $=\texttt{007B}_{16}=7\times16+11=$ \answer{123} (NTP).
+Total length $=\texttt{0038}_{16}=56$ B, so data length $=56-8=$ \answer{48 bytes}. Checksum $=\texttt{0000}$ (all 0s): the sender \answer{did not calculate a checksum}.
 \end{solution}
 \begin{warningbox}The length field counts header \emph{plus} data: subtract the 8-byte header. Notes: \S\ref{sec:T17}.\end{warningbox}
 
 % ---------------------------------------------------------------- 1(c)
 \needspace{8\baselineskip}
 \begin{question}{2024 Midsem Q1(c)}{1}[\tier{B} \prob{35}]
-In stop-and-wait every 4th packet is lost and 15 (fifteen) packets must be delivered. How many transmissions are needed in all?
+A stop-and-wait sender must get 14 packets across a link that drops each third transmission. Work out how many times it has to transmit.
 \end{question}
 \label{q:MS2024-1c}
 \begin{solution}
-\textbf{Convention:} ``every 4th packet'' counts every \emph{transmission}, retransmissions included; ACKs are never lost; nothing is sent after the last needed packet. \src{N_Network_Systems_compressed p65}
+\textbf{Convention:} ``each third transmission'' counts every \emph{transmission}, retransmissions included; ACKs are never lost; nothing is sent after the last needed packet. \src{N_Network_Systems_compressed p65}
 \begin{figure}[H]\centering
 \begin{tikzpicture}
   \node[note,anchor=east] at (0.3,0) {packet}; \node[note,anchor=east] at (0.3,-0.5) {tx \#};
-  \foreach \p/\s [count=\i] in {1/cellok,2/cellok,3/cellok,4/cellbad,4/cellok,5/cellok,6/cellok,7/cellbad,7/cellok,8/cellok,
-                                 9/cellok,10/cellbad,10/cellok,11/cellok,12/cellok,13/cellbad,13/cellok,14/cellok,15/cellok}{
-    \node[\s,minimum width=6mm,minimum height=6mm,font=\scriptsize] at (\i*0.66,0) {\p};
-    \node[font=\scriptsize,text=sgslate] at (\i*0.66,-0.5) {\i};
+  \foreach \p/\s [count=\i] in {1/cellok,2/cellok,3/cellbad,3/cellok,4/cellok,5/cellbad,5/cellok,6/cellok,7/cellbad,7/cellok,
+                                 8/cellok,9/cellbad,9/cellok,10/cellok,11/cellbad,11/cellok,12/cellok,13/cellbad,13/cellok,14/cellok}{
+    \node[\s,minimum width=5.8mm,minimum height=6mm,font=\scriptsize] at (\i*0.62,0) {\p};
+    \node[font=\scriptsize,text=sgslate] at (\i*0.62,-0.5) {\i};
   }
 \end{tikzpicture}
-\caption{Transmissions 4, 8, 12, 16 (red) are lost and repeated; packet 15 finally gets through on transmission 19.}
+\caption{Transmissions 3, 6, 9, 12, 15, 18 (red) are lost and repeated; packet 14 finally gets through on transmission 20.}
 \end{figure}
-Every 4 transmissions deliver 3 packets: $T-\lfloor T/4\rfloor \ge 15 \Rightarrow T_{\min}=19$ ($19-4=15$). Total transmissions $=$ \answer{19}.
-(Counting only first copies as lost would give $15+3=18$.)
+Every 3 transmissions deliver 2 packets: $T-\lfloor T/3\rfloor \ge 14 \Rightarrow T_{\min}=20$ ($20-6=14$). Total transmissions $=$ \answer{20}.
+(Counting only first copies as lost would give $14+4=18$.)
 \end{solution}
-\begin{warningbox}Not 20: a 20th transmission would itself be lost, and it is never sent. Notes: \S\ref{sec:T14}.\end{warningbox}
+\begin{warningbox}Not 21: a 21st transmission would itself be lost, and it is never sent. Notes: \S\ref{sec:T14}.\end{warningbox}
 
 % ---------------------------------------------------------------- 1(d)
 \needspace{8\baselineskip}
 \begin{question}{2024 Midsem Q1(d)}{1}[\tier{B} \prob{35}]
-A server has the domain name www.example.edu. Write the HTTP request that retrieves the document \textbf{/usr/users/doc}. The client accepts MIME version 1 and GIF or JPEG images.
+The host files.example.org keeps a page at \textbf{/pub/lab/timetable}. Write out the GET request a browser would send for it over HTTP/1.1, asking for PNG images or plain text and preferring French.
 \end{question}
 \label{q:MS2024-1d}
 \begin{solution}
@@ -111,25 +111,25 @@ Request message = request line (method SP URL SP version CR LF) + header lines (
 \begin{tikzpicture}
   \draw[sgnavy,fill=sgtint,line width=0.6pt] (0,0.3) rectangle (7.2,-2.75);
   \draw[sgnavy] (0,-0.25) -- (7.2,-0.25); \draw[sgnavy] (0,-2.25) -- (7.2,-2.25);
-  \node[anchor=west,font=\ttfamily\small] at (0.15,0) {GET /usr/users/doc HTTP/1.1};
-  \node[anchor=west,font=\ttfamily\small] at (0.15,-0.5) {Host: www.example.edu};
-  \node[anchor=west,font=\ttfamily\small] at (0.15,-1.0) {Accept: image/gif};
-  \node[anchor=west,font=\ttfamily\small] at (0.15,-1.5) {Accept: image/jpeg};
-  \node[anchor=west,font=\ttfamily\small] at (0.15,-2.0) {MIME-version: 1.0};
+  \node[anchor=west,font=\ttfamily\small] at (0.15,0) {GET /pub/lab/timetable HTTP/1.1};
+  \node[anchor=west,font=\ttfamily\small] at (0.15,-0.5) {Host: files.example.org};
+  \node[anchor=west,font=\ttfamily\small] at (0.15,-1.0) {Accept: image/png};
+  \node[anchor=west,font=\ttfamily\small] at (0.15,-1.5) {Accept: text/plain};
+  \node[anchor=west,font=\ttfamily\small] at (0.15,-2.0) {Accept-Language: fr};
   \node[anchor=west,note] at (0.15,-2.5) {(blank line: CR LF; no body for GET)};
   \draw[decorate,decoration={brace,amplitude=4pt}] (7.35,0.28) -- node[right=5pt,note]{request line} (7.35,-0.23);
   \draw[decorate,decoration={brace,amplitude=4pt}] (7.35,-0.27) -- node[right=5pt,note]{header lines} (7.35,-2.23);
   \draw[decorate,decoration={brace,amplitude=4pt}] (7.35,-2.27) -- node[right=5pt,note]{blank line} (7.35,-2.73);
 \end{tikzpicture}
-\caption{The required HTTP request: GET for the document, two \texttt{Accept} lines for GIF/JPEG, \texttt{MIME-version: 1.0}.}
+\caption{The required HTTP request: GET for the document, two \texttt{Accept} lines for PNG and plain text, \texttt{Accept-Language: fr}.}
 \end{figure}
 \end{solution}
-\begin{examtip}The path goes in the request line and the domain in the \texttt{Host} header. Do not write \texttt{GET www.example.edu/usr/users/doc}. Notes: \S\ref{sec:T08}.\end{examtip}
+\begin{examtip}The path goes in the request line and the domain in the \texttt{Host} header. Do not write \texttt{GET files.example.org/pub/lab/timetable}. Notes: \S\ref{sec:T08}.\end{examtip}
 
 % ---------------------------------------------------------------- 1(e)
 \needspace{8\baselineskip}
 \begin{question}{2024 Midsem Q1(e)}{1}[\tier{B} \prob{36}]
-How many sequence numbers does each of these TCP segments use up? (i) SYN (ii) ACK (iii) SYN+ACK (iv) Data
+For each of these, say how far it advances the sender's sequence number: a FIN, a bare acknowledgement, a SYN, and a segment holding 300 bytes of payload.
 \end{question}
 \label{q:MS2024-1e}
 \begin{solution}
@@ -138,11 +138,11 @@ TCP numbers \emph{bytes}; a control segment with SYN or FIN consumes one number,
 \smallskip
 {\centering\small
 \begin{tabular}{lcccc}\toprule
-\thead{Segment} & (i) SYN & (ii) pure ACK & (iii) SYN+ACK & (iv) Data ($n$ bytes)\\\midrule
-Numbers consumed & \answer{1} & \answer{0} & \answer{1} & \answer{$n$}\\\bottomrule
+\thead{Segment} & FIN & pure ACK & SYN & Data (300 bytes)\\\midrule
+Numbers consumed & \answer{1} & \answer{0} & \answer{1} & \answer{300}\\\bottomrule
 \end{tabular}\par}
 \end{solution}
-\begin{examtip}FIN also consumes 1 when it carries no data. 5(a) of this paper uses exactly these rules. Notes: \S\ref{sec:T18}.\end{examtip}
+\begin{examtip}SYN+ACK also consumes 1. 5(a) of this paper uses exactly these rules. Notes: \S\ref{sec:T18}.\end{examtip}
 
 % =====================================================================
 \section{Question 2}
@@ -150,11 +150,11 @@ Numbers consumed & \answer{1} & \answer{0} & \answer{1} & \answer{$n$}\\\bottomr
 % ---------------------------------------------------------------- 2(a)
 \needspace{8\baselineskip}
 \begin{question}{2024 Midsem Q2(a)}{2.5}[\tier{B} \prob{35}]
-A browser sends an HTTP request to a web server. The server answers by opening a TCP connection, which takes 8.4 milliseconds (ms) including the RTT. The browser then asks for the site's index file, which refers to 22 (twenty two) more images that the browser must fetch. Taking all other conditions as equal, how much longer does non-persistent HTTP take than persistent HTTP?
+A photo gallery is one base file that embeds 14 pictures, all held on a single server. Each TCP connection takes 6.5 ms to set up, round trip included. With everything else equal, how much time does persistent HTTP save over non-persistent HTTP for the whole page?
 \end{question}
 \label{q:MS2024-2a}
 \begin{solution}
-\textbf{Given:} TCP connection setup $T_{setup}=8.4$ ms; objects $=1$ index file $+\,22$ images $=23$.\\
+\textbf{Given:} TCP connection setup $T_{setup}=6.5$ ms; objects $=1$ base file $+\,14$ pictures $=15$.\\
 \textbf{Find:} extra time of non-persistent HTTP over persistent HTTP.\\
 \keyword{Non-persistent}: a new TCP connection (3-way handshake) \emph{per object}, closed after each response. \keyword{Persistent}: one connection, kept open for all objects. \src{N_Network_Systems_compressed p39-p40}
 \begin{figure}[H]\centering
@@ -168,25 +168,25 @@ A browser sends an HTTP request to a web server. The server answers by opening a
   \node at (5.7,0) {$\cdots$};
   \node[cellhl,minimum width=8mm,minimum height=5mm,font=\scriptsize,anchor=west] at (6.3,0) {S};
   \node[cellok,minimum width=5mm,minimum height=5mm,font=\scriptsize,anchor=west] at (7.1,0) {R};
-  \draw[decorate,decoration={brace,amplitude=4pt}] (0,0.35) -- node[above=4pt,note]{23 setups + 23 request/response} (7.6,0.35);
+  \draw[decorate,decoration={brace,amplitude=4pt}] (0,0.35) -- node[above=4pt,note]{15 setups + 15 request/response} (7.6,0.35);
   \node[cellhl,minimum width=8mm,minimum height=5mm,font=\scriptsize,anchor=west] at (0,-1.2) {S};
   \foreach \k in {0,1,2,3}{
     \node[cellok,minimum width=5mm,minimum height=5mm,font=\scriptsize,anchor=west] at (0.8+\k*0.5,-1.2) {R};
   }
   \node at (3.2,-1.2) {$\cdots$};
   \node[cellok,minimum width=5mm,minimum height=5mm,font=\scriptsize,anchor=west] at (3.6,-1.2) {R};
-  \draw[decorate,decoration={brace,amplitude=4pt,mirror}] (0,-1.55) -- node[below=4pt,note]{1 setup + 23 request/response} (4.1,-1.55);
-  \draw[arrbad,<->] (4.2,-1.2) -- node[elabel,above]{extra $=22\times8.4$ ms} (7.6,-1.2);
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror}] (0,-1.55) -- node[below=4pt,note]{1 setup + 15 request/response} (4.1,-1.55);
+  \draw[arrbad,<->] (4.2,-1.2) -- node[elabel,above]{extra $=14\times6.5$ ms} (7.6,-1.2);
 \end{tikzpicture}
-\caption{S $=$ TCP connection setup (8.4 ms), R $=$ request + response of one object. Not to scale.}
+\caption{S $=$ TCP connection setup (6.5 ms), R $=$ request + response of one object. Not to scale.}
 \end{figure}
 Request/response times are equal in both cases (``all other conditions are equal''), so only the setups differ:
 \[
-  T_{non\text{-}pers}-T_{pers} = (23-1)\times T_{setup} = 22\times 8.4\ \text{ms} = \answer{$184.8$ ms}
+  T_{non\text{-}pers}-T_{pers} = (15-1)\times T_{setup} = 14\times 6.5\ \text{ms} = \answer{$91$ ms}
 \]
-\textbf{Conclusion:} non-persistent HTTP is about 185 ms slower: one extra handshake for each of the 22 images.
+\textbf{Conclusion:} non-persistent HTTP is 91 ms slower: one extra handshake for each of the 14 pictures.
 \end{solution}
-\begin{warningbox}Not $23\times8.4$: the index file needs one setup in \emph{both} schemes. Notes: \S\ref{sec:T08}.\end{warningbox}
+\begin{warningbox}Not $15\times6.5$: the base file needs one setup in \emph{both} schemes. Notes: \S\ref{sec:T08}.\end{warningbox}
 
 % ---------------------------------------------------------------- 2(b)
 \needspace{8\baselineskip}
@@ -253,7 +253,7 @@ Headers: \texttt{MIME-Version}, \texttt{Content-Type}, \texttt{Content-Transfer-
 % ---------------------------------------------------------------- 3(a)
 \needspace{8\baselineskip}
 \begin{question}{2024 Midsem Q3(a)}{2.5}[\tier{B} \prob{36}]
-Explain how the different packet delays are computed, and say which of them are constant and which vary. Then find the total time to transfer a 1.5MB file, given: the bandwidth is 10Mbps; after each data packet the sender waits one RTT before sending the next; the RTT is 80 ms; a packet carries 1 KB of data; and an initial 2$\times$RTT of handshaking precedes the data.
+Name the components of end-to-end delay in a packet network and mark which stay fixed and which change with load. Then work out how long a 5MB download takes on a 20Mbps path when data goes in 4 KB packets, the sender pauses one RTT of 50 ms after each packet, and a set-up exchange costing 3$\times$RTT comes first.
 \end{question}
 \label{q:MS2024-3a}
 \begin{solution}
@@ -274,32 +274,32 @@ Propagation $d_{prop}$ & a bit crosses the medium & $D/S$ & constant\\\bottomrul
 For a given packet size and link, transmission, propagation and processing delays are \keyword{constant}; queuing delay is \keyword{variable} (it changes with load).
 
 \medskip
-\textbf{Numerical.} \textbf{Assumption:} sizes binary (1 KB $=1024$ B, 1.5 MB $=1.5\times1024$ KB), data rate decimal ($R=10\times10^6$ bit/s).\\
-\textbf{Given:} $R=10$ Mbps, $RTT=80$ ms, packet $=1$ KB, handshake $=2\,RTT$. \textbf{Find:} total transfer time.
+\textbf{Numerical.} \textbf{Assumption:} sizes binary (1 KB $=1024$ B, 5 MB $=5\times1024$ KB), data rate decimal ($R=20\times10^6$ bit/s).\\
+\textbf{Given:} $R=20$ Mbps, $RTT=50$ ms, packet $=4$ KB, handshake $=3\,RTT$. \textbf{Find:} total transfer time.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[x=1cm,y=1cm,font=\scriptsize]
   \draw[arr] (0,-0.45) -- (11.6,-0.45) node[right,note]{time};
-  \node[blkhl,minimum width=24mm,minimum height=6mm,anchor=west] at (0,0) {handshake $2\,RTT$};
+  \node[blkhl,minimum width=24mm,minimum height=6mm,anchor=west] at (0,0) {handshake $3\,RTT$};
   \node[blkok,minimum width=6mm,minimum height=6mm,inner sep=1pt,anchor=west] at (2.5,0) {P1};
   \node[blk,minimum width=16mm,minimum height=6mm,anchor=west] at (3.1,0) {wait $RTT$};
   \node[blkok,minimum width=6mm,minimum height=6mm,inner sep=1pt,anchor=west] at (4.8,0) {P2};
   \node[blk,minimum width=16mm,minimum height=6mm,anchor=west] at (5.4,0) {wait $RTT$};
   \node at (7.45,0) {$\cdots$};
-  \node[blkok,minimum width=10mm,minimum height=6mm,inner sep=1pt,anchor=west] at (8.0,0) {P1536};
+  \node[blkok,minimum width=10mm,minimum height=6mm,inner sep=1pt,anchor=west] at (8.0,0) {P1280};
   \node[blk,minimum width=14mm,minimum height=6mm,anchor=west] at (9.1,0) {$RTT/2$};
-  \draw[decorate,decoration={brace,amplitude=4pt}] (2.5,0.4) -- node[above=4pt,note]{1536 packets, $T_t=0.8192$ ms each; 1535 waits of 80 ms} (9.05,0.4);
+  \draw[decorate,decoration={brace,amplitude=4pt}] (2.5,0.4) -- node[above=4pt,note]{1280 packets, $T_t=1.6384$ ms each; 1279 waits of 50 ms} (9.05,0.4);
 \end{tikzpicture}
 \caption{Timeline of the transfer (not to scale): the last packet still needs $RTT/2$ to reach the receiver.}
 \end{figure}
 \begin{align*}
-  N &= \tfrac{1.5\times1024\ \text{KB}}{1\ \text{KB}} = 1536 \text{ packets},\quad
-  T_{t} = \tfrac{L}{R}=\tfrac{1024\times8}{10\times10^{6}} = 0.8192\ \text{ms},\quad N\,T_t = 1.2583\ \text{s}\\
-  T_{total} &= 2\,RTT + N\,T_t + (N-1)\,RTT + \tfrac{RTT}{2}\\
-  &= 0.16 + 1.2583 + 1535\times0.08 + 0.04 = \answer{$\approx 124.26$ s}
+  N &= \tfrac{5\times1024\ \text{KB}}{4\ \text{KB}} = 1280 \text{ packets},\quad
+  T_{t} = \tfrac{L}{R}=\tfrac{4096\times8}{20\times10^{6}} = 1.6384\ \text{ms},\quad N\,T_t = 2.0972\ \text{s}\\
+  T_{total} &= 3\,RTT + N\,T_t + (N-1)\,RTT + \tfrac{RTT}{2}\\
+  &= 0.15 + 2.0972 + 1279\times0.05 + 0.025 = \answer{$\approx 66.22$ s}
 \end{align*}
-\textbf{Other conventions:} fully decimal (1 KB $=1000$ B, $N=1500$): $121.32$ s. Waiting an RTT after the last packet too: $2RTT+N(T_t+RTT)=124.30$ s.
+\textbf{Other conventions:} fully decimal (1 KB $=1000$ B, $N=1250$): $64.63$ s. Waiting an RTT after the last packet too: $3RTT+N(T_t+RTT)=66.25$ s.
 \end{solution}
-\begin{examtip}State the unit assumption on the first line. The 1535 RTT waits are 99\% of the answer. Notes: \S\ref{sec:T11}.\end{examtip}
+\begin{examtip}State the unit assumption on the first line. The 1279 RTT waits are 97\% of the answer. Notes: \S\ref{sec:T11}.\end{examtip}
 
 % ---------------------------------------------------------------- 3(b)
 \needspace{8\baselineskip}
@@ -420,33 +420,32 @@ With $m$-bit sequence numbers the numbers are $0,1,\dots,2^m-1$ and then they wr
 % ---------------------------------------------------------------- 4(b)
 \needspace{8\baselineskip}
 \begin{question}{2024 Midsem Q4(b)}{2.5}[\tier{A} \prob{79}]
-Node A must send a message of nine (9) packets to node B with a sliding window of size 3 and Go-Back-N (GBN) recovery. All packets are available at once. Every 5th packet that A transmits is lost, but no acknowledgement from B is ever lost. How many packets does A transmit to deliver the message?
+Twelve packets are waiting at sender X for receiver Y. X runs Go-Back-N with three packets allowed in flight. The network discards X's 7th, 14th, 21st (and so on) transmissions but never an acknowledgement. What is the total number of transmissions X makes?
 \end{question}
 \label{q:MS2024-4b}
 \begin{solution}
-\textbf{Given:} $N=9$ packets, $W_s=3$, every 5th \emph{transmission} lost, ACKs never lost.\\
+\textbf{Given:} $N=12$ packets, $W_s=3$, every 7th \emph{transmission} lost, ACKs never lost.\\
 \textbf{Rule (GBN)} \src{N_Network_Systems_compressed p66-p67}: the receiver accepts only the next in-order packet and discards later ones; on timeout the sender resends the lost packet \emph{and every packet sent after it} (the whole outstanding window).
-The storyboard in Figure~\ref{fig:ms24-4b} shows the four rounds.
+The storyboard in Figure~\ref{fig:ms24-4b} shows the trace in four steps.
 \begin{tabularx}{\linewidth}{L{22mm}Y}\toprule
 \thead{Round} & \thead{Transmissions (lost one in brackets)}\\\midrule
-1 & 1, 2, 3, 4, [5], 6, 7 \quad (tx 1--7)\\
-2 & 5, 6, [7], 8, 9 \quad (tx 8--12)\\
-3 & 7, 8, [9] \quad (tx 13--15)\\
-4 & 9 \quad (tx 16)\\\bottomrule
+1 & 1, 2, 3, 4, 5, 6, [7], 8, 9 \quad (tx 1--9)\\
+2 & 7, 8, 9, 10, [11], 12 \quad (tx 10--15)\\
+3 & 11, 12 \quad (tx 16--17)\\\bottomrule
 \end{tabularx}
 \[
-  \text{Total} = 7+5+3+1 = \answer{16 \text{ transmissions}}
+  \text{Total} = 9+6+2 = \answer{17 \text{ transmissions}}
 \]
-\textbf{Convention:} every transmission counts toward ``every 5th'', ACKs are never lost and return fast enough that the window slides after each accepted packet.
+\textbf{Convention:} every transmission counts toward ``every 7th'', ACKs are never lost and return fast enough that the window slides after each accepted packet.
 \end{solution}
-\begin{warningbox}Count \emph{every} transmission, including the discarded ones (6, 7, 8, 9 in the grey cells); the loss counter runs over retransmissions too. Notes: \S\ref{sec:T15}.\end{warningbox}
-\stepanim{4}{2}{0.48\linewidth}{GBN, $W_s=3$, every 5th transmission lost. Green: accepted; red: lost; grey: discarded (out of order). The number under each cell is the transmission count.\label{fig:ms24-4b}}{%
-  \path[use as bounding box] (-0.6,-1.3) rectangle (7.0,0.75);
-  \pgfmathtruncatemacro{\lim}{\f==1 ? 7 : (\f==2 ? 12 : (\f==3 ? 15 : 16))}
+\begin{warningbox}Count \emph{every} transmission, including the discarded ones (8, 9 and 12 in the grey cells); the loss counter runs over retransmissions too. Notes: \S\ref{sec:T15}.\end{warningbox}
+\stepanim{4}{2}{0.48\linewidth}{GBN, $W_s=3$, every 7th transmission lost. Green: accepted; red: lost; grey: discarded (out of order). The number under each cell is the transmission count.\label{fig:ms24-4b}}{%
+  \path[use as bounding box] (-0.6,-1.3) rectangle (7.5,0.75);
+  \pgfmathtruncatemacro{\lim}{\f==1 ? 9 : (\f==2 ? 13 : (\f==3 ? 15 : 17))}
   \node[font=\scriptsize,text=sgslate,anchor=east] at (0.2,0) {pkt};
   \node[font=\scriptsize,text=sgslate,anchor=east] at (0.2,-0.4) {tx};
-  \foreach \p/\s [count=\i] in {1/cellok,2/cellok,3/cellok,4/cellok,5/cellbad,6/celldim,7/celldim,5/cellok,
-                                 6/cellok,7/cellbad,8/celldim,9/celldim,7/cellok,8/cellok,9/cellbad,9/cellok}{
+  \foreach \p/\s [count=\i] in {1/cellok,2/cellok,3/cellok,4/cellok,5/cellok,6/cellok,7/cellbad,8/celldim,9/celldim,
+                                 7/cellok,8/cellok,9/cellok,10/cellok,11/cellbad,12/celldim,11/cellok,12/cellok}{
     \ifnum\i>\lim
       \node[cell,minimum size=4mm,draw=sggrid] at (\i*0.42,0) {};
     \else
@@ -455,13 +454,13 @@ The storyboard in Figure~\ref{fig:ms24-4b} shows the four rounds.
     \node[font=\scriptsize,text=sgslate] at (\i*0.42,-0.4) {\i};
   }
   \ifcase\f\or
-    \node[note] at (3.4,-0.95) {tx 5 (pkt 5) lost; 6, 7 discarded; timeout};
+    \node[note] at (3.4,-0.95) {tx 7 (pkt 7) lost; 8, 9 discarded; timeout};
   \or
-    \node[note] at (3.4,-0.95) {resend 5, 6, 7; tx 10 (pkt 7) lost; 8, 9 discarded};
+    \node[note] at (3.4,-0.95) {go back to 7: tx 10--13 deliver packets 7--10};
   \or
-    \node[note] at (3.4,-0.95) {resend 7, 8, 9; tx 15 (pkt 9) lost};
+    \node[note] at (3.4,-0.95) {tx 14 (pkt 11) lost; 12 discarded; timeout};
   \or
-    \node[note,text=ok] at (3.4,-0.95) {resend 9: all 9 delivered after 16 transmissions};
+    \node[note,text=ok] at (3.4,-0.95) {resend 11, 12: all 12 delivered after 17 transmissions};
   \fi
 }
 
@@ -471,31 +470,31 @@ The storyboard in Figure~\ref{fig:ms24-4b} shows the four rounds.
 % ---------------------------------------------------------------- 5(a)
 \needspace{8\baselineskip}
 \begin{question}{2024 Midsem Q5(a)}{2.5}[\tier{B} \prob{36}]
-A TCP connection starts with initial sequence number 2171. The client opens it, sends three segments (the second carrying 1000 bytes of data) and then closes the connection. Give the sequence number of each segment the client sends: (i) the SYN segment (ii) the data segment (iii) the FIN segment.
+A client picks 6390 as its initial sequence number. It sends a SYN, then one data segment of 700 bytes, then a FIN. Which sequence number does each of those three segments carry?
 \end{question}
 \label{q:MS2024-5a}
 \begin{solution}
-\textbf{Interpretation:} the three client segments are SYN, data (1000 B) and FIN; the pure ACK of the handshake carries no data and consumes no number.\\
+\textbf{Interpretation:} the three client segments are SYN, data (700 B) and FIN; the pure ACK of the handshake carries no data and consumes no number.\\
 \textbf{Rules} \src{N_Network_Systems_compressed p77, p80}: SYN and FIN each consume 1 sequence number; a data segment consumes one number per byte; the sequence number of a segment is the number of its first byte.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[yscale=-0.8]
   \node[blk] at (0,0) {Client}; \node[blk] at (7,0) {Server};
   \draw[lifeline] (0,0.4) -- (0,6.0); \draw[lifeline] (7,0.4) -- (7,6.0);
-  \draw[msg] (0,1.0) -- (7,1.6);            \node[elabel] at (3.5,0.85) {SYN, seq $=2171$};
-  \draw[msgok] (7,2.0) -- (0,2.6);          \node[elabel,text=ok] at (3.5,1.85) {SYN+ACK, ack $=2172$};
-  \draw[msg,dashed] (0,3.0) -- (7,3.6);     \node[elabel] at (3.5,2.85) {ACK, seq $=2172$ (0 used)};
-  \draw[msg,line width=1.2pt] (0,4.0) -- (7,4.6); \node[elabel] at (3.5,3.85) {data, seq $=2172$};
-  \draw[msg] (0,5.0) -- (7,5.6);            \node[elabel] at (3.5,4.85) {FIN, seq $=3172$};
+  \draw[msg] (0,1.0) -- (7,1.6);            \node[elabel] at (3.5,0.85) {SYN, seq $=6390$};
+  \draw[msgok] (7,2.0) -- (0,2.6);          \node[elabel,text=ok] at (3.5,1.85) {SYN+ACK, ack $=6391$};
+  \draw[msg,dashed] (0,3.0) -- (7,3.6);     \node[elabel] at (3.5,2.85) {ACK, seq $=6391$ (0 used)};
+  \draw[msg,line width=1.2pt] (0,4.0) -- (7,4.6); \node[elabel] at (3.5,3.85) {data, seq $=6391$};
+  \draw[msg] (0,5.0) -- (7,5.6);            \node[elabel] at (3.5,4.85) {FIN, seq $=7091$};
   \node[note,anchor=east] at (-0.2,1.0) {ISN};
   \node[note,anchor=east] at (-0.2,4.0) {$+1$};
-  \node[note,anchor=east] at (-0.2,5.0) {$+1000$};
+  \node[note,anchor=east] at (-0.2,5.0) {$+700$};
 \end{tikzpicture}
 \caption{Client-side sequence numbers (time runs downward).}
 \end{figure}
 \begin{align*}
-  \text{(i) SYN} &: \text{seq} = \text{ISN} = \answer{2171}\\
-  \text{(ii) Data} &: \text{seq} = 2171+1 = \answer{2172}\quad(\text{bytes } 2172\text{ to } 2172+1000-1=3171)\\
-  \text{(iii) FIN} &: \text{seq} = 2172+1000 = \answer{3172}
+  \text{(i) SYN} &: \text{seq} = \text{ISN} = \answer{6390}\\
+  \text{(ii) Data} &: \text{seq} = 6390+1 = \answer{6391}\quad(\text{bytes } 6391\text{ to } 6391+700-1=7090)\\
+  \text{(iii) FIN} &: \text{seq} = 6391+700 = \answer{7091}
 \end{align*}
 \end{solution}
 \begin{examtip}The SYN's ``+1'' is the point of the question: data starts at ISN$+1$, never at the ISN itself. Notes: \S\ref{sec:T18}.\end{examtip}

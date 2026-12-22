@@ -52,13 +52,13 @@ On loss & resend it & resend all $S_f..S_n{-}1$; rcvr discards out-of-order & re
 
 \begin{center}
 \begin{tikzpicture}[x=4.9mm,y=1mm]
-  \foreach \p/\s [count=\i] in {1/cellok,2/cellok,3/cellok,4/cellok,5/cellbad,6/celldim,7/celldim,5/cellok,6/cellok,7/cellbad,8/celldim,9/celldim,7/cellok,8/cellok,9/cellbad,9/cellok}{
+  \foreach \p/\s [count=\i] in {1/cellok,2/cellok,3/cellok,4/cellok,5/cellok,6/cellok,7/cellbad,8/celldim,9/celldim,7/cellok,8/cellok,9/cellok,10/cellok,11/cellbad,12/celldim,11/cellok,12/cellok}{
     \node[\s,minimum width=4.4mm,minimum height=4.4mm,font=\scriptsize] at (\i,0) {\p};
     \node[font=\scriptsize,text=sgslate] at (\i,4.8) {\i};}
   \node[font=\scriptsize,anchor=east,text=sgslate] at (0.45,4.8) {tx};
   \node[font=\scriptsize,anchor=east] at (0.45,0) {pkt};
 \end{tikzpicture}\\[-1pt]
-{\scriptsize GBN PYQ: 9 pkts, $W=3$, every 5th tx lost (red), grey discarded $\Rightarrow$ \answer{16}}
+{\scriptsize GBN PYQ: 12 pkts, $W=3$, every 7th tx lost (red), grey discarded $\Rightarrow$ \answer{17}}
 \end{center}
 
 \textbf{SR:} accepts any pkt inside its window, buffers it, delivers the run when $R_n$ arrives.
@@ -170,7 +170,7 @@ Ports: FTP 20/21, TELNET 23, SMTP 25, DNS 53, TFTP 69, HTTP 80, POP3 110, IMAP4 
   \item \keyword{Cookie}: server sends \texttt{Set-Cookie: id}, browser stores and returns \texttt{Cookie: id}; state kept in server database.
   \item \keyword{Proxy / web cache}: hit $\Rightarrow$ local copy; miss $\Rightarrow$ fetch, store, return. Stale cache $\Rightarrow$ \keyword{conditional GET}: \texttt{If-Modified-Since: date} $\to$ \texttt{304 Not Modified} (no body) or \texttt{200 OK} + new object.
 \end{itemize}
-{\ttfamily\scriptsize GET /usr/users/doc HTTP/1.1\\ Host: www.example.edu\\ Accept: image/gif\\ Accept: image/jpeg\\ MIME-version: 1.0\\ (blank line)}\quad{\scriptsize(2024 Q1d)}
+{\ttfamily\scriptsize GET /pub/lab/timetable HTTP/1.1\\ Host: files.example.org\\ Accept: image/png\\ Accept: text/plain\\ Accept-Language: fr\\ (blank line)}\quad{\scriptsize(2024 Q1d)}
 
 \cshead{E-mail} \src{N_Network_Systems_compressed p47-51}
 UA $\to$ MTA client $\xrightarrow{\text{SMTP push}}$ sender's server $\xrightarrow{\text{SMTP push}}$ receiver's server (mailbox) $\xrightarrow{\text{POP3/IMAP4 pull}}$ UA. Agents: \keyword{UA} (compose/read), \keyword{MTA} (push), \keyword{MAA} (pull).\\
@@ -235,8 +235,8 @@ Analog $=$ continuous values; digital $=$ discrete levels. FDM shares bandwidth 
 % =====================================================================
 \section*{Traps}
 \begin{enumerate}
-  \item ``Every $k$-th lost'' counts \emph{transmissions} incl.\ retransmissions; the last tx is never a lost one (SW, 15 pkts, $k=4$: 19, not 20).
-  \item ``1 bit takes 20 ms for a round trip'' already \emph{is} the RTT: do not double it.
+  \item ``Every $k$-th lost'' counts \emph{transmissions} incl.\ retransmissions; the last tx is never a lost one (SW, 14 pkts, $k=3$: 20, not 21).
+  \item ``1 bit takes 36 ms for a round trip'' already \emph{is} the RTT: do not double it.
   \item SW/GBN ACK $=$ next expected; SR ACK $=$ the packet received.
   \item SR window is $2^{m-1}$, not $2^m-1$ ($m=3$: 4 vs 7).
   \item UDP length is header + data: subtract 8. Checksum \texttt{0000} $=$ not computed.
@@ -252,17 +252,17 @@ Analog $=$ continuous values; digital $=$ discrete levels. FDM shares bandwidth 
 % =====================================================================
 \section*{Must-do question ideas}
 \begin{itemize}
-  \item \tier{A} GBN, 9 pkts, $W=3$, every 5th lost: 1 2 3 4 [5] 6 7 $|$ 5 6 [7] 8 9 $|$ 7 8 [9] $|$ 9 $=$ \textbf{16}.
+  \item \tier{A} GBN, 12 pkts, $W=3$, every 7th lost: 1 2 3 4 5 6 [7] 8 9 $|$ 7 8 9 10 [11] 12 $|$ 11 12 $=$ \textbf{17}.
   \item \tier{A} FQDN ends at the root (trailing dot), PQDN does not; canonical name of a host $=$ \textbf{CNAME} record.
-  \item \tier{B} SW, 1 Mbps, RTT 20 ms, 1000-bit pkts: BDP $=20\,000$ bits; $T_t=1$ ms, $a=10$, $U=1/21=$ \textbf{4.76\%}; 15-pkt window $15/21=$ \textbf{71.4\%} (BDP intuition: 5\%, 75\%).
-  \item \tier{B} ISN 2171, SYN, 1000-B data, FIN: seq \textbf{2171, 2172, 3172}. SYN 1, ACK 0, SYN+ACK 1, data $n$.
-  \item \tier{B} SW, every 4th lost, 15 pkts: $15+\lfloor14/3\rfloor=$ \textbf{19} transmissions.
-  \item \tier{B} UDP \texttt{0045 DF00 0058 0000}: src \textbf{69}, dst \textbf{57088}, data $88-8=$ \textbf{80 B}, no checksum.
-  \item \tier{B} UDP, 16 B data: $16/24=$ \textbf{66.7\%}.
-  \item \tier{B} TCP \texttt{E293 0017 00000001 00000000 5 002 07FF}: ports \textbf{58003 $\to$ 23} (TELNET), seq 1, ack 0, HLEN 20 B, \textbf{SYN}, window 2047.
-  \item \tier{B} 1 KB segment, HLEN 6, seq 3500, URG ptr 45: header 24 B, data $1024-24=1000$ B; urgent \textbf{45 B, 3500--3544}.
-  \item \tier{B} Index + 22 images, setup 8.4 ms: non-persistent slower by $22\times8.4=$ \textbf{184.8 ms}.
-  \item \tier{B} 1.5 MB, 10 Mbps, RTT 80 ms, 1 KB pkts, 2RTT handshake: \textbf{124.26 s} (binary units; 121.32 s decimal).
+  \item \tier{B} SW, 4 Mbps, RTT 36 ms, 6000-bit pkts: BDP $=144\,000$ bits; $T_t=1.5$ ms, $a=12$, $U=1/25=$ \textbf{4\%}; 10-pkt window $10/25=$ \textbf{40\%} (BDP intuition: 4.2\%, 41.7\%).
+  \item \tier{B} ISN 6390, SYN, 700-B data, FIN: seq \textbf{6390, 6391, 7091}. SYN 1, ACK 0, SYN+ACK 1, data $n$.
+  \item \tier{B} SW, every 3rd lost, 14 pkts: $14+\lfloor13/2\rfloor=$ \textbf{20} transmissions.
+  \item \tier{B} UDP \texttt{D2F0 007B 0038 0000}: src \textbf{54000}, dst \textbf{123}, data $56-8=$ \textbf{48 B}, no checksum.
+  \item \tier{B} UDP, 42 B data: $42/50=$ \textbf{84\%}.
+  \item \tier{B} TCP \texttt{0050 C1A4 00001F40 00002328 6 012 1000}: ports \textbf{80 $\to$ 49572}, seq 8000, ack 9000, HLEN 24 B, \textbf{SYN+ACK}, window 4096.
+  \item \tier{B} 2 KB segment, HLEN 7, seq 9200, URG ptr 64: header 28 B, data $2048-28=2020$ B; urgent \textbf{64 B, 9200--9263}.
+  \item \tier{B} Base file + 14 pictures, setup 6.5 ms: non-persistent slower by $14\times6.5=$ \textbf{91 ms}.
+  \item \tier{B} 5 MB, 20 Mbps, RTT 50 ms, 4 KB pkts, 3RTT handshake: \textbf{66.22 s} (binary units; 64.63 s decimal).
   \item \tier{B} $m=3$: GBN \textbf{7}, SR \textbf{4}; draw the ``all ACKs lost, old 0 accepted'' failure.
   \item \tier{B} Short notes: congestion control (SS, CA, 3 dup ACK vs timeout, sawtooth), SMTP phases, topologies, TCP vs UDP for data transfer (reliable, ordered, flow control).
 \end{itemize}
@@ -275,7 +275,7 @@ Analog $=$ continuous values; digital $=$ discrete levels. FDM shares bandwidth 
   \item \textbf{UDP hex}: $4|4|4|4$ digits $\to$ src, dst, length, checksum; data $=$ length $-8$; the well-known port names the server process (direction client $\to$ server if dst is well-known).
   \item \textbf{TCP hex}: $4|4|8|8|1|3|4$ $\to$ src, dst, seq, ack, HLEN$\times4$, flags (last 6 bits UAPRSF), window.
   \item \textbf{Seq numbers}: SYN $=$ ISN; data starts ISN$+1$; next seq $=$ seq $+$ bytes; FIN seq $=$ ISN$+1+$data; ack $=$ peer's next byte.
-  \item \textbf{File time}: $N=$ file$/$packet (binary units); $T=2RTT+N\frac{L}{R}+(N{-}1)RTT+\frac{RTT}{2}$.
+  \item \textbf{File time}: $N=$ file$/$packet (binary units); $T=$ handshake $+N\frac{L}{R}+(N{-}1)RTT+\frac{RTT}{2}$.
   \item \textbf{HTTP}: base $+\,n$ objects; extra (non-persistent) $=n\times$ setup.
   \item \textbf{TCP throughput}: $W_{max}=$ mean of the peaks $\times$ MSS $\times 8$ bits; $0.75\,W_{max}/RTT$.
 \end{enumerate}
@@ -294,24 +294,24 @@ Analog $=$ continuous values; digital $=$ discrete levels. FDM shares bandwidth 
 \end{minipage}
 
 \noindent\begin{minipage}{\linewidth}
-\cshead{Full TCP trace (2022 Q3b data): MSS 1000, ISN C 50, S 81; C sends 2000 B, S 3000 B}
+\cshead{Full TCP trace (2022 Q3b data): MSS 600, ISN C 340, S 720; C sends 1200 B, S 1800 B}
 \begin{center}\scriptsize\zebra
 \begin{tabularx}{\linewidth}{@{}cYcccrr@{}}\toprule
 \# & \thead{Segment} & SYN & ACK & FIN & SEQ & ACK no.\\\midrule
-1 & C$\to$S SYN & 1 & 0 & 0 & 50 & --\\
-2 & S$\to$C SYN+ACK & 1 & 1 & 0 & 81 & 51\\
-3 & C$\to$S ACK & 0 & 1 & 0 & 51 & 82\\
-4 & C$\to$S data 51--1050 & 0 & 1 & 0 & 51 & 82\\
-5 & C$\to$S data 1051--2050 & 0 & 1 & 0 & 1051 & 82\\
-6 & S$\to$C data 82--1081 & 0 & 1 & 0 & 82 & 2051\\
-7 & S$\to$C data 1082--2081 & 0 & 1 & 0 & 1082 & 2051\\
-8 & S$\to$C data 2082--3081 & 0 & 1 & 0 & 2082 & 2051\\
-9 & C$\to$S FIN (+ACK) & 0 & 1 & 1 & 2051 & 3082\\
-10 & S$\to$C FIN+ACK & 0 & 1 & 1 & 3082 & 2052\\
-11 & C$\to$S ACK & 0 & 1 & 0 & 2052 & 3083\\\bottomrule
+1 & C$\to$S SYN & 1 & 0 & 0 & 340 & --\\
+2 & S$\to$C SYN+ACK & 1 & 1 & 0 & 720 & 341\\
+3 & C$\to$S ACK & 0 & 1 & 0 & 341 & 721\\
+4 & C$\to$S data 341--940 & 0 & 1 & 0 & 341 & 721\\
+5 & C$\to$S data 941--1540 & 0 & 1 & 0 & 941 & 721\\
+6 & S$\to$C data 721--1320 & 0 & 1 & 0 & 721 & 1541\\
+7 & S$\to$C data 1321--1920 & 0 & 1 & 0 & 1321 & 1541\\
+8 & S$\to$C data 1921--2520 & 0 & 1 & 0 & 1921 & 1541\\
+9 & C$\to$S FIN (+ACK) & 0 & 1 & 1 & 1541 & 2521\\
+10 & S$\to$C FIN+ACK & 0 & 1 & 1 & 2521 & 1542\\
+11 & C$\to$S ACK & 0 & 1 & 0 & 1542 & 2522\\\bottomrule
 \end{tabularx}
 \end{center}
-{\scriptsize Assumptions: ACKs piggybacked; client closes first with a 3-way close; row 3 consumes nothing, so row 4 reuses seq 51.}
+{\scriptsize Assumptions: ACKs piggybacked; client closes first with a 3-way close; row 3 consumes nothing, so row 4 reuses seq 341.}
 \end{minipage}
 
 \cshead{Short-note skeletons (2.5 M: draw first, then 4--6 points)}

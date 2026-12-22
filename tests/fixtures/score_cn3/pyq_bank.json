@@ -176,7 +176,7 @@
    "qno": "3(b)",
    "marks": 2,
    "compulsory": false,
-   "text": "Node A must deliver a message of 9 packets to node B over a sliding window of size 3 with Go-Back-N recovery. Every packet is ready from the start. Every 5th packet that A transmits is lost, while no acknowledgement from B is ever lost. How many packets does A transmit in all? Support your answer with a transition diagram.",
+   "text": "Host P has a 12-packet report for host Q. The link runs Go-Back-N with a send window of three, and the whole report is queued at the start. Each seventh transmission from P disappears on the way, while Q's acknowledgements all arrive. Count P's transmissions and back the count with a transition diagram.",
    "topic": "T15",
    "cluster": "C25",
    "type": "numerical",
@@ -190,7 +190,7 @@
    "qno": "4(a)",
    "marks": 3,
    "compulsory": false,
-   "text": "A Stop-and-Wait ARQ link runs at 1 Mbps and one bit needs 20 milliseconds for a round trip. (i) Find the bandwidth-delay product. (ii) With data packets of 1,000 bits, find the link utilization percentage under Stop-and-Wait. (iii) If up to 15 packets may be sent before an acknowledgement is required (as in Go-Back-N ARQ), find the utilization percentage.",
+   "text": "A 4 Mbps path using Stop-and-Wait ARQ has a round-trip time of 36 ms per bit. (i) How many bits does its bandwidth-delay product come to? (ii) Frames are 6,000 bits long: what percentage of the link is kept busy? (iii) What percentage is reached if the sender may have 10 frames outstanding, Go-Back-N style?",
    "topic": "T14",
    "cluster": "C23",
    "type": "numerical",
@@ -204,7 +204,7 @@
    "qno": "4(b)",
    "marks": 2,
    "compulsory": false,
-   "text": "A TCP header is captured in hexadecimal as E29300170000000100000000500207FF.... From it read the source port, destination port, sequence number, acknowledgement number, header length, segment type and window size.",
+   "text": "A packet capture shows a TCP header beginning 0050C1A400001F400000232860121000.... Read off both port numbers, the sequence and acknowledgement numbers, the header size, which kind of segment this is and the advertised window.",
    "topic": "T19",
    "cluster": "C31",
    "type": "numerical",
@@ -274,7 +274,7 @@
    "qno": "1(b)",
    "marks": 1,
    "compulsory": true,
-   "text": "A UDP header is shown in hexadecimal: 0045 DF00 0058 0000. Give the source and destination port numbers and the length of the data, and say whether the sender computed a checksum.",
+   "text": "You capture the eight bytes D2F0 007B 0038 0000 in front of a UDP payload. Which two ports are talking, how large is the payload, and did the sender bother with a checksum?",
    "topic": "T17",
    "cluster": "C28",
    "type": "numerical",
@@ -288,7 +288,7 @@
    "qno": "1(c)",
    "marks": 1,
    "compulsory": true,
-   "text": "In stop-and-wait every 4th packet is lost and 15 (fifteen) packets must be delivered. How many transmissions are needed in all?",
+   "text": "A stop-and-wait sender must get 14 packets across a link that drops each third transmission. Work out how many times it has to transmit.",
    "topic": "T14",
    "cluster": "C24",
    "type": "numerical",
@@ -302,7 +302,7 @@
    "qno": "1(d)",
    "marks": 1,
    "compulsory": true,
-   "text": "A server has the domain name www.example.edu. Write the HTTP request that retrieves the document /usr/users/doc. The client accepts MIME version 1 and GIF or JPEG images.",
+   "text": "The host files.example.org keeps a page at /pub/lab/timetable. Write out the GET request a browser would send for it over HTTP/1.1, asking for PNG images or plain text and preferring French.",
    "topic": "T08",
    "cluster": "C13",
    "type": "theory",
@@ -316,7 +316,7 @@
    "qno": "1(e)",
    "marks": 1,
    "compulsory": true,
-   "text": "How many sequence numbers does each of these TCP segments use up? (i) SYN (ii) ACK (iii) SYN+ACK (iv) Data",
+   "text": "For each of these, say how far it advances the sender's sequence number: a FIN, a bare acknowledgement, a SYN, and a segment holding 300 bytes of payload.",
    "topic": "T18",
    "cluster": "C29",
    "type": "theory",
@@ -330,7 +330,7 @@
    "qno": "2(a)",
    "marks": 2.5,
    "compulsory": false,
-   "text": "A browser sends an HTTP request to a web server. The server answers by opening a TCP connection, which takes 8.4 milliseconds (ms) including the RTT. The browser then asks for the site's index file, which refers to 22 (twenty two) more images that the browser must fetch. Taking all other conditions as equal, how much longer does non-persistent HTTP take than persistent HTTP?",
+   "text": "A photo gallery is one base file that embeds 14 pictures, all held on a single server. Each TCP connection takes 6.5 ms to set up, round trip included. With everything else equal, how much time does persistent HTTP save over non-persistent HTTP for the whole page?",
    "topic": "T08",
    "cluster": "C12",
    "type": "numerical",
@@ -358,7 +358,7 @@
    "qno": "3(a)",
    "marks": 2.5,
    "compulsory": false,
-   "text": "Explain how the different packet delays are computed, and say which of them are constant and which vary. Then find the total time to transfer a 1.5MB file, given: the bandwidth is 10Mbps; after each data packet the sender waits one RTT before sending the next; the RTT is 80 ms; a packet carries 1 KB of data; and an initial 2×RTT of handshaking precedes the data.",
+   "text": "Name the components of end-to-end delay in a packet network and mark which stay fixed and which change with load. Then work out how long a 5MB download takes on a 20Mbps path when data goes in 4 KB packets, the sender pauses one RTT of 50 ms after each packet, and a set-up exchange costing 3×RTT comes first.",
    "topic": "T11",
    "cluster": "C02",
    "type": "numerical",
@@ -400,7 +400,7 @@
    "qno": "4(b)",
    "marks": 2.5,
    "compulsory": false,
-   "text": "Node A must send a message of nine (9) packets to node B with a sliding window of size 3 and Go-Back-N (GBN) recovery. All packets are available at once. Every 5th packet that A transmits is lost, but no acknowledgement from B is ever lost. How many packets does A transmit to deliver the message?",
+   "text": "Twelve packets are waiting at sender X for receiver Y. X runs Go-Back-N with three packets allowed in flight. The network discards X's 7th, 14th, 21st (and so on) transmissions but never an acknowledgement. What is the total number of transmissions X makes?",
    "topic": "T15",
    "cluster": "C25",
    "type": "numerical",
@@ -414,7 +414,7 @@
    "qno": "5(a)",
    "marks": 2.5,
    "compulsory": false,
-   "text": "A TCP connection starts with initial sequence number 2171. The client opens it, sends three segments (the second carrying 1000 bytes of data) and then closes the connection. Give the sequence number of each segment the client sends: (i) the SYN segment (ii) the data segment (iii) the FIN segment.",
+   "text": "A client picks 6390 as its initial sequence number. It sends a SYN, then one data segment of 700 bytes, then a FIN. Which sequence number does each of those three segments carry?",
    "topic": "T18",
    "cluster": "C29",
    "type": "numerical",
@@ -442,7 +442,7 @@
    "qno": "1(a)",
    "marks": 1,
    "compulsory": true,
-   "text": "Host M has 9 packets for host N and uses a sliding window of size 3 with Go-Back-N error control. All packets are ready at once. Every 5th packet that M sends is lost, and no acknowledgement from N is lost. How many packets does M send in total?",
+   "text": "An edge router must push 12 queued packets to its neighbour under Go-Back-N, window three. Suppose each seventh transmission is corrupted and dropped but the reverse path is clean. How many transmissions does the router need?",
    "topic": "T15",
    "cluster": "C25",
    "type": "numerical",
@@ -470,7 +470,7 @@
    "qno": "1(c)",
    "marks": 1,
    "compulsory": true,
-   "text": "A client sends 16 bytes of data in a UDP datagram. Calculate the transmission efficiency at the UDP level.",
+   "text": "An application hands UDP a 42-byte reading to send. What share of the resulting datagram is useful data?",
    "topic": "T17",
    "cluster": "C28",
    "type": "numerical",
@@ -512,7 +512,7 @@
    "qno": "2(a)",
    "marks": 2.5,
    "compulsory": false,
-   "text": "Describe each field of the TCP header, with a header figure. A TCP segment is 1 KB long, its header length value is 6 and its sequence number is 3500. The URG flag is 1 and the URG pointer is 45. How many bytes are urgent, and what are their sequence numbers?",
+   "text": "Sketch the TCP header and say what each part is for. One segment is 2 KB long, carries 7 in its header-length field, starts at sequence number 9200 and has URG set with an urgent pointer of 64. Which bytes are urgent?",
    "topic": "T19",
    "cluster": "C30",
    "type": "diagram",
@@ -554,7 +554,7 @@
    "qno": "3(b)",
    "marks": 2.5,
    "compulsory": false,
-   "text": "Both directions use a 1000-byte maximum segment size (MSS). The client numbers its bytes from ISN 50 and the server from ISN 81. The client has 2000 bytes to send and the server has 3000 bytes. Give the full exchange of segments; for each one draw an arrow labelled with its SYN, ACK and FIN bits and its SEQ and ACK values. Assume nothing is lost and that applications read data the moment it arrives.",
+   "text": "Trace a whole TCP session on a timing diagram with all flags, sequence and acknowledgement numbers: the client starts at ISN 340 and uploads 1200 bytes, the server starts at ISN 720 and returns 1800 bytes, and neither side may put more than 600 bytes in one segment. No segment is lost and data is read as soon as it arrives.",
    "topic": "T20",
    "cluster": "C33",
    "type": "trace",
@@ -582,7 +582,7 @@
    "qno": "3(b) [2nd Q3]",
    "marks": 2.5,
    "compulsory": false,
-   "text": "A stop-and-wait link has a 1 Mbps line and needs 20 ms to carry one bit there and back. Compute the bandwidth-delay product, then the link utilization percentage for data packets of 1,000 bits.",
+   "text": "A satellite phone link sends 6,000-bit frames at 4 Mbps with stop-and-wait, and a bit takes 36 ms to go there and come back. Give the bandwidth-delay product and the fraction of time the link does useful work.",
    "topic": "T14",
    "cluster": "C23",
    "type": "numerical",
@@ -840,7 +840,7 @@
   {
    "id": "C30",
    "topic": "T19",
-   "label": "Draw the TCP header format and explain each field (incl. urgent-pointer numericals)",
+   "label": "Sketch the TCP segment header and say what every field does (incl. urgent-pointer numericals)",
    "type": "diagram",
    "effort_min": 30
   },
@@ -913,27 +913,27 @@
    "cluster": "C36"
   },
   {
-   "text": "What is flow control at the transport layer, and how does TCP's version differ from the generic one?",
+   "text": "A slow receiver is being swamped by a quick sender. Which transport mechanism protects it, and what does TCP's byte-counting form of it add?",
    "source": "N_NS_IMP p1",
    "cluster": "C21"
   },
   {
-   "text": "Find the total time to move a 1.5MB file when the link is 10Mbps, the sender waits one RTT after every data packet, the RTT is 80 ms, a packet carries 1 KB and 2×RTT of handshaking comes first.",
+   "text": "How long is a 5MB download on a 20Mbps path if each 4 KB packet waits one round trip of 50 ms before the next, after set-up costing 3×RTT?",
    "source": "N_NS_IMP p1",
    "cluster": "C02"
   },
   {
-   "text": "Why must the sender window stay below 2^m in Go-Back-N ARQ?",
+   "text": "With m-bit numbering, what breaks if Go-Back-N lets 2^m packets be outstanding at once?",
    "source": "N_NS_IMP p1",
    "cluster": "C26"
   },
   {
-   "text": "A probe sits about 9x10^10 m from home. With stop-and-wait on a 64 Mbps point-to-point link, frames of 32 KB and light speed 3x10^8 m/s, what is the channel utilization?",
+   "text": "A relay satellite hangs 3.6x10^7 m up. A stop-and-wait link sends 5,000-byte frames at 10 Mbps and signals cover 3x10^8 m/s. What fraction of the time is the link busy?",
    "source": "N_NS_IMP p1",
    "cluster": "C23"
   },
   {
-   "text": "Explain in detail how SMTP carries your message into a friend's mailbox.",
+   "text": "Follow one message through SMTP from the moment you press send until it sits in your friend's mailbox.",
    "source": "N_NS_IMP p1",
    "cluster": "C16"
   },
@@ -943,7 +943,7 @@
    "cluster": "C32"
   },
   {
-   "text": "Hosts A and B are 20,000 kilometers apart on a direct link of R = 2 Mbps with propagation speed 2.5 x 10^8 m/s. (i) Find the propagation delay. (ii) Find the bandwidth-delay product. (iii) Find the total time to send an 800,000-bit file as one message.",
+   "text": "Two stations 6,000 km apart share a 4 Mbps line on which signals move at 2 x 10^8 m/s. Work out the one-way propagation time, the number of bits in flight, and how long a 600,000-bit report sent in one piece takes to arrive.",
    "source": "N_ns_imp_topics_and_pyqs p2",
    "cluster": "C01"
   },
@@ -958,32 +958,32 @@
    "cluster": "C29"
   },
   {
-   "text": "Node A sends a message of nine packets to node B with a sliding window of size 3 under Go-Back-N. Every 5th packet A transmits is lost (acknowledgements never are). How many packets does A transmit?",
+   "text": "Twelve packets go from P to Q under Go-Back-N with a window of three; the link drops each 7th transmission but never an acknowledgement. Count the transmissions.",
    "source": "N_NS_IMP p1",
    "cluster": "C25"
   },
   {
-   "text": "A TCP connection starts at initial sequence number 2171; the client sends three segments, the second with 1000 bytes of data, then closes. Give the sequence numbers of the SYN, data and FIN segments.",
+   "text": "A client opens with sequence number 6390, sends 700 bytes and closes. Label its SYN, data and FIN segments with their numbers.",
    "source": "N_NS_IMP p1",
    "cluster": "C29"
   },
   {
-   "text": "A UDP header reads 0045 DF00 0058 0000 in hexadecimal. Find the destination and source ports, the data length, and whether a checksum was computed.",
+   "text": "Decode the UDP header D2F0 007B 0038 0000: ports, payload size, and whether a checksum was filled in.",
    "source": "N_NS_IMP p1",
    "cluster": "C28"
   },
   {
-   "text": "A packet-switched network has 2 Gbps of total link capacity and 4 equal links, each carrying 10,000 packets per second of 1500 bytes. Find the overall throughput.",
+   "text": "Five equal links make up 3 Gbps of capacity, and each moves 8,000 packets of 1200 bytes a second. What aggregate rate is actually achieved?",
    "source": "N_NS_IMP p1",
    "cluster": "C03"
   },
   {
-   "text": "With non-persistent HTTP, how does HTTP tell TCP that the end of the message has been reached?",
+   "text": "Under non-persistent HTTP, how does the receiving side learn that a response is complete?",
    "source": "N_ns_imp_topics_and_pyqs p4",
    "cluster": "C11"
   },
   {
-   "text": "Selective Repeat with m = 4 and sending window 8 has Sf = 62, Sn = 67 and Rn = 64. Packet 65 is already acknowledged at the sender; packets 65 and 66 arrived out of order. (i) Which data packets are pending? (ii) Which ACK numbers are pending?",
+   "text": "A Selective Repeat link numbers packets with 5 bits and allows 16 in flight. Right now Sf = 20, Sn = 26 and Rn = 22; the sender already holds the ACK for 23, and 23 and 24 reached the receiver early. List the packets still pending and the ACKs still due.",
    "source": "N_ns_imp_topics_and_pyqs p6",
    "cluster": "C27"
   }

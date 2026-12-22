@@ -13,11 +13,11 @@
    "image_only_pages": 0,
    "blank_pages": 0,
    "lost_pages": [],
-   "chars": 1931,
+   "chars": 1976,
    "garble": 0.02,
    "ocr_conf": 85.0,
    "figures": 0,
-   "stamp": "154446-synthetic|ocr1|v4",
+   "stamp": "158902-synthetic|ocr1|v4",
    "ocr_available": true,
    "quality": "ok"
   },
@@ -34,11 +34,11 @@
    "image_only_pages": 0,
    "blank_pages": 0,
    "lost_pages": [],
-   "chars": 1838,
+   "chars": 1843,
    "garble": 0.02,
    "ocr_conf": 85.0,
    "figures": 0,
-   "stamp": "139498-synthetic|ocr1|v4",
+   "stamp": "137582-synthetic|ocr1|v4",
    "ocr_available": true,
    "quality": "ok"
   }

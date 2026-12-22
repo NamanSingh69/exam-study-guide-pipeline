@@ -231,24 +231,24 @@ VC_P24 = [
     ("1b", 1, "compare", "Why does gradient descent become unstable when the step size is too large?"),
     ("1c", 1, "theory", "Name the smallest network depth that can separate the XOR pattern."),
     ("1d", 1, "theory", "Why are smooth squashing functions chosen as the activation in a layered model?"),
-    ("1e", 1, "numerical", "A set is given as A={0.2/1, 0.4/2, 0.5/4, 0.9/5, 0.3/6, 0.5/7}. State whether it is convex. Justify."),
-    ("2", 5, "numerical", "Consider a universe X of ages X = {5, 15, 25, 35, 45, 55, 65, 75, 85}.\n[table]\nAnswer the following\n"
-     "1. Build the sets named young, adult and senior over X.\n2. Give the support of each set.\n"
-     "3. What is the width of the set young?\n4. Is the set adult normal or subnormal?\n5. What is the core of the set senior?"),
-    ("3", 5, "numerical", "Let M be a set describing how mature a person is at a given age. Its membership rule is\n"
-     "$\\mu_M(x) = \\begin{cases}0, if\\ x \\leq 5\\\\\\left(\\frac{x-5}{20}\\right)^2, if\\ 5 < x \\leq 25\\\\1, if\\ x > 25\\end{cases}$\n"
-     "The universe is X={3, 8, 10, 12, 15, 18, 20, 24, 27, 32}. Find the alpha-cut and the strong alpha-cut for alpha=0.4."),
+    ("1e", 1, "numerical", "A set is given as B={0.3/2, 0.6/4, 0.2/6, 0.8/8, 0.4/10}. State whether it is convex. Justify."),
+    ("2", 5, "numerical", "A table grades room temperatures T = {10, 14, 18, 22, 26, 30, 34} for three labels.\n[table]\nWork through these tasks\n"
+     "1. Read off the sets named cool, mild and hot.\n2. List the temperatures with a nonzero grade in each.\n"
+     "3. How wide is the set mild at grade 0.5?\n4. Does the set cool ever reach a grade of 1?\n5. Which temperatures lie fully inside the set hot?"),
+    ("3", 5, "numerical", "A set R records how steep a road feels for a gradient g in percent. Its membership rule is\n"
+     "$\\mu_R(g) = \\begin{cases}0, if\\ g \\leq 2\\\\\\frac{g-2}{10}, if\\ 2 < g \\leq 12\\\\1, if\\ g > 12\\end{cases}$\n"
+     "Over G={1, 4, 6, 7, 9, 11, 13}, list the members graded at least 0.5 and then those graded above it."),
     ("4a", 2, "diagram", "Sketch the block model of a single artificial unit and mark every unknown parameter."),
-    ("4b", 3, "numerical", "A two-class training set is listed below. Find the weights after the first iteration, starting "
-     "from W=[1 -0.5].\n[table]"),
+    ("4b", 3, "numerical", "A small labelled sample is tabulated here. Starting from W=[0.4 0.6], report the weight vector after one "
+     "training pass.\n[table]"),
     ("5a", 2, "theory", "Write down the learning rule of a linear adaptive unit."),
-    ("5b", 3, "numerical", "With starting weights W=[0.2, 0.3], update the weights for the input X=[-1 -1] when the target is d=-1."),
+    ("5b", 3, "numerical", "A unit holds weights W=[-0.1, 0.5]. Apply one update for the pattern X=[1 -2] whose desired output is d=1."),
     ("6a", 1, "theory", "How does a radial basis layer turn a nonlinearly separable task into a linearly separable one?"),
     ("6b", 4, "numerical", "Use the XOR function with Gaussian basis functions to illustrate your answer."),
     ("7a", 1, "theory", "What is meant by the cooperation step in a self organising map?"),
-    ("7b", 4, "numerical", "A map has two inputs and two output units with initial weights\n"
-     "$W = \\begin{bmatrix}0.2 & 0.3\\\\0.7 & 0.4\\end{bmatrix}$\n"
-     "Find the output unit closest to the input [0.4 0.3] and update its weights with a learning rate of 0.5."),
+    ("7b", 4, "numerical", "Two prototype units compete for a two-feature sample. Their starting weights are stacked as\n"
+     "$W = \\begin{bmatrix}0.9 & 0.1\\\\0.3 & 0.8\\end{bmatrix}$\n"
+     "Name the winner for [0.2 0.6] and move its weights using a step size of 0.3."),
 ]
 VC_P25 = [
     ("1a", 1, "compare", "Compare a living nerve cell with a model unit."),
@@ -256,36 +256,36 @@ VC_P25 = [
     ("1c", 1, "theory", "What does the winner-takes-all learning rule do?"),
     ("1d", 1, "theory", "Which kind of learning does vector coding by prototypes use?"),
     ("1e", 1, "diagram", "Draw a fuzzy set to describe the statement the room is warm, over a continuous temperature axis."),
-    ("2", 5, "numerical", "Two sets are given as P = ((x1, 0.1), (x2, 0.2), (x3, 0.7), (x4, 0.5), (x5, 0.4)) and "
-     "Q = ((x1, 0.9), (x2, 0.6), (x3, 0.3), (x4, 0.2), (x5, 0.8)). Determine the following. "
-     "i) $P_{0.2}$ and $Q_{0.3}$ ii) The support of each set iii) The core of set P iv) Convexity of set Q v) Normality of set P"),
-    ("3", 5, "numerical", "Take the sets L = {(low,1),(medium,0.2),(high,0.5)} and K = {(positive,0.9),(zero,0.4),(negative,0.9)}. "
-     "Form the product relation R = L x K and then the diagonal of $R\\circ R^{T}$."),
+    ("2", 5, "numerical", "Grades of five items in two sets are M = ((a, 0.6), (b, 1.0), (c, 0.4), (d, 0.3), (e, 0.1)) and "
+     "N = ((a, 0.2), (b, 0.5), (c, 0.7), (d, 0.9), (e, 0.6)). Report each of these. "
+     "i) $M_{0.4}$ and $N_{0.6}$ ii) The items with a nonzero grade in M iii) The items fully inside M iv) Whether N has a single peak v) The largest grade in N"),
+    ("3", 5, "numerical", "Let F = {(slow,0.3),(steady,0.8),(fast,0.6)} and G = {(dry,0.7),(damp,0.5),(wet,0.1)}. "
+     "Build the min relation between F and G, then pick out the largest entry in every row."),
     ("4a", 1, "theory", "A single linear unit cannot split classes that are not linearly separable. Justify this."),
-    ("4b", 4, "numerical", "Train the OR function (binary inputs and targets) on one unit with one neuron for one epoch, with "
-     "initial weights and bias w1=0.1, w2=-0.5, b=0.1 and learning rate 0.5."),
-    ("5", 5, "numerical", "Train the AND function (bipolar inputs and targets) on a two-input one-output adaptive unit "
-     "from w1=0.2, w2=0.2, b=0.2 for one epoch with learning rate 0.5."),
-    ("6", 5, "derivation", "Design a radial basis network for a classification task and show that the problem becomes "
-     "linearly separable in the hidden space, taking the XOR function as the example."),
-    ("7", 5, "numerical", "The output layer of a map is a ring of six nodes A to F (dashed links A-B-C-D-E-F-A). Each node has two "
-     "inputs x1 and x2 (not shown). The initial weights are\n[table]\n"
-     "a) Find the winning node for the input x = [2, -4].\nb) Adjust the winning node's weights with a learning rate of 0.5."),
+    ("4b", 4, "numerical", "Teach a lone threshold unit the NAND truth table with 0/1 signals. Run one pass from the starting "
+     "values w1=0.3, w2=0.2, b=-0.4 with a step size of 1."),
+    ("5", 5, "numerical", "Fit the OR truth table, coded as -1 and +1, with an adaptive linear element. Run one pass "
+     "from w1=-0.1, w2=0.3, b=0.1 with a step size of 0.2."),
+    ("6", 5, "derivation", "Build a small network of Gaussian radial units for XNOR and show, from the hidden-layer outputs, "
+     "that a straight line can then tell the two classes apart."),
+    ("7", 5, "numerical", "Five map nodes P to T sit on a line (dashed links P-Q-R-S-T). Every node reads two signals u and v "
+     "(not drawn). Their starting weights are\n[table]\n"
+     "a) Which node wins for the signals [1, 5]?\nb) Update that node and its direct neighbours using a step size of 0.2."),
 ]
 VC_TABLES = {
-    "MS2024B-2": {"header": ["Age", "Young", "Adult", "Senior"],
-                  "rows": [["5", "0", "0", "0"], ["15", "0.2", "0.1", "0"], ["25", "0.8", "0.6", "0"],
-                           ["35", "0.5", "1", "0.1"], ["45", "0.1", "0.7", "0.4"], ["55", "0", "0.3", "0.8"],
-                           ["65", "0", "0.1", "1"], ["75", "0", "0", "1"], ["85", "0", "0", "1"]]},
-    "MS2024B-4b": {"header": ["x1", "x2", "d"], "rows": [["1", "2", "1"], ["-1", "2", "0"]]},
-    "MS2025-7": {"header": ["-", "A", "B", "C", "D", "E", "F"],
-                 "rows": [["w1", "-1", "0", "3", "-2", "3", "4"], ["w2", "2", "4", "-2", "-3", "2", "-1"]]},
+    "MS2024B-2": {"header": ["Temp", "Cool", "Mild", "Hot"],
+                  "rows": [["10", "0.9", "0", "0"], ["14", "0.7", "0.2", "0"], ["18", "0.4", "0.7", "0"],
+                           ["22", "0.1", "1", "0.2"], ["26", "0", "0.6", "0.5"], ["30", "0", "0.1", "0.9"],
+                           ["34", "0", "0", "1"]]},
+    "MS2024B-4b": {"header": ["x1", "x2", "d"], "rows": [["2", "1", "1"], ["1", "-3", "0"]]},
+    "MS2025-7": {"header": ["-", "P", "Q", "R", "S", "T"],
+                 "rows": [["u", "2", "-1", "0", "4", "-3"], ["v", "1", "3", "6", "-2", "0"]]},
 }
 # Q1 rows whose line is missing / garbled in the corpus OCR (the table's row lines were lost); the others read well.
 # value: the corpus line kept (stray tail), or None = the row is absent from the corpus
 VC_LOST = {"MS2024B-1a": None, "MS2024B-1b": None, "MS2024B-1c": "that can separate the XOR pattern.",
            "MS2025-1c": None}
-VC_FIGURE = {"MS2025-7": "Output ring: six nodes A, B, C, D, E, F joined by dashed lines (A-B-C-D-E-F-A)."}
+VC_FIGURE = {"MS2025-7": "Output line: five nodes P, Q, R, S, T joined by dashed lines (P-Q-R-S-T)."}
 VC_PAPERS = [
     ("MS2024B", 2024, "5th Sem, 2024 mid sample (XX3001).pdf", "PYQM_synthetic_2024_mid_sample_XX3001", VC_P24),
     ("MS2025", 2025, "5th Sem, 2025 mid sample (XX3001).pdf", "PYQM_synthetic_2025_mid_sample_XX3001", VC_P25),
