@@ -15,11 +15,11 @@ from the page image, verified by a gate against its own paper, and printed with 
 | | |
 |---|---|
 | Guides built | 12 courses, 3,045 pages (171 to 358 pages each) |
-| Past papers transcribed and gated | 132 papers, 2,310 questions, each printed with its receipt (2,209 also pass the stricter gate of Dec 2026; 101 need a note on OCR noise) |
+| Past papers transcribed and gated | 132 papers, 2,310 questions, each printed with its receipt (2,139 also pass the stricter gate of Dec 2026; 171 need a note on text that OCR misread or read into them) |
 | Executable answer checks | about 2,000, run on every full build |
 | Hard-gate defects in the released guides | 0 |
 | Verbatim gate against tampered banks | 77 of 77 blocked |
-| One-word or one-sign edits to the real questions | 19,208 of 19,870 blocked (96.7%); the gate used for the released guides blocked 7.1% |
+| Single edits to the real questions, by kind | word dropped 97% blocked, "not" added 99.9%, letter changed 99%, letter dropped 83%, last sentence dropped 90%; the gate used for the released guides blocked 7.1% of one-word and one-sign edits |
 | Reviewer rubric, single prompt vs this pipeline | 16/35 to 30/35 on the same trial test bed |
 | Token cost per course | about 250–350 M before the cost refactor, 91–221 M after (agents only; see the case study) |
 
