@@ -271,8 +271,8 @@ expect("stale receipt after a text edit",
 # --- transcribers' real papers: OCR damage the gate must accept, and the limits of that -----------
 # The 11 papers of tx1/tx2/tx3 (from the real bank, or their part files before the merge) plus the trial
 # papers, in subject folder CNX. Stand-in receipts carry no fresh OCR text, except for the questions whose
-# corpus OCR is garbage (tx3: MS2026SP 1a-1e; ES2026SP spreads 3b, 4a, 4b, 5b OR): there the stand-in
-# fresh OCR is the paper's own wording (test_receipts.py checks real fresh OCR end to end).
+# corpus OCR is garbage (tx3: MS2026SP 1a-1e; ES2026SP spreads 3b, 4a, 4b, 5b OR): these carry what receipts.py read
+# from the page (the real receipts' OCR text), never the bank's own words, which would prove nothing.
 PART_IDS = ("ES2018", "ES2019", "ES2022", "ES2023", "MS2019", "MS2020", "MS2023",
             "ES2024", "ES2025", "MS2026SP", "ES2026SP")
 GARBLED = ("MS2026SP-1a", "MS2026SP-1b", "MS2026SP-1c", "MS2026SP-1d", "MS2026SP-1e",
@@ -309,7 +309,7 @@ for pid in PART_IDS:
             q["ocr_fixes"] = "; ".join(x for x in (q.get("ocr_fixes"), NAMED[q["id"]]) if x)
         XB["questions"].append(q)
 XIDS = {q["id"] for q in XB["questions"]}
-PAPER_WORDS = {q["id"]: q["text"] for q in XB["questions"]}      # what the paper itself says
+FRESH = {i: r.get("ocr_text") for i, r in json.loads((REAL / "midsem" / "receipts" / "receipts.json").read_text("utf-8")).items()}
 # the PDFs and manifest too: the gate tells a scanner's OCR text layer (MS2023, ES2024) from a clean one
 _cn_man = json.loads((REAL / "manifest.json").read_text("utf-8"))["files"]      # REAL = CN/work
 _slugs = {p["source_slug"] for p in XB["papers"]}
@@ -323,7 +323,7 @@ for rel in _files:
 def runx(name, bank, rc=1, qid=None, reason=None, receipts_bank=None, matches=None, drop_png=(), want=None,
          fresh=GARBLED):
     """Run the gate on CNX; receipts are made from receipts_bank (default: the merged original). Questions in
-    `fresh` get a stand-in fresh OCR text: always the PAPER's wording, never an edited question's."""
+    `fresh` get the real receipt's OCR of the page, whatever the bank under test says."""
     global fails
     from verify_pyqs import text_sha
     rec = {}
@@ -333,7 +333,7 @@ def runx(name, bank, rc=1, qid=None, reason=None, receipts_bank=None, matches=No
         rec[q["id"]] = {"page": 1, "rect": [0, 0, 100, 20], "match": (matches or {}).get(q["id"], 1.0),
                         "method": "test", "file": f"receipts/{q['id']}.png", "text_sha": text_sha(q.get("text") or "")}
         if q["id"] in fresh:
-            rec[q["id"]].update(ocr_text=PAPER_WORDS[q["id"]], ocr_method="test", ocr_is_ocr=True)
+            rec[q["id"]].update(ocr_text=FRESH[q["id"]], ocr_method="test", ocr_is_ocr=True)
     for qd in drop_png:
         (X / "midsem" / "receipts" / f"{qd}.png").unlink()
     (X / "midsem" / "receipts" / "receipts.json").write_text(json.dumps(rec), "utf-8")
@@ -414,7 +414,7 @@ if {"ES2026SP-1bOR", "ES2025-5a", "MS2026SP-1c", "MS2026SP-Q5", "ES2024-1j"} <= 
     runx("a sub-part dropped from one OR alternative blocks", b, want="its OR alternative (5) carry different marks")
     b = copy.deepcopy(XB); b["questions"] = [q for q in b["questions"] if q["id"] not in ("ES2026SP-3a", "ES2026SP-3b")]
     runx("an OR alternative without its first alternative blocks", b, want="Q3 OR is banked but its first alternative")
-    b = xmod("ES2026SP-1b", text=PAPER_WORDS["ES2026SP-1a"])
+    b = xmod("ES2026SP-1b", text=next(q["text"] for q in XB["questions"] if q["id"] == "ES2026SP-1a"))
     runx("a real duplicate within one alternative still blocks (1(b) := 1(a))", b, qid="ES2026SP-1b",
          reason="duplicates another question")
     # OCR near-misses are excusable, but only with vision + ocr_fixes + receipt
@@ -506,10 +506,6 @@ if all(f.exists() for f in MLP):
             MB["questions"].append(to_table(q) if q["id"] in TABLE_QS else q)
     (M / "manifest.json").write_text(json.dumps({"files": files}), "utf-8")
 
-    def vp_words(q):
-        import verify_pyqs as vpm
-        return vpm.match_text(q)
-
     # OCR noise the gate asks to be named since 2026-12-22 (checked on the page images)
     ml_named = {"ES2025B-5a": "'=0' was '>=0' in OCR", "ES2022B-3": "'1' is noise: '|' read as '1'",
                 "MS2022-1a": "'1' is noise: '(i)' read as '1'"}
@@ -518,7 +514,8 @@ if all(f.exists() for f in MLP):
             q["ocr_fixes"] = "; ".join(x for x in (q.get("ocr_fixes"), ml_named[q["id"]]) if x)
     MLQ = {q["id"]: q for q in MB["questions"]}
     # the file prints model answers under these two questions: only the crop's own OCR shows where a question ends
-    ml_words = {i: vp_words(MLQ[i]) for i in ("MS2025B-2", "MS2025B-4") if i in MLQ}
+    ml_rec = json.loads((ML / "endsem" / "receipts" / "receipts.json").read_text("utf-8"))
+    ml_words = {i: ml_rec[i]["ocr_text"] for i in ("MS2025B-2", "MS2025B-4") if i in MLQ}
 
     def runm(name, bank, rc=1, qid=None, reason=None, receipts_bank=None, matches=None, drop_png=(), want_line=None):
         global fails

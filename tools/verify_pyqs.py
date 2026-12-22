@@ -60,8 +60,13 @@ _FOLD = str.maketrans("i10\u03bc", "llou")  # after casefold: I/i/l/1 -> l, 0 ->
 _SUPER_RE = re.compile("[\u2070\u00b9\u00b2\u00b3\u2074-\u2079]+")
 
 
+# characters that print nothing (joiners, direction marks, variation selectors): "n\u200do\u200dt" reads "not"
+_HIDDEN_RE = re.compile("[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u206f"
+                        "\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff9-\ufffb\U000e0000-\U000e0fff]")
+
+
 def normalize(s):
-    return unicodedata.normalize("NFKC", s or "").translate(_TRANS)
+    return unicodedata.normalize("NFKC", _HIDDEN_RE.sub("", s or "")).translate(_TRANS)
 
 
 def _numcanon(t):
@@ -742,6 +747,7 @@ SIGN_PAIRS = (("<=", "\u2264"), ("=<", "\u2264"), (">=", "\u2265"), ("!=", "\u22
 SIGNS_LEFT = "-+\u00b1<>\u2264\u2265=\u2260~\u2248$\u20b9\u20ac\u00a3^\u221a*/."
 SIGNS_RIGHT = "%\u2030\u00b0^!*/+-=<>\u2264\u2265\u2260\u00b1"
 LABEL_RE = re.compile(r"[(\[]\s*[A-Za-z]{1,4}\s*[)\]]|(?:^|\s)[A-Za-z]{1,3}\s*[).]\s|\bOR\b")
+LINE_LABEL_RE = re.compile(r"\n\W*[A-Za-z]{1,4}\s*[).\]]\s|[(\[]\s*[A-Za-z]{1,4}\s*[)\]]|\bOR\b")
 
 
 def _pack(g):
@@ -795,6 +801,20 @@ def _unit(t):
     return m.group(1).casefold() if m else None
 
 
+def _unit_case(toks, j):
+    """What the case of a unit says: 'b' or 'B' (bits, bytes) and 'm' or 'M' (milli, mega; only after a number). None
+    where it says nothing (another word, or a unit in capitals throughout, 'MBPS')."""
+    raw = re.sub(r"^[\d.,]+", "", toks[j].raw)
+    after = raw != toks[j].raw or j and toks[j - 1].crit == "number" and not toks[j].pre.strip()
+    if len(raw) > 2 and raw.isupper():
+        return None
+    m = re.fullmatch(r"([KMGTPkmgtp]?i?)([bB])(?:ps|/?s)?", raw)
+    if m and (after or m.group(1)):
+        return (m.group(1)[:1] if m.group(1)[:1] in ("m", "M") else "") + m.group(2)
+    m = re.fullmatch(r"([mM])(?:[WVAJ]|Hz)", raw)
+    return m.group(1) if m and after else None
+
+
 def same_signs(a, b, ocr):
     """OCR may lose or add a lone '=' ('m = 3' read as 'm 3'); every other sign counts."""
     return all(x is None or y is None or x == y or ocr and {x, y} == {"=", ""} for x, y in zip(a, b))
@@ -809,6 +829,57 @@ def _atoms(toks, a, b):
         if k < b:
             out.append((toks[k].raw, k))
     return out
+
+
+GREEK = "\u0391-\u03a9\u03b1-\u03c9\u03d0-\u03f6"
+OPERATORS = "<>\u2264\u2265\u2260+*\u00f7\u00b1=|\u2208\u2209\u2282\u2286\u222a\u2229\u2227\u2228\u00ac\u2192\u2190\u2194\u21d2\u2200\u2203\u221a\u221e\u2211\u220f/-"
+SYMBOL_RE = re.compile(rf"[A-Za-z{GREEK}]|[{re.escape(OPERATORS)}]")
+# what OCR prints for a symbol it cannot read; anything else in its place is another symbol
+OCR_SHAPES = ["l1Ii|!", "0OoQ\u03b8\u0398\u03c3", "5Ss", "2Zz", "8B\u03b2", "xX*\u00d7", "vV\u2228", "aA\u03b1\u2200\u2227", "uU\u03bc", "wW\u03c9",
+              "pP\u03c1", "yY\u03b3", "nN\u03b7", "eE\u03b5\u2203\u2211", "kK\u03ba", "cC", "tT\u03c4", "jJ", "mM"]
+OCR_GREEK = {"\u03bb": "A2a4XxhiN", "\u03bc": "uplHwyj4n", "\u03b1": "aoxcq0", "\u03b2": "BfpP86", "\u03b4": "85d6oS", "\u03b8": "0O68@9Q", "\u03c3": "oc0OGa",
+             "\u03b3": "yYvV", "\u03b5": "eEcs", "\u03b7": "nN", "\u03c0": "nmTa", "\u03c6": "0Oo9dpg@", "\u03c9": "wWo0", "\u03c4": "tTr",
+             "\u2211": "Y2EX>", "\u221a": "vVNJ", "\u2208": "eEcC", "\u2264": "S$s", "\u2265": "2z", "\u2192": "-", "\u2229": "nNMm", "\u222a": "uUyV"}
+
+
+def _gap(toks, k):
+    """The text before token k (k = len(toks): the text after the last one)."""
+    return toks[k].pre if k < len(toks) else (toks[-1].post if toks else "")
+
+
+def _parts(toks, a, b):
+    """[(text, token index or None, (gap, position) of a single letter or operator or None)] strictly between tokens a
+    and b. A hyphen or slash is an operator only between single letters or brackets, and an operator that touches a
+    number belongs to the number's own check (same_signs)."""
+    out = []
+    for k in range(a + 1, b + 1):
+        g = _pack(_gap(toks, k))
+        lead = re.match(r"[\s" + re.escape(SIGNS_RIGHT) + "]*", g).end() if k and toks[k - 1].crit == "number" else 0
+        tail = len(g) - len(re.search(r"[\s" + re.escape(SIGNS_LEFT) + "]*$", g).group(0)) \
+            if k < len(toks) and toks[k].crit == "number" else len(g)
+        for m in SYMBOL_RE.finditer(g):
+            x = m.group(0)
+            if x in OPERATORS and not lead <= m.start() < tail:
+                continue
+            if x in "-/":
+                left, right = g[:m.start()].rstrip()[-1:], g[m.end():].lstrip()[:1]
+                if not ((left.isalpha() or left in tuple(")]}")) and (right.isalpha() or right in tuple("([{"))):
+                    continue
+            out.append((x, None, (k, m.start())))
+        if k < b:
+            out.append((toks[k].raw, k, None))
+    return out
+
+
+def _alike(a, b, ocr):
+    """3 = the same letter, operator or word, 2 = an OCR shape of it, 0 = another one."""
+    if a == b:
+        return 3
+    if len(a) > 1 or len(b) > 1:
+        return 3 if (a.casefold().translate(_FOLD) == b.casefold().translate(_FOLD) if ocr else a.casefold() == b.casefold()) else 0
+    if not ocr:
+        return 0
+    return 2 if any(a in g and b in g for g in OCR_SHAPES) or b in OCR_GREEK.get(a, "") or a in OCR_GREEK.get(b, "") else 0
 
 
 def _skeleton(s, ocr):
@@ -876,7 +947,8 @@ class Reading:
                     sk = _skeleton(s, ocr)
                     if len(sk) >= 2 and sk in runs and any(k is not None for _x, k in qa[p:r + 1]):
                         c0, c1 = runs[sk]
-                        if not (r == p and c0 == c1 and _real_swap(qa[p][0], ca[c0][0])):
+                        neg = [any(x.casefold() in NEG_WORDS for x, _k in z) for z in (qa[p:r + 1], ca[c0:c1 + 1])]
+                        if not (r == p and c0 == c1 and _real_swap(qa[p][0], ca[c0][0])) and neg[0] == neg[1]:
                             hit = (r, c0, c1)
                 if hit:
                     self.joined_q |= {k for _x, k in qa[p:hit[0] + 1] if k is not None}
@@ -884,6 +956,66 @@ class Reading:
                     p = hit[0] + 1
                 else:
                     p += 1
+
+    def symbols(self):
+        """(the question's letters and operators that this reading shows, {(gap, position)}; what it prints instead of
+        the others, {(gap, position): text}; letters and operators that only the paper has, {(gap, letter)})."""
+        shown, instead, extra = set(), {}, set()
+        n, keys = len(self.qt), self.keys
+        if not keys:
+            return shown, instead, extra
+        ends = [(-1, max(-1, self.exact[keys[0]] - keys[0] - 6))] + [(i, self.exact[i]) for i in keys]
+        ends.append((n, min(len(self.toks), self.exact[keys[-1]] + n - keys[-1] + 6)))
+        for (x, cx), (y, cy) in zip(ends, ends[1:]):
+            qa = _parts(self.qt, x, y)
+            mine = [p for p, a in enumerate(qa) if a[2]]
+            tight = x >= 0 and y < n and y == x + 1 and cy == cx + 1 and "\n" not in _gap(self.toks, cy) and CUT not in _gap(self.qt, y)
+            if not mine and not tight or cy <= cx:
+                continue
+            ca = _parts(self.toks, cx, cy)[:200]
+            ocr = any(t.ocr and not t.strict for t in self.toks[max(cx, 0):cy + 1])
+            best = [[0] * (len(ca) + 1) for _ in range(len(qa) + 1)]
+            for p in range(len(qa) - 1, -1, -1):
+                for r in range(len(ca) - 1, -1, -1):
+                    e = _alike(qa[p][0], ca[r][0], ocr)
+                    best[p][r] = max(best[p + 1][r], best[p][r + 1], e + best[p + 1][r + 1] if e else 0)
+            p = r = 0
+            took = set()
+            while p < len(qa) and r < len(ca):
+                e = _alike(qa[p][0], ca[r][0], ocr)
+                if e and best[p][r] == e + best[p + 1][r + 1]:
+                    if qa[p][2]:
+                        shown.add(qa[p][2])
+                    took.add(r); p += 1; r += 1
+                elif best[p][r] == best[p + 1][r]:
+                    p += 1
+                else:
+                    r += 1
+            # a letter run into its neighbour ('A is' read as 'Ais', 'A|B' as 'A1B')
+            runs = set()
+            for r in range(len(ca)):
+                w = ""
+                for u in range(r, min(len(ca), r + 6)):
+                    if ca[u][0] in OPERATORS and ca[u][0] != "|":
+                        break
+                    w += ca[u][0].replace("|", "l")
+                    runs.add(_skeleton(w, ocr))
+            for p in mine:
+                if qa[p][2] in shown or qa[p][0] in OPERATORS and qa[p][0] != "|":
+                    continue
+                for a in range(max(0, p - 5), p + 1):
+                    for b in range(p + 1, min(len(qa), a + 6) + 1):
+                        run = [z[0] for z in qa[a:b]]
+                        if len(run) > 1 and not any(z in OPERATORS and z != "|" for z in run) \
+                                and _skeleton("".join(run).replace("|", "l"), ocr) in runs:
+                            shown.add(qa[p][2])
+            said = " ".join(z[0] for r, z in enumerate(ca) if r not in took)[:24]
+            for p in mine:
+                if qa[p][2] not in shown:
+                    instead[qa[p][2]] = said or "nothing"
+            if tight:
+                extra |= {(y, z[0]) for r, z in enumerate(ca) if r not in took and z[2]}
+        return shown, instead, extra
 
     def there(self, i):
         """What this reading shows at question token i, for the message."""
@@ -918,16 +1050,18 @@ class Reading:
         toks, head, tail = self.toks, [], []
         lo, hi = self.exact[self.keys[0]], self.exact[self.keys[-1]]
         page = toks[hi].page
+        # where the reading keeps its printed lines a label starts a line: 'C. Justify' or 'n) time' inside one is text
+        label = LINE_LABEL_RE if any("\n" in t.pre for t in toks) else LABEL_RE
         if self.keys[-1] == len(self.qt) - 1 and CUT not in self.qt[-1].post:
             for j in range(hi + 1, min(len(toks), hi + 13)):
-                if LABEL_RE.search(toks[j].pre) or toks[j].page != page or toks[j].furn or _label(toks[j]) \
+                if label.search(toks[j].pre) or toks[j].page != page or toks[j].furn or _label(toks[j]) \
                         or toks[j].crit == "number" and re.match(r"['\"\s]*[.?!)\]]", toks[j].pre):
                     break
                 tail.append(j)
         page = toks[lo].page
         if self.keys[0] == 0 and CUT not in self.qt[0].pre:
             for j in range(lo - 1, max(-1, lo - 13), -1):
-                if LABEL_RE.search(toks[j + 1].pre) or toks[j].page != page or toks[j].furn or _label(toks[j]) \
+                if label.search(toks[j + 1].pre) or toks[j].page != page or toks[j].furn or _label(toks[j]) \
                         or toks[j].crit == "number" and j and toks[j - 1].raw in ("No", "NO", "Question", "QUESTION"):
                     break
                 head.insert(0, j)
@@ -946,7 +1080,8 @@ def _wordy(t, vocab=()):
             return False                              # a rule or table border at a line's edge
         return bool(re.fullmatch(r"\d+(?:\.\d+)?(?:st|nd|rd|th)?", t.plain))
     return t.raw.replace("'", "").isalpha() and (
-        len(t.raw) >= 4 or not t.ocr or t.strict or t.plain in NEG_WORDS or t.plain in UNITS or t.plain in vocab)
+        len(t.raw) >= 4 or not t.ocr or t.strict or t.plain in NEG_WORDS or t.plain in UNITS
+        or t.plain in PROSE or t.plain in vocab)
 
 
 def foreign_runs(s):
@@ -961,6 +1096,21 @@ def foreign_runs(s):
     return out
 
 
+def _noted_forms(q):
+    """What ocr_fixes quotes as the question's own form, without spaces: (single letters and operators with how often
+    they are noted, longer forms). A longer form counts only where it stands in the question."""
+    singles, longer = collections.Counter(), []
+    for clause in re.split(r"[;,]\s", normalize(q.get("ocr_fixes") or "")):
+        ours = re.split(r"\bwas\b|\bwere\b", clause)[0]
+        for m in QUOTED_RE.finditer(ours):
+            w = re.sub(r"\s", "", _pack(m.group(1) or m.group(2)))
+            if len(w) == 1:
+                singles[w] += 1
+            elif w:
+                longer.append(w)
+    return singles, longer
+
+
 def named_words(q):
     """(words ocr_fixes names, words it names inside quotes)."""
     fx = normalize(q.get("ocr_fixes") or "")
@@ -968,22 +1118,59 @@ def named_words(q):
     return quoted | {t.plain for t in tokenize(fx) if t.plain not in FIX_PROSE}, quoted
 
 
-LEFT_OUT_RE = re.compile(r"left out|omitted|removed|not part|noise|belongs? to|figure|margin|twice", re.I)
+LEFT_OUT_RE = re.compile(r"left out|omitted|removed|not part|noise|belongs? to|figure|margin|marks", re.I)
+PLACE_RE = re.compile(r"\b(after|before) (?:'([^']+)'|\"([^\"]+)\")")
+TIMES_RE = re.compile(r"\((\d+) times\)")
 
 
-def named_left_out(q):
-    """Paper words that ocr_fixes accounts for although the question lacks them: the paper's side of "'x' was 'y'"
-    that is not in x, and what a clause says was left out ("'16', '14' belong to the figure")."""
-    out = set()
-    for clause in re.split(r";\s", normalize(q.get("ocr_fixes") or "")):
-        parts = re.split(r"\bwas\b|\bwere\b", clause)
-        if len(parts) > 1:
-            ours = {t.plain for t in tokenize(parts[0])}
-            out |= {t.plain for x in parts[1:] for m in QUOTED_RE.finditer(x)
-                    for t in tokenize(m.group(1) or m.group(2))} - ours
-        if LEFT_OUT_RE.search(clause):
-            out |= {t.plain for m in QUOTED_RE.finditer(clause) for t in tokenize(m.group(1) or m.group(2))}
-    return out
+class LeftOut:
+    """Paper words that ocr_fixes accounts for although the question lacks them. A clause names each one, says why, and
+    where: "'5' after 'any two' is a marks number, left out". It excuses as many as it names ("(3 times)"), at that
+    place only, and never a negation. The paper's side of "'x' was 'y'" is excused beside x."""
+
+    def __init__(self, q, qt):
+        self.qt, self.items = qt, []                   # [word, how many, side, plain word it stands beside]
+        for clause in re.split(r";\s", normalize(q.get("ocr_fixes") or "")):
+            parts = re.split(r"\bwas\b|\bwere\b", clause)
+            if len(parts) > 1:
+                ours = [t.plain for t in tokenize(parts[0])]
+                for m in QUOTED_RE.finditer(" ".join(parts[1:])):
+                    self.items += [[t.plain, 1, "beside", w] for t in tokenize(m.group(1) or m.group(2))
+                                   if t.plain not in ours for w in ours[:1]]
+            place = PLACE_RE.search(clause)
+            if not LEFT_OUT_RE.search(clause) or not place:
+                continue
+            words = re.findall(r"[^\W_]+(?:'[A-Za-z]+)?", place.group(2) or place.group(3))
+            if not words:
+                continue
+            times = TIMES_RE.search(clause)
+            rest = clause[:place.start()] + clause[place.end():]
+            for m in QUOTED_RE.finditer(rest):
+                w = (m.group(1) or m.group(2)).strip()
+                near = _plain(words[-1] if place.group(1) == "after" else words[0])
+                self.items += [[x, int(times.group(1)) if times else 1, place.group(1), near]
+                               for x in ([w] if len(w) == 1 and not w.isdigit() else [t.plain for t in tokenize(w)])]
+
+    def __call__(self, word, x, y):
+        """True (and one use of the note is spent) if the paper's word, printed between the question's tokens x and y,
+        is noted as left out there."""
+        if word in NEG_WORDS:
+            return False
+        sides = {"after": range(max(x, 0), min(y, len(self.qt))), "before": range(max(x + 1, 0), min(y + 1, len(self.qt)))}
+        for it in self.items:
+            if it[0] != word or it[1] < 1:
+                continue
+            near = [self.qt[i] for side in (("after", "before") if it[2] == "beside" else (it[2],)) for i in sides[side]]
+            gaps = " ".join(_gap(self.qt, i) for i in range(max(x, 0), min(y + 1, len(self.qt) + 1)))
+            if any(t.plain == it[3] for t in near) or len(it[3]) == 1 and re.search(rf"\b{re.escape(it[3])}\b", gaps, re.I):
+                it[1] -= 1
+                return True
+        return False
+
+
+def _plain(w):
+    w = w.casefold().replace("'", "")
+    return _numcanon(w) if any(c.isdigit() for c in w) else w
 
 
 def check_evidence(q, qt, one, two, may_name, vocab=()):
@@ -995,11 +1182,16 @@ def check_evidence(q, qt, one, two, may_name, vocab=()):
     named, quoted = named_words(q)
     fixes = re.sub(r"\s", "", _pack(normalize(q.get("ocr_fixes") or "")))
     maths = re.sub(r"\s", "", _pack(normalize(" ".join(x for _a, _b, x in math_spans(q.get("text") or "")[0]))))
+    gone = LeftOut(q, qt) if may_name else (lambda *_a: False)
     clean = any(not t.ocr or t.strict for r in (one, two) if r is not None for t in r.a["window"][:1])
 
-    def excused(t):
-        if t.plain in NEG_WORDS:
-            return may_name and not clean and t.plain in quoted
+    def excused(i, t):
+        there = _plain(one.there(i))
+        if t.plain in NEG_WORDS:                       # the paper must print something there, misread
+            return may_name and not clean and t.plain in quoted and there != "nothing"
+        # another word of the course, legible in that place and not in the note: a swap, not a misread
+        if len(there) >= 4 and there in vocab and there not in named and there != "nothing" and not _lev_le(there, t.plain, 2):
+            return False
         return may_name and t.plain in named
 
     bad = []
@@ -1010,7 +1202,7 @@ def check_evidence(q, qt, one, two, may_name, vocab=()):
         if two is not None and (i in two.exact or i in two.joined_q):
             continue
         judged.add(one.a["subs"].get(i))
-        if excused(t):
+        if excused(i, t):
             notes.append(f"'{t.raw}' for '{one.there(i)}' (ocr_fixes; see the receipt)")
         else:
             bad.append(f"'{t.raw}' (the paper has '{one.there(i)}')")
@@ -1033,9 +1225,50 @@ def check_evidence(q, qt, one, two, may_name, vocab=()):
                 notes.append(f"sign at '{show[0]}' (ocr_fixes; see the receipt)")
             else:
                 reasons.append(f"sign changed at a number: '{show[0]}' (the paper has '{show[1]}')")
+    for i, t in enumerate(qt):
+        seen = [(r, r.exact[i]) for r in (one, two) if r is not None and i in r.exact]
+        u = _unit_case(qt, i)
+        if u and seen and all(_unit_case(r.toks, j) not in (None, u) for r, j in seen):
+            reasons.append(f"unit changed: '{t.raw}' (the paper has '{seen[0][0].toks[seen[0][1]].raw}')")
+        if t.crit != "number":
+            continue
         u = _unit(t)
         if u and seen and all(_unit(r.toks[j]) not in (None, u) for r, j in seen):
             reasons.append(f"unit changed: '{t.raw} {u}' (the paper has '{t.raw} {_unit(seen[0][0].toks[seen[0][1]])}')")
+    # single letters and the operators between them
+    views = [r.symbols() for r in (one, two) if r is not None]
+    shown = set().union(*(v[0] for v in views))
+    odd = {}
+    for v in views:
+        for key, said in v[1].items():
+            if key not in shown:
+                odd.setdefault(key, said)
+    flat, at = "", {}
+    for k in range(len(qt) + 1):
+        g = _pack(_gap(qt, k))
+        for z, ch in enumerate(g):
+            at[(k, z)] = len(flat)
+            flat += "" if ch.isspace() else ch
+        flat += qt[k].raw if k < len(qt) else ""
+    singles, longer = _noted_forms(q) if may_name else (collections.Counter(), [])
+    wrong = []
+    for (k, z), said in sorted(odd.items()):
+        x, pos = _pack(_gap(qt, k))[z], at[(k, z)]
+        if any(flat.startswith(w, o) for w in longer for o in range(max(0, pos - len(w) + 1), pos + 1)):
+            notes.append(f"'{x}' for '{said}' (ocr_fixes; see the receipt)")
+        elif singles[x]:
+            singles[x] -= 1
+            notes.append(f"'{x}' for '{said}' (ocr_fixes; see the receipt)")
+        else:
+            word = qt[k - 1].raw + " " if k else ""
+            wrong.append(f"'{x}' after '{word.strip()}' (the paper has '{said}')")
+    if wrong:
+        reasons.append(f"{len(wrong)} letter(s) or operator(s) the paper does not show: " + ", ".join(wrong[:6]))
+    lost = set.intersection(*(v[2] for v in views)) if views else set()
+    lost = [(k, x) for k, x in sorted(lost) if not any(o[0] == k for o in odd) and not gone(x, k - 1, k)]
+    if lost:
+        reasons.append(f"{len(lost)} letter(s) or operator(s) of the paper missing: "
+                       + ", ".join(f"'{x}' after '{qt[k - 1].raw}'" for k, x in lost[:6]))
     # another script
     have = {w for r in (one, two) if r is not None for x in r.toks for w in foreign_runs(x.pre + " " + x.post)}
     strange = [w for w in foreign_runs(match_text(q)) if w not in have]
@@ -1043,28 +1276,28 @@ def check_evidence(q, qt, one, two, may_name, vocab=()):
         reasons.append(f"text in another script that the paper does not have: {' '.join(strange[:4])}")
     # paper words the question lacks: both readings must show them
     left, other = [], None
-    gone = named_left_out(q) if may_name else set()
     if two is not None:
         h2, t2 = two.beyond()
         other = collections.Counter(two.toks[j].fold for j, _x, _y, _c in two.left_out())
         ends2 = [{two.toks[j].fold for j in h2}, {two.toks[j].fold for j in t2}]
     # the labels and numbers inside a figure are recorded in the question's "figure" note, not in its text
     fig = {t.fold for t in tokenize(str(q.get("figure") or ""))} - {t.translate(_FOLD) for t in NEG_WORDS} if may_name else set()
-    for j, _x, _y, kind in one.left_out():
+    for j, x, y, kind in one.left_out():
         c = one.toks[j]
         # in the OCR of a table, a formula or a recorded figure only a word the course uses is surely prose
         prose = c.plain in NEG_WORDS or len(c.plain) >= 4 and c.plain in vocab
         if (kind == "cut" or kind == "block" and fig) and not prose or kind == "block" and c.fold in fig:
             continue
-        if not (_wordy(c, vocab) or kind == "line" and c.raw.isalpha()) or c.furn or c.plain in gone or j in judged:
+        if not (_wordy(c, vocab) or kind == "line" and c.raw.isalpha()) or c.furn or j in judged:
             continue
         if other is not None:
             if not other[c.fold]:
                 continue
             other[c.fold] -= 1
-        elif c.ocr and any("\n" in x.pre for x in one.toks[one.exact[_x] + 1:one.exact[_y] + 1]):
+        elif c.ocr and any("\n" in t.pre for t in one.toks[one.exact[x] + 1:one.exact[y] + 1]):
             continue           # one OCR reading only: it cannot tell a lost word from a margin or figure at a line's end
-        left.append((j, c))
+        if not gone(c.plain, x, y):
+            left.append((j, c))
     for k, side in enumerate(one.beyond()):
         for j in (side if k else reversed(side)):
             c = one.toks[j]
@@ -1072,9 +1305,10 @@ def check_evidence(q, qt, one, two, may_name, vocab=()):
                 break
             if c.fold in fig and "\n" in (one.toks[j].pre if k else one.toks[j].post) + one.toks[j].pre:
                 break                                  # the figure starts (or ends) here
-            if _wordy(c, vocab) and not c.pipe and c.plain not in gone and (two is None or c.fold in ends2[k]):
+            if _wordy(c, vocab) and not c.pipe and (two is None or c.fold in ends2[k]) \
+                    and not gone(c.plain, *((len(qt) - 1, len(qt)) if k else (-1, 0))):
                 left.append((j, c))
-    return reasons, notes, left
+    return reasons, notes, left, gone
 
 
 # ----------------------------------------------------------------------------- the gate
@@ -1123,6 +1357,100 @@ def question_words(q):
     return " " + " ".join([t.fold for t in tokenize(q.get("text") or "")] + own) + " ", set(own), letters
 
 
+# a printed line that ends the question: a worked answer, a section heading, a general instruction, a page's end
+LOOSE_STOP = re.compile(r"^\W*(?:sol|soln|ans|solution|answers?\s*:|section|group|part)\b|\bcandidates\b|\banswer (?:any|all)\b"
+                        r"|\battempt \w+ one\b|\bquestion each\b|\bone each from\b|\bto be university\b|\bpaper consists\b|\bfull marks\b|\bsemester\b|\bturn over\b", re.I)
+# a line of prose has one of these: figure labels, table cells and OCR of a drawing do not
+PROSE = frozenset("""the is are was be to of in for with and what why how when where which who if not that this it its your you
+ by on as an from at or explain justify discuss describe define find show draw state compare calculate compute write give list
+ determine derive prove differentiate illustrate mention assume consider also using use suitable example""".split())
+
+
+def _lines(toks):
+    out = []
+    for j, t in enumerate(toks):
+        if not out or "\n" in t.pre or t.page != toks[j - 1].page or t.strict != toks[j - 1].strict:
+            out.append([])
+        out[-1].append(j)
+    return out
+
+
+def loose_ends(toks, placed, by_id, vocab):
+    """[(question id, 'after' or 'before', words)]: printed lines right after a question's matched text, or between its
+    label and its first word, that no question of the paper has. A line is a question's own when that one question has
+    most of its word pairs (the page may hold two readings, so positions do not decide). placed: {id: (metrics)}."""
+    lines, at = _lines(toks), {}
+    for k, ln in enumerate(lines):
+        at.update((j, k) for j in ln)
+    pairs = []
+    for q in by_id.values():
+        f = [t.fold for t in tokenize(" ".join([str(q.get("text") or ""), str(q.get("figure") or ""), json.dumps(q.get("table") or "")]))]
+        pairs.append((set(zip(f, f[1:])), set(f)))
+
+    def words(js):
+        return [toks[j] for j in js if toks[j].raw.isalpha() and _wordy(toks[j], vocab) and not toks[j].furn]
+
+    def owned(js):
+        f = [toks[j].fold for j in js]
+        two = list(zip(f, f[1:]))
+        return any(sum(x in ps for x in two) >= 0.5 * len(two) if len(two) > 1 else set(f) <= ws for ps, ws in pairs)
+
+    def loose(js):
+        w = words(js)
+        real = [j for j in js if not toks[j].furn]
+        sure = [t for t in w if t.plain in PROSE or t.plain in vocab]
+        return w if len(sure) >= 2 and 2 * len(w) >= len(real) and any(t.plain in PROSE for t in w) else []
+
+    def text(js):
+        return "".join(toks[j].pre + toks[j].raw for j in js).strip()
+
+    out = []
+    for qid, met in placed.items():
+        (lo, hi), q, gone = met["placed"], by_id[qid], met.get("gone")
+        n = len(gone.qt) if isinstance(gone, LeftOut) else 0
+
+        def keep(js, x, y):
+            return [t.raw for t in loose(js) if not (n and gone(t.plain, x, y))]
+        found = []
+        k = at[hi]
+        rest = [j for j in lines[k] if j > hi]
+        for js in [rest] + lines[k + 1:k + 9]:
+            if not js:
+                continue
+            if toks[js[0]].strict != toks[hi].strict or js is not rest and LOOSE_STOP.search(text(js)) or len(js) > 1 and owned(js):
+                break
+            found += keep(js, n - 1, n)
+        if found:
+            out.append((qid, "after", found))
+        # before: only up to the question's own label
+        lab = own_label(q.get("qno", ""))
+        num = re.match(r"\s*Q?\s*(\d+)", str(q.get("qno", "")), re.I)
+        marks = [re.escape(x) for x in (lab, num and num.group(1)) if x]
+        if not marks:
+            continue
+        start = re.compile(r"^\W{0,3}(?:Q\s*\.?\s*)?(?:" + "|".join(marks) + r")\s*[.):\]}]", re.I)
+        k, found = at[lo], []
+        for back in range(5):
+            if k - back < 0:
+                break
+            js = [j for j in lines[k - back] if j < lo]
+            whole = lines[k - back]
+            if back and (LOOSE_STOP.search(text(whole)) or len(whole) > 1 and owned(whole)):
+                break
+            found = keep(js, -1, 0) + found
+            if start.match(text(whole)):
+                if found:
+                    out.append((qid, "before", found))
+                break
+    return out
+
+
+def own_label(qno):
+    """The sub-part label of '1(a)' or '5 (ii)', or None."""
+    m = re.match(r"\s*Q?\s*\d+\s*[.(]?\s*\(?\s*([ivx]+|[a-z])\s*\)", str(qno), re.I)
+    return m.group(1).lower() if m else None
+
+
 def check_question(q, ctoks, ckey, receipt_ok=False, rescue=False, second=None, vocab=()):
     """Text checks of one question against its paper's tokens. Returns (metrics, reasons, notes).
 
@@ -1162,7 +1490,8 @@ def check_question(q, ctoks, ckey, receipt_ok=False, rescue=False, second=None, 
             _CACHE[k] = assess(qt, toks, align(qt, toks, extra=2 * len(tokenize(" ".join(cells)))), ordered_only=ordered)
         return _CACHE[k]
     a = read(ctoks, ckey, rescue)
-    met = {"tok": a["tok"], "tri": a["tri"], "n": len(qt), "lo": a["lo"], "hi": a["hi"],
+    sure = a["aligned"] and a["tok"] >= TOK_MIN
+    met = {"placed": (a["lo"], a["hi"]) if sure else None, "tok": a["tok"], "tri": a["tri"], "n": len(qt), "lo": a["lo"], "hi": a["hi"],
            "cpos": {cj for cj, _e in a["aligned"].values()}}
     if a["tok"] < TOK_MIN:
         reasons.append(f"only {a['tok']:.0%} of its tokens found in the paper (need {TOK_MIN:.0%})")
@@ -1173,7 +1502,7 @@ def check_question(q, ctoks, ckey, receipt_ok=False, rescue=False, second=None, 
     fix_toks = {t.plain for t in tokenize(q.get("ocr_fixes") or "")}
     if a["aligned"]:            # verbatim means: only OCR damage fixed, and every fix has evidence
         two = Reading(qt, second[0], read(second[0], second[1], False)) if second and second[0] else None
-        r2, n2, met["left"] = check_evidence(q, qt, Reading(qt, ctoks, a), two, vision and receipt_ok, vocab)
+        r2, n2, met["left"], met["gone"] = check_evidence(q, qt, Reading(qt, ctoks, a), two, vision and receipt_ok, vocab)
         reasons += r2
         notes += n2
     ocr_window = bool(a["window"]) and all(t.ocr and not t.strict for t in a["window"])
@@ -1389,7 +1718,8 @@ def run(subject, scope, show_all=False, out=print):
                 if receipt_ok and isinstance(rec.get("ocr_text"), str) and rec["ocr_text"].strip():
                     mk = pmarks.get(pid, set())
                     fresh = (mark_margin(tokenize(strip_marks(rec["ocr_text"], mk), ocr=bool(rec.get("ocr_is_ocr", True))),
-                                         mk, totals.get(pid)), "receipt:" + text_sha(rec["ocr_text"]))
+                                         mk, totals.get(pid)),
+                             f"receipt:{text_sha(rec['ocr_text'])}:{bool(rec.get('ocr_is_ocr', True))}:{sorted(mk)}")
                 met, r2, notes = check_question(q, ctoks[pid], ckeys[pid], receipt_ok, second=fresh, vocab=vocab)
                 if r2 and fresh:
                     # the corpus OCR is damaged here: run the SAME checks on receipts.py's fresh 300 dpi OCR
@@ -1405,7 +1735,7 @@ def run(subject, scope, show_all=False, out=print):
                         # the corpus alignment failed, so its positions are stray: they must not take part
                         # in the duplicate check (that would block it, or a neighbour, as a copy). A rescued
                         # question is checked for copies by its text and its receipt region instead.
-                        met = dict(met, tok=m2["tok"], tri=m2["tri"], cpos=set(), left=m2.get("left"),
+                        met = dict(met, tok=m2["tok"], tri=m2["tri"], cpos=set(), left=m2.get("left"), gone=m2.get("gone"),
                                    left_in=rt,
                                    rescued=(rec.get("page"), tuple(rec.get("rect") or ()),
                                             " ".join(t.fold for t in rt)))
@@ -1490,6 +1820,16 @@ def run(subject, scope, show_all=False, out=print):
                          and not (len(t.fold) >= 4 and t.fold in "".join(said[qid][2]))]
             if out_:
                 row[2].append(f"{len(out_)} word(s) of the paper missing from the question: {' '.join(out_[:12])}")
+
+    # printed text between two questions that no question has: a dropped ending or beginning. The receipt cannot show
+    # it (its crop follows the question's own text), so the corpus alone decides.
+    for pid, qs in per_paper.items():
+        if pid not in ctoks:
+            continue
+        placed = {r[0]: r[1] for r in rows if r[0] in metrics and metrics[r[0]][0] == pid and r[1].get("placed")}
+        for qid, side, words in loose_ends(ctoks[pid], placed, {str(q.get("id")): q for q in qs}, vocab):
+            next(r for r in rows if r[0] == qid)[2].append(
+                f"{len(words)} word(s) printed {side} it that no question has: {' '.join(words[:12])}")
 
     # papers
     summaries = {}

@@ -202,5 +202,92 @@ for name, paper, bank in [
 case("British spelling when the paper prints the American one", False, edit("Which frames", "Which colour frames"),
      paper=edit("Which frames", "Which color frames"))
 
+# ---- round 2: single letters, operators, the case of a unit, exact notes, characters that print nothing
+SYM = ("A graph has edges from A to B of cost 5 and from B to C of cost 9. If x > y and the file is 10 MB on a 40 Mbps "
+       "link, prove that P(A|B) holds for the process Q but not for the process R with rate \u03bb and a gain of 20 K. "
+       "Find the value of n^2 + m and a - b for a delay of 60 s when the filter is not causal in O(n log n) time.")
+for ocr in (True, False):
+    kind = "scan" if ocr else "text layer"
+    case(f"letters and operators as printed ({kind})", True, SYM, paper=SYM, ocr=ocr)
+    for name, old, new, why in [
+        ("two nodes swapped", "from A to B", "from B to A", "letter(s) or operator(s)"),
+        ("a letter changed", "B to C", "B to D", "letter(s) or operator(s)"),
+        ("< for >", "x > y", "x < y", "letter(s) or operator(s)"),
+        ("= for >", "x > y", "x = y", "letter(s) or operator(s)"),
+        ("- for + between letters and numbers", "n^2 + m", "n^2 - m", "sign changed"),
+        ("+ for - between letters", "a - b", "a + b", "letter(s) or operator(s)"),
+        ("P(B|A) for P(A|B)", "P(A|B)", "P(B|A)", "letter(s) or operator(s)"),
+        ("a letter before a power", "n^2", "m^2", "letter(s) or operator(s)"),
+        ("a Greek letter", "\u03bb", "\u03bc", "letter(s) or operator(s)"),
+        ("one-letter unit changed", "20 K", "20 M", None),
+        ("one-letter unit dropped", "60 s", "60", None),
+        ("a letter dropped", "O(n log n)", "O(log n)", "letter(s) or operator(s)"),
+        ("MB to Mb", "MB", "Mb", "unit changed"),
+        ("Mbps to MBps", "Mbps", "MBps", "unit changed"),
+        ("'not' spelled with spaces", "is not causal", "is n o t causal", None),
+    ]:
+        case(f"{name} ({kind})", False, edit(old, new, SYM), paper=SYM, ocr=ocr, reason=why)
+    # characters that print nothing must not hide a negation
+    for cp in ("\u200b", "\u200c", "\u200d", "\u2060", "\ufe0f", "\u00ad"):
+        case(f"'not' hidden with U+{ord(cp):04X} ({kind})", False, edit("filter is not causal", f"filter is n{cp}o{cp}t causal",
+             SYM), paper=edit("filter is not causal", "filter is causal", SYM), ocr=ocr, reason="unexplained")
+# the other reading may show the letter; OCR look-alikes are not a change; a note may name a misread letter
+case("a letter that only the receipt reads", True, SYM, paper=edit("process Q", "process", SYM), fresh=SYM)
+case("a letter read as its look-alike", True, SYM, paper=edit("cost 5", "cost S", edit("x > y", "X > y", SYM)), fresh=SYM)
+case("a letter misread and noted", True, SYM, paper=edit("process Q", "process G", SYM), fixes="'Q' was 'G' in OCR")
+case("a letter misread and not noted", False, SYM, paper=edit("process Q", "process G", SYM), reason="letter(s)")
+case("one note for a letter does not excuse two", False, SYM, paper=edit("process Q", "process G", edit("B to C", "B to G", SYM)),
+     fixes="'Q' was 'G' in OCR", reason="letter(s)")
+case("capitals throughout say nothing about bits or bytes", True, SYM, paper=edit("Mbps", "MBPS", SYM))
+
+# left-out notes: never a negation, only as many as named, only at the named place
+MARK = edit("Which frames", "5 Which frames")
+case("a marks number noted with its place", True, BASE, paper=MARK, fixes="'5' after '60 ms' is a marks number, left out")
+case("a left-out note without a place", False, BASE, paper=MARK, fixes="'5' is a marks number, left out", reason="missing")
+case("a left-out note for another place", False, BASE, paper=MARK, fixes="'5' after 'timeline' is a marks number, left out",
+     reason="missing")
+case("one note does not excuse two", False, BASE, paper=edit("Which frames", "5 5 Which frames"),
+     fixes="'5' after '60 ms' is a marks number, left out", reason="missing")
+case("a note that says how many", True, BASE, paper=edit("Which frames", "5 5 Which frames"),
+     fixes="'5' after '60 ms' is a marks number, left out (2 times)")
+case("a dropped number under a note for another place", False, edit("of 7 frames", "of frames"), paper=MARK.replace("5 Which", "7 Which"),
+     fixes="'7' after '60 ms' is a marks number, left out", reason="missing")
+case("a left-out note never excuses 'not'", False, BASE, paper=edit("is lost", "is not lost"),
+     fixes="'not' after 'Frame 3 is' is OCR noise, left out", reason="missing")
+case("'not' added under a note, the paper prints nothing there", False, edit("is lost", "is not lost"),
+     fixes="'not' was lost in OCR", reason="unexplained")
+
+# a dropped ending or beginning when the receipt was made again: its crop shrank with the text
+LINES = ("A sender uses Go-Back-N with a window of 7 frames over a link with a round\ntrip time of 40 ms and sends for an hour.\n"
+         "Frame 3 is lost and the timer expires after 60 ms.\n")
+for ocr in (True, False):
+    kind = "scan" if ocr else "text layer"
+    full = LINES + "Which frames must the sender retransmit? Justify it."
+    case(f"complete question, new receipt ({kind})", True, " ".join(full.split()), paper=full, ocr=ocr)
+    for name, tail in [("last sentence", "Which frames must the sender retransmit? Justify it."),
+                       ("last sentence behind 'C.'", "C. Which frames must the sender retransmit? Justify it.")]:
+        text = " ".join(LINES.split())
+        case(f"{name} dropped, crop shrunk ({kind})", False, text, paper=LINES + tail, fresh=text, ocr=ocr, reason="printed after it")
+    head, rest = full.split("\n", 2)[:2], full.split("\n", 2)[2]
+    text = " ".join(rest.split())
+    case(f"first sentence dropped, crop shrunk ({kind})", False, text, paper=full, fresh=text, ocr=ocr, reason="printed before it")
+
+# the receipt's own words are read by the rules of its method: a text-layer reading is not a scan
+_c = dict(V._CACHE); V._CACHE.clear()
+try:
+    a = gate(BASE, paper=edit("timer", "tirner"), fresh=BASE, ocr=True)[0]
+    rj = W / "endsem" / "receipts" / "receipts.json"
+    rec = json.loads(rj.read_text("utf-8"))
+    for r in rec.values():
+        r["ocr_is_ocr"] = False
+    rj.write_text(json.dumps(rec, ensure_ascii=False), "utf-8")
+    V.run("SYN", "endsem", out=lambda x="": None)
+    keys = [k[0] for k in V._CACHE if str(k[0]).startswith("receipt:")]
+    good = a and len(set(keys)) == 4
+except IndexError:
+    good = False
+print(("OK   " if good else "FAIL ") + "the receipt cache tells a scan from a text layer")
+fails += not good
+
 print("OK test_verify_words" if not fails else f"FAIL test_verify_words: {fails} case(s)")
 sys.exit(1 if fails else 0)
