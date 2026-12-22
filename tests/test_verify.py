@@ -174,13 +174,13 @@ expect("acronyms swapped GBN<->SR (MS2024-4a)",
        mod("MS2024-4a", text=lambda q: q["text"].replace("(GBN)", "(@@)").replace("(SR)", "(GBN)").replace("(@@)", "(SR)")),
        qid="MS2024-4a", reason="out of place")
 expect("acronyms swapped TCP<->UDP (MS2025-1b)",
-       mod("MS2025-1b", text="Why UDP/IP protocol is preferable over TCP/IP protocol for data transfer?"),
+       mod("MS2025-1b", text=lambda q: q["text"].replace("TCP", "@@").replace("UDP", "TCP").replace("@@", "UDP")),
        qid="MS2025-1b", reason="out of place")
 expect("acronyms swapped SYN<->FIN (MS2022-3b)",
        mod("MS2022-3b", text=lambda q: q["text"].replace("SYN, ACK and FIN", "FIN, ACK and SYN")),
        qid="MS2022-3b", reason="out of place")
 expect("numbers swapped ISN 50<->81 (MS2022-3b)",
-       mod("MS2022-3b", text=lambda q: q["text"].replace("Client is 50 and for Server is 81", "Client is 81 and for Server is 50")),
+       mod("MS2022-3b", text=lambda q: re.sub(r"(Client is )(\d+)(.*?Server is )(\d+)", r"\1\4\3\2", q["text"], flags=re.S)),
        qid="MS2022-3b", reason="out of place")
 expect("sub-part duplicated over another (MS2024-5b := 5a)", mod("MS2024-5b", text=text_of("MS2024-5a")),
        qid="MS2024-5b", reason="duplicates another question")
@@ -722,7 +722,7 @@ else:
     fails += 1
 
 # --- 'any two' over exactly the two items one sub-part lists (HPC ES2024 Q7(b), 2026-11-08) -------------------
-# "Write short note on any two: (i) Vector ... (ii) VLIW ..." is 7(b)'s own wording over its own two items:
+# "Write short note on any two: (i) ... (ii) ..." is 7(b)'s own wording over its own two items:
 # both are answered for 7(b)'s 5 marks. It is not a choice over Q7's banked sub-parts. A real group-level
 # "Answer any two of the following" over two banked sub-parts must still block (a sub-part is missing).
 try:
@@ -732,7 +732,7 @@ try:
     def q7(n, t):
         return [{"id": f"P-{n}a", "qno": f"{n}(a)", "marks": 5, "compulsory": False, "text": "Compute the AMAT."},
                 {"id": f"P-{n}b", "qno": f"{n}(b)", "marks": 5, "compulsory": False, "text": t}]
-    notes = "Write short note on any two:\n(i) Vector processor Architecture\n(ii) VLIW processor Architecture"
+    notes = "Write short note on any two:\n(i) Paged memory management\n(ii) Segmented memory management"
     pr_ok, _s = check_marks("P", pap, q1 + q7(2, notes) + q7(3, "Explain pipelining."))
     group = "Answer any two of the following. (a) Explain RAW hazards."
     pr_bad, _s = check_marks("P", pap, q1 + [dict(q, text=group) if q["qno"] == "2(a)" else q

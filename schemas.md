@@ -121,12 +121,12 @@ where the two disagree; report any disagreement there under "Open questions".
   "questions": [
     {"id": "MS2024-1c", "paper": "MS2024", "qno": "1(c)", "marks": 1,   // marks: a JSON number
      "compulsory": true,
-     "text": "In Stop and wait protocol every 4th packet is lost ...",  // VERBATIM (OCR typos fixed only)
+     "text": "A stop-and-wait link drops each fifth transmission ...",  // VERBATIM (OCR typos fixed only)
      "topic": "T14", "cluster": "C05",
      "type": "numerical",        // numerical | theory | derivation | diagram | compare | code | trace
      "in_scope": true,
      "verified": "vision",       // "vision" = checked against the page image; "ocr" = text only
-     "ocr_fixes": "'4th' was 'Ath' in OCR",   // name every token that differs from the OCR, in quotes
+     "ocr_fixes": "'fifth' was 'filth' in OCR",   // name every token that differs from the OCR, in quotes
      "figure": "",               // one-line description if the question contains a figure or table image
      "table": {"header": ["Process", "Arrival", "Burst"], "rows": [["P1", "0", "5"], ["P2", "-", "3"]]},
                                  // OPTIONAL: text holds exactly one "[table]"; no empty cells ("-" = printed
@@ -142,7 +142,7 @@ where the two disagree; report any disagreement there under "Open questions".
      "type": "numerical", "effort_min": 20}
   ],
   "imp_list": [
-    {"text": "Explain why the GBN sender window must be less than 2^m",
+    {"text": "With m-bit numbering, what breaks if Go-Back-N has 2^m packets outstanding?",
      "source": "N_cn_imp_topics_and_pyqs p1", "cluster": "C09"}
   ]
 }

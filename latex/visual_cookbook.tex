@@ -16,16 +16,16 @@
 
 \section{Question / solution / answer plan}
 \begin{question}{2024 Midsem Q1(c)}{1}[\clusterbadge{C05}]
-In Stop and wait protocol every 4th packet is lost and we need to send total 15 packets so how many transmissions it took to send all the packets?
+A stop-and-wait sender has 16 packets to deliver over a link that drops each fifth transmission. Work out how many times it transmits.
 \end{question}\label{q:DEMO-1c}
 \begin{solution}[count transmissions with periodic loss]
-Every 4th \emph{transmission} is lost (transmissions 4, 8, 12, 16, \dots). Find the smallest $T$ with
-$T-\lfloor T/4\rfloor = 15$ \emph{and} transmission $T$ itself successful:
+Every 5th \emph{transmission} is lost (transmissions 5, 10, 15, 20, \dots). Find the smallest $T$ with
+$T-\lfloor T/5\rfloor = 16$ \emph{and} transmission $T$ itself successful:
 \begin{align*}
-  T=19:\; 19-\lfloor 19/4\rfloor = 19-4 = 15 \text{ successes, and the 19th is not a multiple of 4}
+  T=19:\; 19-\lfloor 19/5\rfloor = 19-3 = 16 \text{ successes, and the 19th is not a multiple of 5}
   \;\Rightarrow\; T=\answer{$19$}
 \end{align*}
-($T=20$ also satisfies the count, but the 20th transmission is never sent: the 15th packet already got through at 19.)
+($T=20$ also satisfies the count, but the 20th transmission is never sent: the 16th packet already got through at 19.)
 \end{solution}
 \begin{answerplan}[2.5 marks]
 \stepno{1} Define the term in one line \quad \stepno{2} Draw the labelled diagram the question asks for \quad

@@ -56,11 +56,11 @@ def pyq(qid, label, body):
     + "\\section{Windows in TCP}\\label{sec:T22}\nrwnd and cwnd.\n", "utf-8")
 (W / "chapters" / "702_pyq_ms2024.tex").write_text(
     "\\chapter{2024 Midsem paper: solutions}\n\\section{Question 1 (compulsory, 1 mark each)}\n\n"
-    + pyq("MS2024-1b", "1(b)", "Decode the UDP header 0045 DF00 0058 0000.")
-    + pyq("MS2024-1c", "1(c)", "In Stop and wait protocol every 4th packet is lost ...")
+    + pyq("MS2024-1b", "1(b)", "Decode the UDP header D2F0 007B 0038 0000.")
+    + pyq("MS2024-1c", "1(c)", "Count the transmissions on a lossy stop-and-wait link ...")
     + pyq("MS2024-1d", "1(d)", "Write the HTTP request ...")
     + "% " + "=" * 64 + "\n\\section{Question 5}\n\n"
-    + pyq("MS2024-5a", "5(a)", "The initial sequence number is 2171 ...")
+    + pyq("MS2024-5a", "5(a)", "A client opens with sequence number 6390 ...")
     + pyq("MS2024-5b", "5(b)", "Draw the TCP state transition diagram."), "utf-8")
 (W / "chapters" / "60_important_questions.tex").write_text(
     "\\chapter{Important questions}\n\\section{Tier A}\n"

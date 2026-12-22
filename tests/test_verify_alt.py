@@ -90,7 +90,7 @@ check("later sub-part 'any one of the following' is not a group choice", probs =
 dq = [{"id": f"D-1{c}", "qno": f"1({c})", "marks": 1, "compulsory": True} for c in "abcdefghij"]
 for n in range(2, 7):
     dq += [{"id": f"D-{n}a", "qno": f"{n}(a)", "marks": 5, "compulsory": False,
-            "text": ("Solve any one of the following planning problems: 1. blocks world 2. spare tyre 3. cargo."
+            "text": ("Solve any one of the following scheduling tasks: 1. lift control 2. exam timetable 3. bus roster."
                      if n == 6 else "Explain.")},
            {"id": f"D-{n}b", "qno": f"{n}(b)", "marks": 5, "compulsory": False, "text": "Solve."}]
 probs, summary = verify_pyqs.check_marks("ES2026SP", {"full_marks": 50, "pattern": "Q1 compulsory 10x1; any 4 of Q2-Q6"}, dq)
@@ -106,15 +106,15 @@ check("look-alike: 2052 vs 2051 is still a swap", verify_pyqs.is_swap(tok("2052"
 check("OCR punctuation only: 23921285 vs OCR 2392128.5 is not a swap", not verify_pyqs.is_swap(tok("23921285"), tok("2392128.5")))
 check("look-alike: 15 vs OCR 16 is still a swap", verify_pyqs.is_swap(tok("15"), tok("16")))
 
-# a printed spaced digit string equals its run-together OCR form (AI ES2023 7(b) chromosome "5 4 3 1 6 7 8 2")
-check("digit run: '5 4 3 1 6 7 8 2' tokenizes as '54316782'",
-      [t.raw for t in T("x1 = 5 4 3 1 6 7 8 2")][-1] == "54316782", [t.raw for t in T("x1 = 5 4 3 1 6 7 8 2")])
+# a printed spaced digit string equals its run-together OCR form (AI ES2023 7(b), a chromosome printed digit by digit)
+check("digit run: '7 2 9 4 1 8 3 6' tokenizes as '72941836'",
+      [t.raw for t in T("x1 = 7 2 9 4 1 8 3 6")][-1] == "72941836", [t.raw for t in T("x1 = 7 2 9 4 1 8 3 6")])
 check("digit run: a short pair '3 4' is left alone", [t.raw for t in T("between 3 4")][-2:] == ["3", "4"],
       [t.raw for t in T("between 3 4")])
 
 # prose after a long table stays inside the matched window (DMDW ES2023 7(b): 76 garbled table tokens in between)
-pre = "Give a brief description of the classifier. The data set is as follows:"
-post = "Predict the class label of the second instance. Mention advantage and disadvantage over other techniques."
+pre = "Outline how the decision rule works. The sample records are listed here:"
+post = "Which label would the last record get? Name one strength and one weakness of this rule."
 rows = [["sunny", "working", "go-out", "sunny", "working", "go-out"]] * 6
 page = "## [P p1] (OCR)\n" + " ".join(["filler words of another question"] * 30) + "\n" + pre + "\n" + \
        "\n".join("| " + " 1 | ".join(r) + " |" for r in rows) + "\n" + post + "\n" + " ".join(["more filler text"] * 20)
@@ -125,10 +125,10 @@ check("table in the middle: prose after it is matched", met.get("tok", 0) >= 0.9
 
 # receipt rescue: a vision-checked crop's fresh OCR has speck noise between words (AI MS2025SP-4a "me ef", "ce me");
 # word order is judged on the matched tokens only in that path, while the corpus check keeps its full window
-q = {"id": "R-4a", "text": "Provide the state space representation of the following problems:- (i) 8-Puzzle. (ii) N-Queen.",
+q = {"id": "R-4a", "text": "Write down a state-space model for each puzzle named here:- (i) Tower of Hanoi. (ii) Water-Jug.",
      "verified": "vision"}
-rt = verify_pyqs.tokenize("4, (a) Provide the state space representation of the 1 following problems: me ef! - | (i) "
-                          "8-Puzzle. ce me (ii) N-Queen.", ocr=True)
+rt = verify_pyqs.tokenize("4, (a) Write down a state-space model for each 1 puzzle named here: me ef! - | (i) "
+                          "Tower of Hanoi. ce me (ii) Water-Jug.", ocr=True)
 met, reasons, _n = verify_pyqs.check_question(q, rt, "dbg-rescue", True, rescue=True)
 check("receipt rescue: speck noise does not break word order", reasons == [], (met.get("tri"), reasons))
 met, reasons, _n = verify_pyqs.check_question(q, rt, "dbg-corpus", True)

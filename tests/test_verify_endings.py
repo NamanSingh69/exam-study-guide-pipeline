@@ -20,9 +20,9 @@ for d in (W / "corpus", W / "endsem" / "receipts", ROOT / "SYN" / "papers"):
 
 PAPER = [("1(a)", ["A sender uses a window of 7 frames over a link with a round trip time of 40 ms.",
                    "Frame 3 is lost and the timer expires after 60 ms.",
-                   "Which frames must the sender retransmit? Justify your answer with a timeline."]),
-         ("1(b)", ["Explain the difference between flow control and congestion control.",
-                   "Give one example of each and state which layer is responsible for it."]),
+                   "Which frames go out again? Support your reasoning with a small time chart."]),
+         ("1(b)", ["Say how a bridge learns station addresses and how it forgets stale ones.",
+                   "Name the table it keeps and the layer at which the bridge works."]),
          ("2(a)", ["Compare a hub with a switch in terms of the number of collision domains.",
                    "C. Draw a network of four hosts for each link layer."])]
 doc, lines = fitz.open(), []
