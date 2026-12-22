@@ -1023,7 +1023,7 @@ class Reading:
                 # bracket or an operator follows: 'T(n) =')
                 extra |= {(y, z[0]) for r, z in enumerate(ca) if r not in took and z[2] and not (num and z[0] in OPERATORS)
                           and not (re.search(r"\n\s*$", _pack(_gap(self.toks, z[2][0]))[:z[2][1]])
-                                   and not re.match(r".\s*[(=<>\u2264\u2265^_+]", _pack(_gap(self.toks, z[2][0]))[z[2][1]:]))}
+                                   and not re.match(r".(?:[(^_]|\s*[=<>\u2264\u2265+])", _pack(_gap(self.toks, z[2][0]))[z[2][1]:]))}
         return shown, instead, extra
 
     def there(self, i):

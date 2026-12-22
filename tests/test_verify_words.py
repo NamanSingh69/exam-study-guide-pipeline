@@ -234,6 +234,8 @@ for ocr in (True, False):
     opens = edit("Find the value of n^2 + m", "Solve\nT(n) = n^2 + m", SYM)
     case(f"a letter that opens a printed line dropped ({kind})", False, opens.replace("T(n)", "(n)"), paper=opens, ocr=ocr,
          reason="letter(s) or operator(s)")
+    case(f"a speck read as 'E' before an option's label ({kind})", True, edit("Find the value", "(a) Find the value", SYM),
+         paper=edit("Find the value", "\nE (a) Find the value", SYM), ocr=ocr)
     case(f"a bullet read as 'e' ({kind})", True, SYM, paper=edit("process Q but", "process Q\ne but", SYM), ocr=ocr)
     # characters that print nothing must not hide a negation
     for cp in ("\u200b", "\u200c", "\u200d", "\u2060", "\ufe0f", "\u00ad"):
