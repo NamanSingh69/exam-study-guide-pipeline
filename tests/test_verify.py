@@ -7,6 +7,7 @@ expected reason. Set T1_VERIFY_SCRIPT to run the suite against another copy of t
 """
 import copy, json, os, shutil, subprocess, sys
 from pathlib import Path
+import cn_notes
 
 HERE = Path(__file__).resolve().parent
 PIPE = HERE.parent
@@ -279,10 +280,7 @@ GARBLED = ("MS2026SP-1a", "MS2026SP-1b", "MS2026SP-1c", "MS2026SP-1d", "MS2026SP
            "ES2026SP-3b", "ES2026SP-4a", "ES2026SP-4b", "ES2026SP-5bOR",
            # interleaved columns / a margin speck: one reading cannot tell those words from left-out ones (every real
            # receipt carries fresh OCR text, which does)
-           "ES2026SP-4bOR", "ES2026SP-5a", "ES2026SP-5aOR", "MS2023-1e")
-# OCR noise the gate asks to be named since 2026-12-22 (checked on the page images; the real banks still lack these)
-NAMED = {"ES2019-1i": "'2^32 \u2013 1' was '2^32 1' in OCR", "ES2019-8b": "'1' is noise: '(i)' read as '1'",
-         "ES2025-5a": "'* 10^8' was '10\u00b0' in OCR"}
+           "ES2026SP-1bOR", "ES2026SP-4bOR", "ES2026SP-5a", "ES2026SP-5aOR", "MS2023-1e")
 X = TMP / "CNX" / "work"
 (X / "corpus").mkdir(parents=True)
 (X / "midsem" / "receipts").mkdir(parents=True)
@@ -305,8 +303,7 @@ for pid in PART_IDS:
     XB["papers"].append(paper)
     for q in copy.deepcopy(qs):
         q.setdefault("cluster", "C04"); q.setdefault("topic", "T01"); q.setdefault("type", "theory")
-        if q["id"] in NAMED:
-            q["ocr_fixes"] = "; ".join(x for x in (q.get("ocr_fixes"), NAMED[q["id"]]) if x)
+        cn_notes.add(q, bank=qs)
         XB["questions"].append(q)
 XIDS = {q["id"] for q in XB["questions"]}
 FRESH = {i: r.get("ocr_text") for i, r in json.loads((REAL / "midsem" / "receipts" / "receipts.json").read_text("utf-8")).items()}
@@ -506,12 +503,8 @@ if all(f.exists() for f in MLP):
             MB["questions"].append(to_table(q) if q["id"] in TABLE_QS else q)
     (M / "manifest.json").write_text(json.dumps({"files": files}), "utf-8")
 
-    # OCR noise the gate asks to be named since 2026-12-22 (checked on the page images)
-    ml_named = {"ES2025B-5a": "'=0' was '>=0' in OCR", "ES2022B-3": "'1' is noise: '|' read as '1'",
-                "MS2022-1a": "'1' is noise: '(i)' read as '1'"}
     for q in MB["questions"]:
-        if q["id"] in ml_named:
-            q["ocr_fixes"] = "; ".join(x for x in (q.get("ocr_fixes"), ml_named[q["id"]]) if x)
+        cn_notes.add(q, cn_notes.ML_NOTES)
     MLQ = {q["id"]: q for q in MB["questions"]}
     # the file prints model answers under these two questions: only the crop's own OCR shows where a question ends
     ml_rec = json.loads((ML / "endsem" / "receipts" / "receipts.json").read_text("utf-8"))

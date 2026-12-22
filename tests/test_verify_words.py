@@ -227,6 +227,11 @@ for ocr in (True, False):
         ("'not' spelled with spaces", "is not causal", "is n o t causal", None),
     ]:
         case(f"{name} ({kind})", False, edit(old, new, SYM), paper=SYM, ocr=ocr, reason=why)
+    # the letter ends one printed line and the next word opens another; a bullet read as a letter opens a line
+    broken = edit("process Q but", "process Q\nbut", SYM)
+    case(f"a letter dropped at a line break ({kind})", False, edit("process Q", "process", SYM), paper=broken, ocr=ocr,
+         reason="letter(s) or operator(s)")
+    case(f"a bullet read as 'e' ({kind})", True, SYM, paper=edit("process Q but", "process Q\ne but", SYM), ocr=ocr)
     # characters that print nothing must not hide a negation
     for cp in ("\u200b", "\u200c", "\u200d", "\u2060", "\ufe0f", "\u00ad"):
         case(f"'not' hidden with U+{ord(cp):04X} ({kind})", False, edit("filter is not causal", f"filter is n{cp}o{cp}t causal",

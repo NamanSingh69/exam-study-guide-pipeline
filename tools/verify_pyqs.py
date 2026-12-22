@@ -861,6 +861,8 @@ def _parts(toks, a, b):
             x = m.group(0)
             if x in OPERATORS and not lead <= m.start() < tail:
                 continue
+            if x == "|" and "(" not in g[:m.start()]:           # a table's border, not P(A|B)
+                continue
             if x in "-/":
                 left, right = g[:m.start()].rstrip()[-1:], g[m.end():].lstrip()[:1]
                 if not ((left.isalpha() or left in tuple(")]}")) and (right.isalpha() or right in tuple("([{"))):
@@ -969,7 +971,7 @@ class Reading:
         for (x, cx), (y, cy) in zip(ends, ends[1:]):
             qa = _parts(self.qt, x, y)
             mine = [p for p, a in enumerate(qa) if a[2]]
-            tight = x >= 0 and y < n and y == x + 1 and cy == cx + 1 and "\n" not in _gap(self.toks, cy) and CUT not in _gap(self.qt, y)
+            tight = x >= 0 and y < n and y == x + 1 and cy == cx + 1 and CUT not in _gap(self.qt, y)
             if not mine and not tight or cy <= cx:
                 continue
             ca = _parts(self.toks, cx, cy)[:200]
@@ -1014,7 +1016,12 @@ class Reading:
                 if qa[p][2] not in shown:
                     instead[qa[p][2]] = said or "nothing"
             if tight:
-                extra |= {(y, z[0]) for r, z in enumerate(ca) if r not in took and z[2]}
+                # (an operator beside a number of the question is that number's own check)
+                num = any(0 <= k < n and self.qt[k].crit == "number" or 0 <= k < n and any(c.isdigit() for c in self.qt[k].raw)
+                          for k in (x, y))
+                # (nor is a mark that opens a printed line, a bullet read as 'e' or '*', a letter of the text)
+                extra |= {(y, z[0]) for r, z in enumerate(ca) if r not in took and z[2] and not (num and z[0] in OPERATORS)
+                          and not re.search(r"\n\s*$", _pack(_gap(self.toks, z[2][0]))[:z[2][1]])}
         return shown, instead, extra
 
     def there(self, i):
@@ -1098,14 +1105,15 @@ def foreign_runs(s):
 
 def _noted_forms(q):
     """What ocr_fixes quotes as the question's own form, without spaces: (single letters and operators with how often
-    they are noted, longer forms). A longer form counts only where it stands in the question."""
+    they are noted, "(3 times)" counts), longer forms). A longer form counts only where it stands in the question."""
     singles, longer = collections.Counter(), []
     for clause in re.split(r"[;,]\s", normalize(q.get("ocr_fixes") or "")):
         ours = re.split(r"\bwas\b|\bwere\b", clause)[0]
         for m in QUOTED_RE.finditer(ours):
             w = re.sub(r"\s", "", _pack(m.group(1) or m.group(2)))
             if len(w) == 1:
-                singles[w] += 1
+                times = TIMES_RE.search(clause)
+                singles[w] += int(times.group(1)) if times else 1
             elif w:
                 longer.append(w)
     return singles, longer
@@ -1140,14 +1148,15 @@ class LeftOut:
             place = PLACE_RE.search(clause)
             if not LEFT_OUT_RE.search(clause) or not place:
                 continue
-            words = re.findall(r"[^\W_]+(?:'[A-Za-z]+)?", place.group(2) or place.group(3))
+            words = tokenize(place.group(2) or place.group(3))
+            words = [t.plain for t in words] or re.findall(r"[^\W_]", place.group(2) or place.group(3))
             if not words:
                 continue
             times = TIMES_RE.search(clause)
             rest = clause[:place.start()] + clause[place.end():]
             for m in QUOTED_RE.finditer(rest):
                 w = (m.group(1) or m.group(2)).strip()
-                near = _plain(words[-1] if place.group(1) == "after" else words[0])
+                near = (words[-1] if place.group(1) == "after" else words[0]).casefold()
                 self.items += [[x, int(times.group(1)) if times else 1, place.group(1), near]
                                for x in ([w] if len(w) == 1 and not w.isdigit() else [t.plain for t in tokenize(w)])]
 
@@ -1190,7 +1199,7 @@ def check_evidence(q, qt, one, two, may_name, vocab=()):
         if t.plain in NEG_WORDS:                       # the paper must print something there, misread
             return may_name and not clean and t.plain in quoted and there != "nothing"
         # another word of the course, legible in that place and not in the note: a swap, not a misread
-        if len(there) >= 4 and there in vocab and there not in named and there != "nothing" and not _lev_le(there, t.plain, 2):
+        if min(len(there), len(t.plain)) >= 4 and there in vocab and there not in named and there != "nothing" and not _lev_le(there, t.plain, 2):
             return False
         return may_name and t.plain in named
 
@@ -1286,6 +1295,8 @@ def check_evidence(q, qt, one, two, may_name, vocab=()):
         c = one.toks[j]
         # in the OCR of a table, a formula or a recorded figure only a word the course uses is surely prose
         prose = c.plain in NEG_WORDS or len(c.plain) >= 4 and c.plain in vocab
+        if kind == "cut" and c.plain == "no" and re.search(r"n_?\{?0", maths):
+            continue                                       # n_0 of the $...$ maths, not the word 'no'
         if (kind == "cut" or kind == "block" and fig) and not prose or kind == "block" and c.fold in fig:
             continue
         if not (_wordy(c, vocab) or kind == "line" and c.raw.isalpha()) or c.furn or j in judged:
@@ -1358,8 +1369,9 @@ def question_words(q):
 
 
 # a printed line that ends the question: a worked answer, a section heading, a general instruction, a page's end
-LOOSE_STOP = re.compile(r"^\W*(?:sol|soln|ans|solution|answers?\s*:|section|group|part)\b|\bcandidates\b|\banswer (?:any|all)\b"
-                        r"|\battempt \w+ one\b|\bquestion each\b|\bone each from\b|\bto be university\b|\bpaper consists\b|\bfull marks\b|\bsemester\b|\bturn over\b", re.I)
+LOOSE_STOP = re.compile(r"^\W*(?:sol|soln|ans|solution|answers?\s*:|section|group|part|attempt|or\W*(?:or\W*)?$)\b"
+                        r"|\bthe best\b|\bone place only\b|\bcandidates\b|\banswer (?:any|all)\b"
+                        r"|\battempt \w+ one\b|\bquestion each\b|\bone each from\b|\bto be university\b|\bpaper consists\b|\bprevious admitted\b|\bsignature and date\b|\bfull marks\b|\bsemester\b|\bturn over\b", re.I)
 # a line of prose has one of these: figure labels, table cells and OCR of a drawing do not
 PROSE = frozenset("""the is are was be to of in for with and what why how when where which who if not that this it its your you
  by on as an from at or explain justify discuss describe define find show draw state compare calculate compute write give list
@@ -1377,8 +1389,9 @@ def _lines(toks):
 
 def loose_ends(toks, placed, by_id, vocab):
     """[(question id, 'after' or 'before', words)]: printed lines right after a question's matched text, or between its
-    label and its first word, that no question of the paper has. A line is a question's own when that one question has
-    most of its word pairs (the page may hold two readings, so positions do not decide). placed: {id: (metrics)}."""
+    label and its first word, that no question of the paper has. A line has an owner when one question, or on a
+    page of two columns read as one several together, have most of its word pairs (the page may hold two readings, so
+    positions do not decide). placed: {id: metrics}."""
     lines, at = _lines(toks), {}
     for k, ln in enumerate(lines):
         at.update((j, k) for j in ln)
@@ -1390,16 +1403,28 @@ def loose_ends(toks, placed, by_id, vocab):
     def words(js):
         return [toks[j] for j in js if toks[j].raw.isalpha() and _wordy(toks[j], vocab) and not toks[j].furn]
 
+    def unnumbered(js):
+        """The line without its question number ('Q.No:3 ...')."""
+        for k in range(min(3, len(js))):
+            if toks[js[k]].crit == "number" and all(toks[j].plain in ("q", "no", "qno") for j in js[:k]):
+                return js[k + 1:]
+        return js
+
     def owned(js):
+        js = unnumbered(js)
         f = [toks[j].fold for j in js]
         two = list(zip(f, f[1:]))
+        if len(two) >= 5 and sum(any(x in ps for ps, _ws in pairs) for x in two) >= 0.6 * len(two):
+            return True
         return any(sum(x in ps for x in two) >= 0.5 * len(two) if len(two) > 1 else set(f) <= ws for ps, ws in pairs)
 
-    def loose(js):
-        w = words(js)
+    def loose(js, own, runs_on=False):
+        """runs_on: the words stand on the line of the question's last word, so they need no function word to be prose."""
+        js = unnumbered(js)
+        w = [t for t in words(js) if t.fold not in own]
         real = [j for j in js if not toks[j].furn]
         sure = [t for t in w if t.plain in PROSE or t.plain in vocab]
-        return w if len(sure) >= 2 and 2 * len(w) >= len(real) and any(t.plain in PROSE for t in w) else []
+        return w if len(sure) >= (2 if runs_on else 2) and 2 * len(w) >= len(real) and (any(t.plain in PROSE for t in w) or runs_on and not all(t.raw.isupper() for t in w)) else []
 
     def text(js):
         return "".join(toks[j].pre + toks[j].raw for j in js).strip()
@@ -1409,8 +1434,10 @@ def loose_ends(toks, placed, by_id, vocab):
         (lo, hi), q, gone = met["placed"], by_id[qid], met.get("gone")
         n = len(gone.qt) if isinstance(gone, LeftOut) else 0
 
-        def keep(js, x, y):
-            return [t.raw for t in loose(js) if not (n and gone(t.plain, x, y))]
+        own = {t.fold for t in tokenize(json.dumps(q.get("table") or "", ensure_ascii=False))}
+
+        def keep(js, x, y, runs_on=False):
+            return [t.raw for t in loose(js, own, runs_on) if not (n and gone(t.plain, x, y))]
         found = []
         k = at[hi]
         rest = [j for j in lines[k] if j > hi]
@@ -1419,7 +1446,7 @@ def loose_ends(toks, placed, by_id, vocab):
                 continue
             if toks[js[0]].strict != toks[hi].strict or js is not rest and LOOSE_STOP.search(text(js)) or len(js) > 1 and owned(js):
                 break
-            found += keep(js, n - 1, n)
+            found += keep(js, n - 1, n, js is rest and not LOOSE_STOP.search(text(js)))
         if found:
             out.append((qid, "after", found))
         # before: only up to the question's own label

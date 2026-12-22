@@ -24,7 +24,7 @@ PAPER = [("1(a)", ["A sender uses a window of 7 frames over a link with a round 
          ("1(b)", ["Explain the difference between flow control and congestion control.",
                    "Give one example of each and state which layer is responsible for it."]),
          ("2(a)", ["Compare a hub with a switch in terms of the number of collision domains.",
-                   "C. Draw a network of four hosts for each of them."])]
+                   "C. Draw a network of four hosts for each link layer."])]
 doc, lines = fitz.open(), []
 page = doc.new_page()
 y = 80
@@ -78,5 +78,7 @@ case("last line of 1(a) dropped", False, cut("P-1a", 0, 2))
 case("last line of 1(b) dropped", False, cut("P-1b", 0, 1))
 case("last line dropped, it starts with 'C.'", False, cut("P-2a", 0, 1))
 case("first line of 1(a) dropped", False, cut("P-1a", 1, 3))
+case("last two words of 2(a) dropped", False, lambda q: q["P-2a"].update(text=q["P-2a"]["text"].rsplit(" ", 2)[0]))
+case("last three words of 1(b) dropped", False, lambda q: q["P-1b"].update(text=q["P-1b"]["text"].rsplit(" ", 3)[0]))
 print("OK test_verify_endings" if not fails else f"FAIL test_verify_endings: {fails} case(s)")
 sys.exit(1 if fails else 0)

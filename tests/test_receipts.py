@@ -7,6 +7,7 @@ edited after receipts.py ran is reported stale. KEEP=1 keeps the copy for lookin
 """
 import json, os, shutil, subprocess, sys
 from pathlib import Path
+import cn_notes
 
 HERE = Path(__file__).resolve().parent
 PIPE = HERE.parent
@@ -80,16 +81,8 @@ MANUAL = "MS2025-1c"
 for q in bank["questions"]:
     if q["id"] == MANUAL:
         q["receipt"] = {"page": 1, "rect": [30, 300, 560, 340]}
-# marks and course-outcome numbers beside a question that OCR reads into it: since 2026-12-22 the gate asks for them
-# to be named (each checked on the page image; the real bank still lacks these notes)
-NOISE = {"MS2025-5i": "2", "MS2025-5ii": "2", "MS2025-5iii": "2", "MS2022-4a": "5", "MS2022-4b": "5", "MS2022-4c": "5",
-         "MS2026SP-1a": "1", "MS2026SP-1b": "1", "MS2026SP-1d": "2", "MS2026SP-Q2": "1", "MS2026SP-Q3": "1",
-         "MS2026SP-Q4": "1' '2", "MS2026SP-Q6": "5", "MS2026SP-Q7": "1' '2", "MS2023-1e": "Sr",
-         "ES2024-6b": "ee"}      # 'ee' is a speck of the figure
 for q in bank["questions"]:
-    if q["id"] in NOISE:
-        note = f"'{NOISE[q['id']]}' is noise, left out" + ("; '*10^' was '*10' in OCR" if q["id"] == "MS2026SP-1a" else "")
-        q["ocr_fixes"] = "; ".join(x for x in (q.get("ocr_fixes"), note) if x)
+    cn_notes.add(q, bank=bank["questions"])
 (W / "midsem" / "pyq_bank.json").write_text(json.dumps(bank, indent=1, ensure_ascii=False), "utf-8")
 env = dict(os.environ, STUDYPREP_ROOT=str(TMP))
 
