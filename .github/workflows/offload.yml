@@ -1,0 +1,59 @@
+# Manual only: runs one test command on a chosen commit, so that heavy tests need not run on the laptop.
+# Inputs reach the shell through env only, never pasted into the script.
+name: offload
+run-name: offload ${{ inputs.run_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: shell line run in the repo root
+        required: true
+      sha:
+        description: commit to check out
+        required: true
+      run_id:
+        description: unique id, used to find this run
+        required: true
+      setup:
+        description: shell lines run before the command
+        default: ""
+      timeout_seconds:
+        default: "3600"
+      timeout_minutes:
+        default: "70"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offload-${{ inputs.sha }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(inputs.timeout_minutes) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: offload command
+        env:
+          OFFLOAD_CMD: ${{ inputs.command }}
+          OFFLOAD_SETUP: ${{ inputs.setup }}
+          OFFLOAD_RUN_ID: ${{ inputs.run_id }}
+          OFFLOAD_TIMEOUT: ${{ inputs.timeout_seconds }}
+          OFFLOAD_WORKERS: "4"
+        run: |
+          set -e
+          eval "$OFFLOAD_SETUP"
+          set +e
+          timeout -k 30 "$OFFLOAD_TIMEOUT" bash -c "$OFFLOAD_CMD"
+          code=$?
+          echo "OFFLOAD_EXIT $OFFLOAD_RUN_ID $code"
+          exit $code
