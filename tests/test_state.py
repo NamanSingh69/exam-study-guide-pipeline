@@ -105,11 +105,13 @@ check("a crashed lock holder does not block the next writer", r.returncode == 0 
       f"{time.time() - t0:.1f}s rc={r.returncode}")
 
 # a write that cannot land fails loudly (exit 1), it is never reported as done
-os.chmod(LEDGER, 0o444)
+# Windows refuses to replace a read-only file; on Linux the folder decides whether a file can be replaced
+ro, ro_mode, rw_mode = (LEDGER, 0o444, 0o666) if os.name == "nt" else (LEDGER.parent, 0o555, 0o755)
+os.chmod(ro, ro_mode)
 env_fast = dict(env, STUDYPREP_STATE_IO_TIMEOUT="1")
 r = subprocess.run([sys.executable, TOOL, "CN", "--scope", "midsem", "set", "ro", "k", "ok"], capture_output=True,
                    text=True, encoding="utf-8", errors="replace", env=env_fast)
-os.chmod(LEDGER, 0o666)
+os.chmod(ro, rw_mode)
 check("an unwritable ledger makes set exit 1 with the reason", r.returncode == 1 and "run_state.json" in r.stderr
       and "ro" not in json.loads(LEDGER.read_text("utf-8"))["stages"], f"rc={r.returncode} {r.stderr.strip()[-120:]}")
 check("no temp file left after the failed write",
