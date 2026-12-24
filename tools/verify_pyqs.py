@@ -176,6 +176,40 @@ def mark_furniture(toks):
     return toks
 
 
+# a paper's own header: '.. END SEMESTER EXAMINATION-2019' (also 'MIDSEM Examination-2023', '..(Spring Semester-2021)',
+# '2025-26', or short: 'End Semester 2019'); OCR reads digits of the year as letters ('2o2s')
+_YEAR = r"(?<!\d)2[0Oo][0-3OoIl][0-9OoIlSs](?![0-9A-Za-z])"
+HEAD_RE = re.compile(rf"(?:(?<![a-z])|(?<=autumn)|(?<=spring))(mid|end)[\W_]{{0,3}}sem[a-z]{{0,6}}"
+                     rf"(?:[\W_]{{0,3}}exa(?:[^\n]{{0,35}}?({_YEAR})(?:[ ]?-[ ]?(\d\d)(?!\d))?)?|[\W_]{{0,4}}({_YEAR}))", re.I)
+
+
+def check_header(pid, paper, corpus, pages=None):
+    """Problems where the bank's "year" or "exam" is not what the paper itself prints. A paper (or page range) whose
+    header cannot be read gives nothing to compare with, and no problem."""
+    if pages:
+        parts = PAGE_RE.split(corpus)      # [before, slug, page, tag, body, slug, page, tag, body, ...]
+        corpus = "\n".join(parts[i + 3] for i in range(1, len(parts), 4) if pages[0] <= int(parts[i + 1]) <= pages[1])
+    corpus = re.sub(r"(?m)^##? .*$", "", corpus)      # ingest's own lines carry file names, which hold years too
+    years, kinds = set(), set()
+    for m in HEAD_RE.finditer(corpus):
+        kinds.add(m.group(1).lower())
+        y = m.group(2) or m.group(4)
+        if y:
+            y = int(y.translate(str.maketrans("OoIlSs", "001155")))
+            years.add(y)
+            if m.group(3) and int(m.group(3)) == (y + 1) % 100:   # an academic year, '2025-26'
+                years.add(y + 1)
+    probs = []
+    if years and paper.get("year") is not None and str(paper["year"]) not in {str(y) for y in years}:
+        probs.append(f"paper {pid}: bank says year {paper['year']}, the paper's header prints "
+                     f"{', '.join(map(str, sorted(years)))}")
+    kind = str(paper.get("exam", "")).lower()[:3]
+    if kinds and kind in ("mid", "end") and kind not in kinds:
+        probs.append(f"paper {pid}: bank says exam {paper.get('exam')!r}, the paper's header prints "
+                     f"{' and '.join(sorted(kinds))} semester")
+    return probs
+
+
 _N = r"\d+(?:\.\d+)?"
 MARGIN_SUM_RE = re.compile(rf"[\[({{]?[ \t]*({_N}(?:[ \t]*(?:[+x*]|marks?)[ \t]*{_N})+)[ \t]*(?:=[ \t]*{_N})?[ \t]*(?:marks?)?[ \t]*[\])}}]?", re.I)
 MARGIN_CO_RE = re.compile(rf"(?:\bQ[ .]*\d+[ \t]+)?(?:(?<=\s){_N}[ \t]+)?\bCO[ \t-]*\d\b(?:[ \t]+{_N}(?=\s|$))?|\bCOs?\b(?![ \t]*[a-z])", re.I)
@@ -1737,6 +1771,7 @@ def run(subject, scope, show_all=False, out=print):
             rough_cache[slug] = rough
         t = f.read_text("utf-8", errors="replace")
         rng, mk = page_range(p), pmarks.get(pid, set())
+        probs += check_header(pid, p, t, rng)
         ctoks[pid] = corpus_tokens(t, marks=mk, pages=rng, rough=rough_cache[slug], totals=totals.get(pid))
         ckeys[pid] = hashlib.sha1((t + repr((sorted(mk), rng, sorted(rough_cache[slug])))).encode("utf-8")).hexdigest()
 
