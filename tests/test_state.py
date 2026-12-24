@@ -117,6 +117,40 @@ check("an unwritable ledger makes set exit 1 with the reason", r.returncode == 1
 check("no temp file left after the failed write",
       sorted(p.name for p in LEDGER.parent.iterdir()) == ["run_state.json", "run_state.json.lock"])
 
+# a ledger marked read-only is never replaced, also where the system would allow it (Linux, and root there)
+os.chmod(LEDGER, 0o444)
+r = subprocess.run([sys.executable, TOOL, "CN", "--scope", "midsem", "set", "ro_file", "k", "ok"], capture_output=True,
+                   text=True, encoding="utf-8", errors="replace", env=env_fast)
+os.chmod(LEDGER, 0o666)
+check("a read-only ledger makes set exit 1 with the reason", r.returncode == 1 and "run_state.json" in r.stderr
+      and "ro_file" not in json.loads(LEDGER.read_text("utf-8"))["stages"], f"rc={r.returncode} {r.stderr.strip()[-120:]}")
+sys.path.insert(0, str(PIPE / "tools"))
+import state  # noqa: E402
+
+real_replace = os.replace
+
+
+def posix_replace(src, dst):      # as on Linux: the target's own mode does not stop a replace
+    if os.path.exists(dst):
+        os.chmod(dst, 0o666)
+    real_replace(src, dst)
+
+
+RO = TMP / "read_only.json"
+RO.write_text("{}", "utf-8")
+os.chmod(RO, 0o444)
+os.replace = posix_replace
+try:
+    state.write_atomic(RO, {"stages": {"x": {}}})
+    refused = False
+except PermissionError:
+    refused = True
+finally:
+    os.replace = real_replace
+    os.chmod(RO, 0o666)
+check("the mode bits decide, not what the replace call would allow", refused and RO.read_text("utf-8") == "{}",
+      f"refused={refused}")
+
 # corrupt ledger: reported, not silently reset
 LEDGER.write_text("{not json", "utf-8")
 r = st("next")

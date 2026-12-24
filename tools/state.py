@@ -67,6 +67,11 @@ def load(path, subject="", scope=""):
 
 
 def write_atomic(path, data):
+    # Linux replaces a read-only file, and root writes into a read-only folder: the mode bits say what was meant.
+    # (Windows refuses a read-only file itself, and its read-only mark on a folder protects nothing.)
+    for p in (path,) if os.name == "nt" else (path, path.parent):
+        if p.exists() and not p.stat().st_mode & 0o222:
+            raise PermissionError(f"{p} is read-only")
     fd, tmp = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=str(path.parent))
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
