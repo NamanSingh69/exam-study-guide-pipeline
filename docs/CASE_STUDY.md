@@ -33,7 +33,7 @@ Nine stages. A stage counts as done only when its gate passes.
 | 5 | Write | parallel writer agents, small LaTeX pieces against `latex/studyguide.sty` | each writer compiles only its own files; every numerical gets a check script |
 | 6 | Recall | short-answer drill, flashcards, cheatsheet, night-before sheet | sizes come from per-course targets |
 | 7 | Build | `tools/lint_tex.py`, `tools/build.py`, `tools/layout_check.py` | overfull boxes are errors; layout defects are listed page by page |
-| 8 | Metrics | `tools/metrics.py` | ten hard gates must be 0 and the PYQ gate must be 1 |
+| 8 | Metrics | `tools/metrics.py` | eleven hard gates must be 0 and the PYQ gate must be 1 |
 | 9 | Review | two fresh reviewer agents, an answerability agent, a fix loop of at most two rounds | reviewers are calibrated with planted defects |
 
 Design decisions that mattered:
