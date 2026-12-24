@@ -155,6 +155,14 @@ check("the mode bits decide, not what the replace call would allow", refused and
 LEDGER.write_text("{not json", "utf-8")
 r = st("next")
 check("unreadable ledger exits 1", r.returncode == 1, f"rc={r.returncode}")
+# valid JSON of the wrong shape: the same message, no traceback, and nothing is overwritten
+for bad in ('[]', '"text"', '{"stages": []}', '{"stages": {"units": []}}', '{"stages": {"units": {"U1": "ok"}}}'):
+    LEDGER.write_text(bad, "utf-8")
+    for args in (("next",), ("show",), ("set", "units", "U1", "ok")):
+        r = st(*args)
+        check(f"a ledger like {bad} is refused by {args[0]}",
+              r.returncode == 1 and "cannot use" in r.stderr and "Traceback" not in r.stderr
+              and LEDGER.read_text("utf-8") == bad, f"rc={r.returncode} {r.stderr.strip()[-120:]}")
 
 shutil.rmtree(TMP, ignore_errors=True)
 print("OK test_state" if not fails else f"FAIL test_state: {fails} check(s)")

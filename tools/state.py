@@ -62,7 +62,10 @@ def load(path, subject="", scope=""):
     if not path.exists():
         return {"subject": subject, "scope": scope, "updated": None, "stages": {}}
     data = json.loads(_retry(lambda: path.read_text("utf-8"), f"read {path}"))
-    data.setdefault("stages", {})
+    stages = data.setdefault("stages", {}) if isinstance(data, dict) else None
+    if not (isinstance(stages, dict) and all(isinstance(keys, dict) and all(isinstance(e, dict) for e in keys.values())
+                                             for keys in stages.values())):
+        raise ValueError("not a run ledger (expected {\"stages\": {stage: {key: {..}}}})")
     return data
 
 

@@ -40,7 +40,7 @@ flashcards and a static web edition with a self-test mode.
 
 **Engineering notes:**
 - **Hard gates:** a stage counts as done only when its gate passes; `metrics.py` blocks a release on any of
-  10 hard-gate defects, and the PYQ gate must have passed.
+  11 hard-gate defects, and the PYQ gate must have passed.
 - **AIDE² change journal** (`docs/aide2_tree.jsonl`): every change starts from a failing test or check; a
   revert would be recorded the same way (none so far).
 - **Cost:** measured from transcripts. An automatic layout check (`layout_check.py`) replaced reading page
@@ -215,6 +215,7 @@ py _pipeline/tests/run_all.py
   - `missing_receipts`
   - `checks_failed`
   - `stale_pdf`
+  - `cross_refs_unresolved` (a link into another document of the set, such as the archive, that has no target)
   - `out_of_window_in_chapters`
   - `internal_leaks` (a convention id such as `ack_number` printed in the guide)
 
