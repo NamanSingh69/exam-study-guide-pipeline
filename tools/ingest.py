@@ -607,7 +607,9 @@ def ingest_one(f: Path, kind: str, slug: str, cat: str, work: Path, tmp: Path, f
     if kind == "docx":
         return ingest_docx(src, slug, work, figures)
     if kind == "text":
-        t = f.read_text("utf-8", errors="replace")
+        # some Windows editors and shells save UTF-16; its byte order mark says so
+        enc = "utf-16" if f.read_bytes()[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8"
+        t = f.read_text(enc, errors="replace")
         return [page_rec(1, t, blank=not t.strip())], 0, [], 1
     raise RuntimeError(f"unsupported kind {kind}")
 
