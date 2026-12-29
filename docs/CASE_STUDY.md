@@ -126,7 +126,9 @@ Per course (end-semester guides):
   - a dropped beginning or ending when it is one word, code or a formula, or is worded like another question of the paper;
   - a word that a note of the same question names, dropped near the noted place. Notes are trusted on a question that
     was checked by eye.
-- One university, one semester, one author. Usage by other students has not been measured yet.
+- One university, one semester, one author. More than 3,000 students have used the guides by my own figure, which
+  rests on the size of the student groups they were shared in. No log counts readers, and what the guides did for marks
+  has not been measured.
 - The toolchain is Windows-first (MiKTeX, `py`), with a TeX-free subset that runs on Linux.
 
 Future work: [`ROADMAP.md`](ROADMAP.md).
