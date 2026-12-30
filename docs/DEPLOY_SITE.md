@@ -6,6 +6,8 @@ The project is not linked to Git: nothing deploys on push. Each deploy is a manu
 
 Version 2 (ground-up redesign, `04b0fac`) published 2026-12-22, checked live in Chrome at 1440 and 390 px: 10 requests, no errors, 404 page, preview agents 200 on `/` and `/og.png`, curl 429. Rollback: promote the 21 Nov deployment `dpl_DaMq3ocdp6uvNTLDEXM4sPCVufXV`.
 
+Published 2026-12-30 (`76f623e`): eleven hard gates instead of ten, preview picture under 50 KB. Checked live in Chrome. Rollback: promote `study-guide-pipeline-3xq42mmxq` (22 Dec).
+
 ## Before every deploy
 ```
 py tests/test_site.py        # must print RESULT PASS
